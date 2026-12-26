@@ -72,7 +72,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
       await navigator.clipboard.writeText(button.querySelector("code").textContent);
       label.textContent = "Copied";
     } catch {
-      label.textContent = "Not copied";
+      label.textContent = "Failed";
     }
     setTimeout(() => {
       label.textContent = "Copy";
