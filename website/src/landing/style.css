@@ -880,11 +880,11 @@ footer nav a:hover {
 }
 
 .wordmark {
-  height: 0.8em;
+  height: 0.92em;
   overflow: clip;
-  mask: linear-gradient(#000 25%, transparent 92%);
+  mask: linear-gradient(#000 45%, transparent 100%);
   color: light-dark(#ececef, #151619);
-  font-size: 23.6vw;
+  font-size: 22.6vw;
   font-weight: 650;
   letter-spacing: -0.055em;
   line-height: 0.86;
@@ -893,7 +893,7 @@ footer nav a:hover {
   white-space: nowrap;
 }
 
-/* Decoration only, so the letters live here. The "o" is a keyhole. */
+/* Decoration only, so the letters live here. The "o" is the flower from the logo. */
 .wordmark::before {
   content: "unl";
 }
@@ -902,35 +902,18 @@ footer nav a:hover {
   content: "ckkit";
 }
 
-.wordmark i {
-  position: relative;
+.wordmark svg {
   display: inline-block;
-  width: 0.53em;
-  height: 0.53em;
-  margin: 0 0.03em -0.01em 0.045em;
-  border-radius: 50%;
-  background: currentColor;
+  width: 0.74em;
+  height: 0.74em;
+  margin: 0 -0.01em 0 0.025em;
+  vertical-align: -0.115em;
+  fill: currentColor;
 }
 
-.wordmark i::before,
-.wordmark i::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 24%;
-  width: 0.15em;
-  height: 0.15em;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translateX(-50%);
-}
-
-.wordmark i::after {
-  top: 45%;
-  width: 0.16em;
-  height: 0.17em;
-  border-radius: 0;
-  clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
+.wordmark path + path {
+  fill: var(--accent);
+  opacity: 0.65;
 }
 
 @media (prefers-reduced-motion: reduce) {
