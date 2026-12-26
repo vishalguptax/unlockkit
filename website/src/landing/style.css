@@ -262,6 +262,15 @@ html {
   font-size: 15px;
 }
 
+/* Fading the whole button looks like a flicker, because it is large and bright. */
+.install:active {
+  opacity: 1;
+}
+
+.install:active span {
+  opacity: 0.6;
+}
+
 /* Dark letters on a light button look thinner than they are. */
 .install code {
   font-weight: 500;
