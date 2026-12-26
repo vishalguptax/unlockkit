@@ -4,7 +4,7 @@ import { UnlockError } from "./errors.ts";
 import { createStore, type Store } from "./store.ts";
 import { isVerified, nextExpiry, onActivity, type Policy } from "./timing.ts";
 
-type LockStatus = "pending" | "setup" | "locked" | "verifying" | "unlocked" | "unsupported";
+export type LockStatus = "pending" | "setup" | "locked" | "verifying" | "unlocked" | "unsupported";
 
 interface LockPolicy {
   readonly after?: Duration | false | undefined;
@@ -24,7 +24,7 @@ export interface EngineConfig extends LockPolicy {
   readonly onError?: ((error: UnlockError) => void) | undefined;
 }
 
-interface LockDetails {
+export interface LockDetails {
   readonly error: UnlockError | null;
   readonly attempts: number;
   readonly canRecover: boolean;
