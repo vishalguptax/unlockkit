@@ -11,7 +11,7 @@ The owner named dockito.ai as the reference. What we take from it: one short sen
 3. "Gone, not blurred": the screen and its source, locking together.
 4. Code for the four frameworks, four facts, and one line on what it is not.
 
-Everything else is in the documentation: custom screens, themes, options, recovery, testing and the longer examples. Dark first, with a light switch. Blue is only for the lock itself and what is active. Motion stops for people who ask for less of it. No animation library.
+Everything else is in the documentation: custom screens, themes, options, recovery, testing and the longer examples. Each screen has one faint drawing behind it: dots that ripple when the demo locks, a fingerprint that lights up while scrolling, characters that leave when the page locks, keyholes, and a wordmark with a keyhole for its "o". Dark first, with a light switch. Blue is only for the lock itself and what is active. Motion stops for people who ask for less of it. No animation library.
 
 ## Goal
 

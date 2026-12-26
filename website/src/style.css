@@ -356,8 +356,21 @@ nav > *:hover {
 
 .lines {
   display: grid;
+  position: relative;
   width: 100%;
   text-align: center;
+}
+
+/* Keeps the drawings away from small text. */
+.lines::before,
+.start ul::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30px 50% -20px;
+  width: min(760px, 100vw);
+  background: radial-gradient(closest-side, var(--bg) 45%, transparent);
+  transform: translateX(-50%);
 }
 
 .lines article {
@@ -673,6 +686,7 @@ nav > *:hover {
 }
 
 .start ul {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 10px 44px;
@@ -702,6 +716,120 @@ footer {
   border-top: 1px solid var(--line);
   color: var(--soft);
   font-size: 14px;
+}
+
+/* Drawings behind the screens */
+#print,
+#keyhole {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: max(1500px, 118vw);
+  overflow: visible;
+  fill: none;
+  stroke: light-dark(#d9d9de, #2b2d32);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform: translate(-50%, -50%);
+  mask: radial-gradient(closest-side, #000 35%, transparent 92%);
+}
+
+#print path {
+  transition: stroke 700ms;
+}
+
+#print .lit {
+  stroke: light-dark(#8fa8f5, #5068b4);
+}
+
+#keyhole {
+  width: max(1300px, 100vw);
+}
+
+#keyhole path {
+  opacity: calc(1 - var(--i) * 0.08);
+}
+
+.pin,
+.gone,
+.start {
+  position: relative;
+  isolation: isolate;
+}
+
+.pin {
+  position: sticky;
+}
+
+.start {
+  overflow: clip;
+}
+
+#letters {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--soft);
+  mask: radial-gradient(ellipse 46% 44% at 50% 50%, transparent 55%, #000 100%);
+}
+
+.pointer {
+  position: absolute;
+  left: 58%;
+  top: 56%;
+  width: 30px;
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 1.4;
+  opacity: 0;
+}
+
+.wordmark {
+  height: 0.74em;
+  overflow: clip;
+  color: light-dark(#ececef, #151619);
+  font-size: 23.6vw;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
+  text-align: center;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* The "o" is a keyhole. */
+.wordmark i {
+  position: relative;
+  display: inline-block;
+  width: 0.53em;
+  height: 0.53em;
+  margin: 0 0.03em -0.01em 0.045em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.wordmark i::before,
+.wordmark i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: 0.15em;
+  height: 0.15em;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.wordmark i::after {
+  top: 45%;
+  width: 0.16em;
+  height: 0.17em;
+  border-radius: 0;
+  clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -739,6 +867,14 @@ footer {
     animation: run-out 2.2s linear both;
   }
 
+  [data-step="4"] .pointer {
+    animation: leave 1.8s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+  }
+
+  #keyhole path {
+    animation: glow 5s calc(var(--i) * 260ms) ease-in-out infinite;
+  }
+
   [data-step="4"] .cover {
     animation: close 500ms 2.2s ease-out both;
   }
@@ -757,6 +893,32 @@ footer {
   from {
     opacity: 0;
     transform: scale(0.985);
+  }
+}
+
+@keyframes leave {
+  0%,
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(54vw, -16vh);
+  }
+}
+
+@keyframes glow {
+  0%,
+  40%,
+  100% {
+    stroke: light-dark(#d9d9de, #2b2d32);
+  }
+  18% {
+    stroke: light-dark(#8fa8f5, #4a60a8);
   }
 }
 
@@ -854,5 +1016,11 @@ footer {
 
   .code pre {
     padding: 22px 20px;
+  }
+}
+
+@media (max-width: 860px) {
+  #letters {
+    mask: linear-gradient(#000 7%, transparent 13% 89%, #000 95%);
   }
 }

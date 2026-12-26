@@ -1,4 +1,5 @@
 import { samples } from "./content.js";
+import { scan } from "./scenery.js";
 
 const $ = (selector) => document.querySelector(selector);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,6 +29,7 @@ function place() {
 function onScroll() {
   const { top, height } = scenes.getBoundingClientRect();
   const progress = -top / (height - innerHeight);
+  scan(progress);
   const next = Math.max(0, Math.min(PARTS.length - 1, Math.floor(progress * PARTS.length)));
   if (next === step) return;
   step = next;

@@ -46,6 +46,7 @@
 
   <section class="scenes" id="examples" data-step="0">
     <div class="pin">
+      <svg id="print" viewBox="0 0 1200 1200" aria-hidden="true"></svg>
       <div class="lines">
         <article class="on"><h2>Lock a number.</h2><code>&lt;<b>Lock</b>&gt;&lt;Balance /&gt;&lt;/<b>Lock</b>&gt;</code></article>
         <article><h2>Lock a page.</h2><code>&lt;<b>Lock</b>&gt;&lt;BillingPage /&gt;&lt;/<b>Lock</b>&gt;</code></article>
@@ -67,12 +68,14 @@
         </div>
         <div class="cover"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg><span>Unlock to continue</span></div>
         <div class="ask"><strong>Delete project?</strong><span>Waiting for your device…</span></div>
+        <svg class="pointer" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11.5-6.6.9L9 21z"/></svg>
         <svg class="idle" aria-hidden="true"><rect pathLength="1"/></svg>
       </div>
     </div>
   </section>
 
   <section class="gone" id="gone" data-locked="yes">
+    <canvas id="letters" aria-hidden="true"></canvas>
     <h2>Gone, not blurred.</h2>
     <p>Locked content leaves the page, so there is no blur to peek behind.</p>
     <div class="pair" aria-hidden="true">
@@ -92,6 +95,7 @@
   </section>
 
   <section class="start" id="install">
+    <svg id="keyhole" viewBox="0 0 1200 1200" aria-hidden="true"></svg>
     <h2>That is all the code.</h2>
     <div class="code">
       <fieldset class="tabs" id="frameworks" aria-label="Framework"></fieldset>
@@ -107,6 +111,7 @@
     <p>UnlockKit guards the screen. It does not replace your login or your server's checks.</p>
   </section>
 </main>
+<div class="wordmark" aria-hidden="true">unl<i></i>ckkit</div>
 <footer>
   <span>MIT license</span>
   <span>Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft.</span>
