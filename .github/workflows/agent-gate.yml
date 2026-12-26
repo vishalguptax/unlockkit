@@ -1,0 +1,28 @@
+name: Agent gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Weakened tests, suppressions and gate changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Runs the base branch's script. A pull request can still edit this workflow, so changes to
+      # .github and .agent-kit need the owner's review. Check the label again after every push.
+      - name: Compare with the base branch
+        env:
+          BASE: refs/remotes/origin/${{ github.base_ref }}
+          ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'gate-change-ok') && '--allow-gate-changes' || '' }}
+        run: |
+          git show "$BASE:.agent-kit/check.sh" > "$RUNNER_TEMP/check.sh"
+          sh "$RUNNER_TEMP/check.sh" --base "$BASE" --files-only $ALLOW
