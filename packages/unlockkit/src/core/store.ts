@@ -82,13 +82,11 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
   }
 
   function remove(name: RecordName): void {
-    if (!isMemoryOnly(name)) {
-      try {
-        // Also after a failure: other tabs, and this one after a reload, still read storage.
-        storage().removeItem(keyOf(name));
-      } catch (cause) {
-        fail(cause);
-      }
+    try {
+      // Also for records kept in memory: storage can hold an older copy that would count again later.
+      storage().removeItem(keyOf(name));
+    } catch (cause) {
+      fail(cause);
     }
     memory.delete(name);
   }
@@ -136,7 +134,7 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
     receiveChange(key) {
       const concerned = key === null || RECORD_NAMES.some((name) => keyOf(name) === key);
       // In memory this tab cannot see what changed, so it locks.
-      if (failed && concerned && key !== keyOf("activity")) memory.delete("session");
+      if (inMemory("session") && concerned && key !== keyOf("activity")) memory.delete("session");
       return concerned;
     },
   };

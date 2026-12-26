@@ -227,6 +227,56 @@ export function describeAdapter(name: string, mount: MountApp): void {
       expect(onContent.mock.calls).toEqual([["destroyed", 0]]);
     });
 
+    test("keepMounted does not carry one account's input to the next", async () => {
+      const mounted = await startUnlocked([{ keepMounted: true }], { accountId: "a" });
+      const input = content() as HTMLInputElement;
+      input.value = "draft of a";
+      await mounted.update(spec([{ keepMounted: true }], { accountId: "b" }));
+
+      await vi.waitFor(() => expect(button("Set up")).toBeDefined());
+      expect(content()).toBeNull();
+      await click("Set up");
+      await vi.waitFor(() => expect(visible()).toBe(true));
+      expect(content()?.value).toBe("");
+    });
+
+    test("keepMounted does not keep input after a reset", async () => {
+      await startUnlocked([{ keepMounted: true }]);
+      getRuntime().engine.reset();
+
+      await vi.waitFor(() => expect(button("Set up")).toBeDefined());
+      expect(content()).toBeNull();
+    });
+
+    test("removing the config cancels its open custom dialog", async () => {
+      const mounted = await startUnlocked([{}], { customConfirm: true });
+      const result = mounted.confirm("Pay?");
+      await vi.waitFor(() =>
+        expect(document.querySelector("dialog [data-approve]")).not.toBeNull(),
+      );
+      await mounted.update(spec([{}]));
+
+      expect(await result).toBe(false);
+      expect(document.querySelector("dialog")).toBeNull();
+    });
+
+    test("a second config shows nothing until the first is gone, then takes over", async () => {
+      const first = await startUnlocked([{}], { accountId: "a" });
+      onContent.mockClear();
+      const otherContainer = document.createElement("div");
+      document.body.append(otherContainer);
+      const second = await mount(otherContainer, spec([{}], { accountId: "b" }));
+      expect(onContent).not.toHaveBeenCalled();
+
+      await first.unmount();
+      app = second;
+      onContent.mockClear();
+      await click("Set up", otherContainer);
+      await vi.waitFor(() => expect(onContent).toHaveBeenCalledWith("created", 0));
+      expect(localStorage.getItem("unlockkit:v1:b:credential")).not.toBeNull();
+      otherContainer.remove();
+    });
+
     test("a page that loads with another account's session shows nothing", async () => {
       const mounted = await startUnlocked([{}]);
       await mounted.unmount();

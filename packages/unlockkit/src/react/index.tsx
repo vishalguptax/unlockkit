@@ -55,11 +55,13 @@ export interface UseLockResult {
 interface Defaults {
   /** False until the surrounding config is applied. Until then, content for another account could show. */
   readonly ready: boolean;
+  /** Whose records are used. Kept content must not outlive a change. */
+  readonly records: string;
   readonly screen?: RenderScreen | undefined;
   readonly text?: Partial<LockText> | undefined;
 }
 
-const DefaultsContext = createContext<Defaults>({ ready: true });
+const DefaultsContext = createContext<Defaults>({ ready: true, records: "" });
 const NO_DETAILS: LockDetails = { error: null, attempts: 0, canRecover: false };
 // React 18 warns about layout effects on the server, where they do nothing.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -144,12 +146,20 @@ export function Lock({
 }: LockProps): ReactNode {
   const { status, details } = useStatus({ after, maxAge, setup });
   const defaults = useContext(DefaultsContext);
-  const [wasUnlocked, setWasUnlocked] = useState(false);
+  const { records } = defaults;
+  const [keptFor, setKeptFor] = useState<string | null>(null);
   const locked = status !== "unlocked";
-  if (!locked && !wasUnlocked) setWasUnlocked(true);
+  // After an account change or a reset, the next user must not find the last one's input.
+  const isStale = status === "setup" || keptFor !== records;
+  const nextKeptFor = locked ? (isStale ? null : keptFor) : records;
+  if (nextKeptFor !== keptFor) setKeptFor(nextKeptFor);
 
   const content = keepMounted
-    ? (wasUnlocked || !locked) && <KeptContent locked={locked}>{children}</KeptContent>
+    ? nextKeptFor !== null && (
+        <KeptContent key={records} locked={locked}>
+          {children}
+        </KeptContent>
+      )
     : !locked && children;
   return (
     <>
@@ -182,10 +192,13 @@ export function LockConfig({
   const records = `${config.persist ?? "local"}:${config.accountId ?? "default"}`;
   const [applied, setApplied] = useState<string>();
   const active = useRef(false);
+  const [, setTurn] = useState(0);
 
   useBrowserLayoutEffect(() => {
-    active.current = claimConfig(claimant);
-    if (!active.current) return;
+    active.current = claimConfig(claimant, () => {
+      active.current = true;
+      setTurn((turn) => turn + 1);
+    });
     // Counts activity on pages without a lock, so locks elsewhere do not expire too early.
     const unsubscribe = getRuntime().engine.subscribe(() => undefined);
     return () => {
@@ -194,22 +207,24 @@ export function LockConfig({
     };
   }, [claimant]);
   useBrowserLayoutEffect(() => {
-    if (active.current) {
-      getRuntime().configure(config);
-      getRuntime().setDialogContent(
-        confirmScreen &&
-          ((container, request) => {
-            flushSync(() => setDialog({ container, request }));
-            return () => setDialog(undefined);
-          }),
-      );
-    }
+    if (!active.current) return;
+    getRuntime().configure(config);
+    getRuntime().setDialogContent(
+      confirmScreen &&
+        ((container, request) => {
+          flushSync(() => setDialog({ container, request }));
+          return () => setDialog(undefined);
+        }),
+    );
     setApplied(records);
   });
 
   const { text } = config;
   const ready = applied === records;
-  const defaults = useMemo(() => ({ ready, screen, text }), [ready, screen, text]);
+  const defaults = useMemo(
+    () => ({ ready, records, screen, text }),
+    [ready, records, screen, text],
+  );
   return (
     <DefaultsContext.Provider value={defaults}>
       {children}

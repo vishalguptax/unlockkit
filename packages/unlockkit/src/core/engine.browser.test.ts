@@ -427,6 +427,28 @@ describe("lockOnHide around prompts and routes", () => {
   });
 });
 
+describe("sessions kept in memory", () => {
+  test.each(["lock", "reset"] as const)(
+    "%s also ends a session stored before the switch",
+    async (action) => {
+      const { engine } = await startUnlocked();
+      engine.configure({ persist: "memory" });
+      engine[action]();
+      engine.configure({});
+
+      expect(engine.getStatus()).not.toBe("unlocked");
+    },
+  );
+
+  test("a reset in another tab ends the session here", async () => {
+    const { engine } = await startUnlocked({ persist: "memory" });
+    start({ persist: "memory" }).reset();
+    fromOtherTab(`${KEY}:credential`);
+
+    expect(engine.getStatus()).toBe("setup");
+  });
+});
+
 describe("a tab that lost its storage", () => {
   test("still follows a lock from another tab", async () => {
     const { engine } = await startUnlocked();

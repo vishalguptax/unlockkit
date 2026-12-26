@@ -77,6 +77,8 @@ type PublicComponent<Props, Slots> = new () => {
 interface Defaults {
   /** False until the surrounding config is applied. Until then, content for another account could show. */
   readonly ready: Readonly<Ref<boolean>>;
+  /** Whose records are used. Content must not outlive a change. */
+  readonly records: () => string;
   readonly screen: Readonly<Ref<ScreenSlot | undefined>>;
   readonly text: () => Partial<LockText> | undefined;
 }
@@ -89,6 +91,7 @@ interface LockState {
 const DEFAULTS: InjectionKey<Defaults> = Symbol("unlockkit");
 const NO_DEFAULTS: Defaults = {
   ready: computed(() => true),
+  records: () => "",
   screen: computed(() => undefined),
   text: () => undefined,
 };
@@ -168,14 +171,18 @@ const LockComponent = /*#__PURE__*/ defineComponent({
     const screenState = computed(() =>
       getRuntime().getScreenState(state.value.status, state.value.details),
     );
-    let wasUnlocked = false;
+    let keptFor: string | null = null;
 
-    const renderContent = (locked: boolean) => {
-      wasUnlocked ||= !locked;
-      if (!props.keepMounted) return locked ? null : h(Fragment, null, [slots.default?.()]);
-      if (!wasUnlocked) return null;
+    const renderContent = (status: LockStatus) => {
+      const locked = status !== "unlocked";
+      const key = defaults.records();
+      if (!locked) keptFor = key;
+      // After an account change or a reset, the next user must not find the last one's input.
+      else if (status === "setup" || keptFor !== key) keptFor = null;
+      if (!props.keepMounted) return locked ? null : h(Fragment, { key }, [slots.default?.()]);
+      if (keptFor === null) return null;
       const style = { display: locked ? "none" : "contents" };
-      return h("div", { inert: locked, style }, [slots.default?.()]);
+      return h("div", { key, inert: locked, style }, [slots.default?.()]);
     };
     const renderScreen = () => {
       const custom = slots.screen ?? defaults.screen.value;
@@ -187,7 +194,7 @@ const LockComponent = /*#__PURE__*/ defineComponent({
       const { status } = state.value;
       const locked = status !== "unlocked";
       return [
-        renderContent(locked),
+        renderContent(status),
         status === "pending" ? h("div", { "aria-busy": "true" }) : locked ? renderScreen() : null,
       ];
     };
@@ -220,6 +227,7 @@ const LockConfigComponent = /*#__PURE__*/ defineComponent({
     const applied = shallowRef(false);
     const screen = shallowRef(slots.screen);
     const dialog = shallowRef<{ container: HTMLElement; request: ConfirmRequest }>();
+    let isActive = false;
     let release: (() => void) | undefined;
 
     const openDialog = (container: HTMLElement, request: ConfirmRequest) => {
@@ -232,37 +240,39 @@ const LockConfigComponent = /*#__PURE__*/ defineComponent({
     };
     const applySlots = () => {
       screen.value = slots.screen;
-      if (release) getRuntime().setDialogContent(slots.confirmScreen && openDialog);
+      if (isActive) getRuntime().setDialogContent(slots.confirmScreen && openDialog);
     };
     const applyConfig = () => {
       // Vue logs an invalid config and goes on rendering, so locks wait for a valid one.
       applied.value = false;
-      if (release) getRuntime().configure({ ...props });
+      if (!isActive) return;
+      getRuntime().configure({ ...props });
       applied.value = true;
     };
 
     // Runs only in the browser and before the slot is created, so no lock sees older settings.
     onBeforeMount(() => {
-      if (claimConfig(claimant)) {
-        // Counts activity on pages without a lock, so locks elsewhere do not expire too early.
-        const unsubscribe = getRuntime().engine.subscribe(() => undefined);
-        release = () => {
-          unsubscribe();
-          releaseConfig(claimant);
-        };
-      }
+      isActive = claimConfig(claimant, () => {
+        isActive = true;
+        applySlots();
+        applyConfig();
+      });
+      // Counts activity on pages without a lock, so locks elsewhere do not expire too early.
+      const unsubscribe = getRuntime().engine.subscribe(() => undefined);
+      release = () => {
+        unsubscribe();
+        releaseConfig(claimant);
+      };
       applySlots();
       watch(() => ({ ...props }), applyConfig, { immediate: true });
     });
     onBeforeUpdate(applySlots);
     // Not `onUnmounted`: Vue skips that for a page that `Suspense` discards before showing it.
-    onBeforeUnmount(() => {
-      dialog.value?.request.cancel();
-      release?.();
-    });
+    onBeforeUnmount(() => release?.());
 
     provide(DEFAULTS, {
       ready: computed(() => applied.value && outer.ready.value),
+      records: () => `${props.persist ?? "local"}:${props.accountId ?? "default"}`,
       screen,
       text: () => props.text,
     });

@@ -218,7 +218,7 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 | `onLock`, `onUnlock` | `() => void`                           | none                            | Notifications                                                                                               |
 | `onError`            | `(error: UnlockError) => void`         | none                            | Failures, including cancelled prompts                                                                       |
 
-- A page has one active config. A second `LockConfig` logs a development warning and is ignored.
+- A page has one active config. A second `LockConfig` logs a development warning, and its locks show nothing, because the active account may be another one. It takes over when the first is removed.
 - A missing `onRecover` logs one development warning.
 - Changing `accountId` switches to that account's records immediately.
 
@@ -394,7 +394,7 @@ Known platform constraints to document:
 - If storage cannot be read at all, content with `setup="optional"` stays visible, because no lock could have been turned on. Content with `setup="required"` stays hidden.
 - Clearing all site data also clears the lock. The page cannot detect this; document it.
 - Never store biometric data, challenges, names or email addresses.
-- If storage is blocked, keep state in memory, report `storage` once, and stay fail-closed. A tab that already read a credential keeps its lock. Locking and resetting still try to remove the stored records, and a change from another tab ends a session held in memory.
+- If storage is blocked, keep state in memory, report `storage` once, and stay fail-closed. A tab that already read a credential keeps its lock. Locking and resetting still try to remove the stored records, and a change from another tab ends a session held in memory, also with `persist: "memory"`.
 - Errors thrown by the app's callbacks go to the page's error handler. They never stop other locks from closing.
 - With `persist: "memory"`, only the credential record uses `localStorage`.
 
@@ -559,7 +559,7 @@ Coverage for `core`: at least 95% of branches. Coverage never justifies a test w
 
 1. Children are not created while pending, locked or in setup.
 2. Unlock creates children; lock destroys them.
-3. `keepMounted` preserves form input and makes it inert.
+3. `keepMounted` preserves form input and makes it inert. An account change or a reset destroys it.
 4. Two locks share one verification but follow their own `after`.
 5. Option changes take effect without remounting.
 6. Custom screen receives working actions.

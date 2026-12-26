@@ -48,6 +48,7 @@ export function createRuntime(
 ): Runtime {
   let config = initial;
   let fill: FillDialog | undefined;
+  let cancelCustomDialog: (() => void) | undefined;
   let checkedRecovery = false;
   const engine = createEngine(window, config);
 
@@ -65,6 +66,7 @@ export function createRuntime(
   };
   const confirm = createConfirm(engine, (request) => {
     const custom = fill;
+    if (custom) cancelCustomDialog = request.cancel;
     return showDialog(
       window.document,
       request,
@@ -82,6 +84,8 @@ export function createRuntime(
     },
     setDialogContent(next) {
       fill = next;
+      // Without its content, an open custom dialog would block the page while empty.
+      if (!next) cancelCustomDialog?.();
     },
     getScreenState(status, details) {
       return {
@@ -101,6 +105,7 @@ export function createRuntime(
 
 let shared: Runtime | undefined;
 let owner: object | undefined;
+const waiting = new Map<object, () => void>();
 
 /** The page's one runtime. Browser only: on a server it would be shared between users. */
 export function getRuntime(): Runtime {
@@ -108,10 +113,15 @@ export function getRuntime(): Runtime {
   return shared;
 }
 
-/** Makes `claimant` the page's only config. Returns false when another one is active. */
-export function claimConfig(claimant: object): boolean {
+/**
+ * Makes `claimant` the page's only config. Returns false when another one is active: its locks must
+ * then show nothing, because the active account may be another one. `takeOver` runs once it is
+ * this config's turn, for example after a page transition removed the first one.
+ */
+export function claimConfig(claimant: object, takeOver: () => void): boolean {
   if (owner !== undefined && owner !== claimant) {
-    warn("Only one `LockConfig` can be active on a page. This one is ignored.");
+    waiting.set(claimant, takeOver);
+    warn("Only one `LockConfig` can be active on a page. Locks in this one stay hidden.");
     return false;
   }
   owner = claimant;
@@ -119,8 +129,13 @@ export function claimConfig(claimant: object): boolean {
 }
 
 export function releaseConfig(claimant: object): void {
+  waiting.delete(claimant);
   if (owner !== claimant) return;
-  owner = undefined;
   getRuntime().setDialogContent(undefined);
   getRuntime().configure({});
+  const [next] = waiting;
+  owner = next?.[0];
+  if (!next) return;
+  waiting.delete(next[0]);
+  next[1]();
 }
