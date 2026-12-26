@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>UnlockKit: Face ID and Windows Hello app lock for web apps</title>
+<meta name="description" content="App lock and lock screen for React, Vue, Svelte and Angular. Wrap private content in one component and unlock it with Face ID, Touch ID, Windows Hello or a device PIN.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231746ff'/%3E%3Cpath d='M11 15v-3a5 5 0 0 1 10 0M9 15h14v9H9z' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav wrap">
+  <a class="logo" href="#top" aria-label="UnlockKit home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M11 15v-3a5 5 0 0 1 10 0M9 15h14v9H9z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    UnlockKit
+  </a>
+  <nav aria-label="Main">
+    <a href="#code">Code</a>
+    <a href="#design">Design</a>
+    <a href="#limits">What it protects</a>
+    <a href="https://github.com/vishalguptax/unlockkit">GitHub</a>
+  </nav>
+  <button id="theme" class="ghost" type="button">Dark</button>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1>Lock your web app with a face, a fingerprint or a PIN</h1>
+    <p class="lead">Wrap anything in one component. It stays hidden until the user unlocks with Face ID, Touch ID, Windows Hello or their device PIN.</p>
+    <div class="cta">
+      <a class="button" href="#code">Get started</a>
+      <button class="install" type="button" data-copy="npm install unlockkit"><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
+    </div>
+  </div>
+  <div class="laptop wrap">
+    <div class="lid"><div class="display" id="app"></div></div>
+    <div class="base" aria-hidden="true"></div>
+  </div>
+  <div class="wrap" id="controls"></div>
+</section>
+
+<section class="wrap split" id="code">
+  <div>
+    <h2>One wrapper. That is the setup.</h2>
+    <p>Locked content is not blurred or covered. It is not on the page at all until the user unlocks.</p>
+    <p>The same lock, with the same behaviour, in every framework. It works with Next.js, Nuxt, SvelteKit and Angular server rendering.</p>
+    <dl class="facts">
+      <div><dt>Runtime dependencies</dt><dd>0</dd></div>
+      <div><dt>React, with every screen, gzipped</dt><dd>9.4 kB</dd></div>
+    </dl>
+  </div>
+  <div class="editor">
+    <div class="tabs" role="tablist" aria-label="Framework" id="tabs"></div>
+    <pre><code id="sample"></code></pre>
+  </div>
+</section>
+
+<section class="jobs">
+  <div class="wrap">
+    <h2>Three jobs, one small package</h2>
+    <div class="cards">
+      <article>
+        <div class="art hide-art" aria-hidden="true"><i></i><i></i><i class="gone"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M11 15v-3a5 5 0 0 1 10 0M9 15h14v9H9z"/></svg></i><i></i></div>
+        <h3>Hide private content</h3>
+        <p>A number, a section, a page or the whole app. Everything around it keeps working.</p>
+      </article>
+      <article>
+        <div class="art time-art" aria-hidden="true"><b></b><span>Active</span><span>5 minutes away</span></div>
+        <h3>Lock when they walk away</h3>
+        <p>After five minutes, or any time you choose. All open tabs lock together.</p>
+      </article>
+      <article>
+        <div class="art" id="confirm-demo"></div>
+        <h3>Ask before big actions</h3>
+        <p>One line asks for the same face, fingerprint or PIN: <code>await confirm("Pay?")</code></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="wrap split design" id="design">
+  <div>
+    <h2>Looks right on day one. Yours when you want.</h2>
+    <p>The built-in screen follows your page's light or dark mode. Change a few CSS variables to match your brand, or replace the screen with your own component.</p>
+    <fieldset class="looks" id="looks" aria-label="Choose a look"></fieldset>
+    <div class="editor"><pre><code id="theme-code"></code></pre></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="uk-screen" inert>
+      <div class="uk-panel">
+        <p class="uk-title">Unlock to continue</p>
+        <p class="uk-hint">Use your device's face, fingerprint or PIN.</p>
+        <button class="uk-button" type="button">Unlock</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="limits" id="limits">
+  <div class="wrap">
+    <h2>A privacy lock, not a login</h2>
+    <p class="lead">It covers the moment someone else picks up an open laptop or phone. Keep your login, and keep your server checks.</p>
+    <div class="two">
+      <div>
+        <h3>It helps when</h3>
+        <ul>
+          <li>a colleague passes an open screen</li>
+          <li>a phone is handed over to show a photo</li>
+          <li>a shared computer is left signed in</li>
+        </ul>
+      </div>
+      <div>
+        <h3>It does not stop</h3>
+        <ul>
+          <li>a person who knows the device PIN</li>
+          <li>browser extensions and developer tools</li>
+          <li>requests sent straight to your server</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">UnlockKit never sees a face or a fingerprint. The device does the check and answers yes or no. Nothing is sent anywhere.</p>
+  </div>
+</section>
+
+<section class="wrap split faq">
+  <h2>Questions</h2>
+  <div>
+    <details open><summary>Is this login?</summary><p>No. The user is already logged in. For login, use passkeys with a server library.</p></details>
+    <details><summary>What if someone cannot unlock?</summary><p>They sign in again, the normal way. You give UnlockKit one function that sends them there.</p></details>
+    <details><summary>Can I accept only a face?</summary><p>No. The device decides between face, fingerprint and PIN. Websites cannot choose.</p></details>
+    <details><summary>Does it need a server?</summary><p>No. The lock works in the browser. That also means it proves nothing to your server.</p></details>
+  </div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <h2>Give your app a lock</h2>
+    <div class="cta">
+      <a class="button" href="#code">Get started</a>
+      <button class="install" type="button" data-copy="npm install unlockkit"><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>UnlockKit is open source under the MIT license.</p>
+  <p>Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft. UnlockKit is not affiliated with either.</p>
+</footer>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
