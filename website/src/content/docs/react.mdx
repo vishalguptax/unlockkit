@@ -36,6 +36,32 @@ This is the code of the demo above. It has all three parts you need in a real ap
 
 Paying asks every time, also when the payroll is open. Confirming does not open the payroll. All members are in the [reference](../reference/#uselock-and-injectlock).
 
+## Keep the settings in one object
+
+Each setting is its own prop. To keep them together, or in a file of their own, spread an object. `LockConfigProps` checks the names and values:
+
+```tsx
+import { Lock, LockConfig, type LockConfigProps } from "unlockkit/react";
+
+const lockConfig: LockConfigProps = {
+  appName: "Banyan Mail",
+  after: "5m",
+  lockOnHide: true,
+};
+
+export function App() {
+  return (
+    <LockConfig {...lockConfig}>
+      <Lock page>
+        <MailApp />
+      </Lock>
+    </LockConfig>
+  );
+}
+```
+
+With one lock and no app-wide settings, you do not need `LockConfig`: `<Lock after="5m" page>` is enough.
+
 ## Next.js App Router
 
 You can import `Lock` and `LockConfig` in a Server Component, because the package is marked with `"use client"`. Functions are different: a Server Component cannot pass `onRecover` or `screen` to them. Put the settings in a small client file:
