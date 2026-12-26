@@ -22,27 +22,27 @@ async function hasUnlock() {
 function Account() {
   const confirm = useConfirm();
   const [isSent, setIsSent] = useState(false);
-  const send = async () => setIsSent(await confirm("Send €50 to Maya?", { actionLabel: "Send" }));
+  const send = async () => setIsSent(await confirm("Send ₹500 to Meera?", { actionLabel: "Send" }));
   return (
     <div className="account">
       <span>Savings</span>
-      <strong>€18,240.60</strong>
+      <strong>₹2,84,650</strong>
       <ul>
         <li>
           <span>Salary</span>
-          <span>+€3,150.00</span>
+          <span>+₹85,000</span>
         </li>
         <li>
           <span>Rent</span>
-          <span>−€1,120.00</span>
+          <span>−₹28,000</span>
         </li>
         <li>
-          <span>Pharmacy</span>
-          <span>−€23.40</span>
+          <span>Chai</span>
+          <span>−₹20</span>
         </li>
       </ul>
       <button type="button" onClick={send}>
-        {isSent ? "Sent. Send again?" : "Send €50 to Maya"}
+        {isSent ? "Sent. Send again?" : "Send ₹500 to Meera"}
       </button>
     </div>
   );

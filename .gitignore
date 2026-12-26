@@ -16,3 +16,5 @@ e2e/.packed/
 .output/
 .svelte-kit/
 .astro/
+# Copied from the root while packing
+packages/unlockkit/README.md

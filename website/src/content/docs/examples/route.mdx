@@ -1,6 +1,146 @@
 ---
-title: examples/route
-description: x
+title: Lock one page or route
+description: Put a lock on a single page in React Router, Next.js, Vue Router, Nuxt, SvelteKit or Angular Router, and keep the menu and other pages open.
+sidebar:
+  label: Page or route
 ---
 
-Placeholder.
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Put the lock inside the component that your route shows. The rest of the app stays open, and the menu keeps working while the page is locked.
+
+<Demo name="route" hint="Open Payroll and set it up. Press Lock now, then go back to Home." />
+
+## Code
+
+The two buttons stand in for your router.
+
+<Example name="route" />
+
+`LockConfig`, or `provideLock` in Angular, belongs around the whole app and not only around the locked page. It counts activity on every page, so Payroll does not close while the user is busy on Home.
+
+## With your router
+
+<Tabs syncKey="router">
+  <TabItem label="React Router">
+    ```tsx
+    import { BrowserRouter, Outlet, Route, Routes } from "react-router";
+    import { Lock, LockConfig } from "unlockkit/react";
+
+    <LockConfig after="5m">
+      <BrowserRouter>
+        <Routes>
+          <Route index element={<Home />} />
+          {/* A layout route locks every page inside it. */}
+          <Route element={<Lock><Outlet /></Lock>}>
+            <Route path="payroll" element={<Payroll />} />
+            <Route path="contracts" element={<Contracts />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </LockConfig>
+    ```
+  </TabItem>
+  <TabItem label="Next.js">
+    ```tsx
+    // app/payroll/page.tsx
+    import { Lock } from "unlockkit/react";
+    // A Client Component that loads its own data.
+    import { PayrollDetails } from "./payroll-details";
+
+    export default function Page() {
+      return (
+        <Lock>
+          <PayrollDetails />
+        </Lock>
+      );
+    }
+    ```
+  </TabItem>
+  <TabItem label="Vue Router">
+    ```vue
+    <!-- PayrollPage.vue, used as { path: "/payroll", component: PayrollPage } -->
+    <script setup lang="ts">
+    import { Lock } from "unlockkit/vue";
+    import PayrollDetails from "./PayrollDetails.vue";
+    </script>
+
+    <template>
+      <main>
+        <Lock><PayrollDetails /></Lock>
+      </main>
+    </template>
+    ```
+  </TabItem>
+  <TabItem label="Nuxt">
+    ```vue
+    <!-- app/pages/payroll.vue -->
+    <script setup lang="ts">
+    import { Lock } from "unlockkit/vue";
+    </script>
+
+    <template>
+      <!-- Nuxt pages need one root element. -->
+      <main>
+        <Lock><PayrollDetails /></Lock>
+      </main>
+    </template>
+    ```
+  </TabItem>
+  <TabItem label="SvelteKit">
+    ```svelte
+    <!-- src/routes/payroll/+page.svelte -->
+    <script lang="ts">
+      import { Lock } from "unlockkit/svelte";
+      import PayrollDetails from "./PayrollDetails.svelte";
+    </script>
+
+    <Lock>
+      <PayrollDetails />
+    </Lock>
+    ```
+  </TabItem>
+  <TabItem label="Angular Router">
+    ```ts
+    // app.routes.ts. PayrollPage has *lock in its own template, as above.
+    import { Routes } from "@angular/router";
+    import { HomePage } from "./home-page";
+    import { PayrollPage } from "./payroll-page";
+
+    export const routes: Routes = [
+      { path: "", component: HomePage },
+      { path: "payroll", component: PayrollPage },
+    ];
+    ```
+  </TabItem>
+</Tabs>
+
+Load the private data inside the locked component. A route loader, a SvelteKit `load` function, an Angular resolver or a Next.js Server Component runs before the unlock, so its data reaches the browser while the page is still locked. See [Server rendering](../../server-rendering/).
+
+## Why a router guard is not enough
+
+A guard runs when someone navigates. It does not run when the user opens Payroll, walks away and leaves it on the screen. A lock keeps watching while the page is open, and takes the content away when the time is up.
+
+Keep your guard for what it is good at: sending people to login, or away from pages they may not see. Your server still has to check every request.
+
+## Cover the menu too
+
+By default the lock screen takes the place of the page's content. With the `page` option, the built-in screen fills the whole window, and nothing behind it can be reached:
+
+```tsx
+<Lock page>
+  <Payroll />
+</Lock>
+```
+
+The user then has to unlock or press the browser's back button. For a single route, leaving `page` off is usually kinder.
+
+The unlock is shared, so coming back to Payroll within the time limit does not ask again. To ask on every visit, call `lock()` from [`useLock`](../../reference/) when the user leaves the page. That closes every other lock too.
+
+## Related
+
+- [Lock the whole app](../whole-app/)
+- [Lock a section of a page](../section/)
+- [Server rendering](../../server-rendering/)

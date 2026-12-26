@@ -1,6 +1,96 @@
 ---
-title: react
-description: x
+title: React lock screen
+description: Add a lock screen to a React or Next.js app. Wrap private parts in Lock, read the status with useLock, and ask for Face ID, a fingerprint or a PIN before an action.
+sidebar:
+  label: React
 ---
 
-Placeholder.
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+Wrap private JSX in `<Lock>`. React does not render it until the user unlocks with a face, a fingerprint or the device PIN.
+
+<Demo name="app" hint="Set it up, hide the payroll, then press Pay Priya and compare." />
+
+## Install and lock something
+
+UnlockKit works with React 18 and later.
+
+```sh
+npm install unlockkit
+```
+
+<Example name="section" only="react" />
+
+The children unmount when the lock closes. Their state is gone, their effects are cleaned up, and they mount again after unlock.
+
+## Settings, status and actions
+
+This is the code of the demo above. It has all three parts you need in a real app:
+
+- `LockConfig` sets the defaults once, near the root.
+- `useLock()` returns the current `status`, `isLocked` and `lock()`. The component renders again when they change.
+- `useConfirm()` returns a function that asks the user to verify, and resolves to `true` or `false`.
+
+<Example name="app" only="react" />
+
+Paying asks every time, also when the payroll is open. Confirming does not open the payroll. All members are in the [reference](../reference/#uselock-and-injectlock).
+
+## Next.js App Router
+
+You can import `Lock` and `LockConfig` in a Server Component, because the package is marked with `"use client"`. Functions are different: a Server Component cannot pass `onRecover` or `screen` to them. Put the settings in a small client file:
+
+```tsx title="app/providers.tsx"
+"use client";
+
+import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
+import { LockConfig } from "unlockkit/react";
+
+interface Props {
+  accountId: string;
+  children: ReactNode;
+}
+
+export function Providers({ accountId, children }: Props) {
+  const router = useRouter();
+  return (
+    <LockConfig accountId={accountId} after="2m" onRecover={() => router.push("/login")}>
+      {children}
+    </LockConfig>
+  );
+}
+```
+
+```tsx title="app/layout.tsx"
+import type { ReactNode } from "react";
+import { getUserId } from "./session"; // your own code
+import { Providers } from "./providers";
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <Providers accountId={await getUserId()}>{children}</Providers>
+      </body>
+    </html>
+  );
+}
+```
+
+:::caution
+A Server Component inside `<Lock>` still runs on the server. Its result is sent to the browser while the lock is closed. Lock a Client Component that loads its own data instead. [Server rendering](../server-rendering/) has the code.
+:::
+
+## Mistakes to avoid
+
+- **Loading above the lock.** `<Lock><Payslip data={data} /></Lock>` hides the payslip, but the component around it already has the data. Fetch inside `Payslip`.
+- **Losing a half-filled form.** Local state goes away with the children. `<Lock keepMounted>` keeps it, with less privacy: the content stays in the page, hidden.
+- **Portals with `keepMounted`.** A menu or dialog made with `createPortal` is outside the hidden element, so it stays visible. Close it when `isLocked` becomes true. Without `keepMounted`, it unmounts with the rest.
+- **Calling `useLock()` for one lock's settings.** It follows the defaults of `LockConfig`, not the `after` of the `<Lock>` around it.
+
+## Related
+
+- [Ask before an action](../examples/action/)
+- [Your own lock screen](../custom-screen/)
+- [Recovery](../recovery/)

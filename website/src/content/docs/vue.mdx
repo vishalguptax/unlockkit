@@ -1,6 +1,75 @@
 ---
-title: vue
-description: x
+title: Vue lock screen
+description: Add a lock screen to a Vue 3 or Nuxt app. The Lock component hides its slot until the user passes Face ID, Touch ID, Windows Hello or the device PIN.
+sidebar:
+  label: Vue
 ---
 
-Placeholder.
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+Put private markup in the slot of `<Lock>`. Vue does not create the slot until the user unlocks with a face, a fingerprint or the device PIN.
+
+## Install and lock something
+
+You need Vue 3.4 or later. There is no plugin to register: import the component where you use it.
+
+```sh
+npm install unlockkit
+```
+
+<Example name="section" only="vue" />
+
+Options are normal props. Bind the ones that are not text, and write the flags as plain attributes:
+
+```vue
+<Lock after="1m" page>...</Lock>
+<Lock :after="false" max-age="1h">...</Lock>
+```
+
+## Set up the whole app
+
+`LockConfig` holds the defaults for every lock below it. `onRecover`, `onLock`, `onUnlock` and `onError` also work as events, so you can write `@recover` and `@lock`.
+
+<Example name="app" only="vue" />
+
+<Demo name="app" hint="This runs the React version, which behaves the same. Set it up, then press Hide payroll." />
+
+`useLock()` gives you refs. You can destructure them, and `status` and `isLocked` stay up to date. `useConfirm()` gives you a function that opens a dialog, asks the device and resolves to `true` or `false`.
+
+Call both at the top of `<script setup>`, not inside a click handler, because they use `inject`.
+
+## Nuxt
+
+Put the settings in `app/app.vue`, around your pages:
+
+```vue title="app/app.vue"
+<script setup lang="ts">
+import { LockConfig } from "unlockkit/vue";
+</script>
+
+<template>
+  <LockConfig after="2m" @recover="navigateTo('/login')">
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </LockConfig>
+</template>
+```
+
+You do not need `<ClientOnly>`. On the server, a lock renders an empty placeholder, and the browser continues from there.
+
+Call `useFetch` in a component inside the lock, not in the page around it. What a page fetches on the server travels to the browser in the Nuxt payload, locked or not. [Server rendering](../server-rendering/) shows both files.
+
+## Mistakes to avoid
+
+- **`v-if` on an object of refs.** After `const lock = useLock()`, the test `v-if="lock.isLocked"` is always true, because it tests the ref and not its value. Destructure first: `const { isLocked } = useLock()`.
+- **`after="false"`.** That is the text "false", which is not a valid time. Write `:after="false"`.
+- **`<Teleport>` with `keep-mounted`.** Teleported content is outside the element that the lock hides, so it stays visible. Add `v-if="!isLocked"` to it.
+- **Expecting `v-show`.** The slot's components are destroyed when the lock closes, and their refs start again after unlock. Keep a draft in a store, or use `keep-mounted` if hiding it is enough.
+
+## Related
+
+- [Lock a route](../examples/route/)
+- [Your own lock screen](../custom-screen/)
+- [Accounts](../accounts/)

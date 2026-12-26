@@ -1,6 +1,257 @@
 ---
-title: reference
-description: x
+title: "Reference: options, hooks and errors"
+description: Every UnlockKit option, function, status, error code and CSS variable, with exact types and defaults for React, Vue, Svelte and Angular.
+sidebar:
+  label: Reference
 ---
 
-Placeholder.
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+Every option and function, with its type and default. The names are the same in each framework unless a table says otherwise.
+
+## Names in each framework
+
+| Purpose | [React](../react/) | [Vue](../vue/) | [Svelte](../svelte/) | [Angular](../angular/) |
+| --- | --- | --- | --- | --- |
+| Import from | `unlockkit/react` | `unlockkit/vue` | `unlockkit/svelte` | `@unlockkit/angular` |
+| Lock content | `<Lock>` | `<Lock>` | `<Lock>` | `*lock` |
+| App-wide settings | `<LockConfig>` | `<LockConfig>` | `<LockConfig>` | `provideLock()` |
+| Status and actions | `useLock()` | `useLock()` | `useLock()` | `injectLock()` |
+| Confirm an action | `useConfirm()` | `useConfirm()` | `confirm()` | `injectConfirm()` |
+| `status`, `isLocked` | Values | Refs | Reactive properties | Signals |
+
+In Svelte, read `status` and `isLocked` from the object that `useLock()` returns. Copies do not update.
+
+## Options
+
+### Lock
+
+| Option and type | Meaning and default |
+| --- | --- |
+| **`after`**<br />`Duration \| false` | Lock after this much inactivity. `false` turns idle locking off<br />Default: `"5m"` |
+| **`maxAge`**<br />`Duration \| false` | Lock this long after the last unlock, even while the user is active<br />Default: `false` |
+| **`setup`**<br />`"required" \| "optional"` | `"optional"` shows content until the user turns the lock on<br />Default: `"required"` |
+| **`keepMounted`**<br />`boolean` | Keep content in the page, hidden and `inert`. Keeps form input, but gives weaker privacy<br />Default: `false` |
+| **`page`**<br />`boolean` | The built-in screen fills the window and blocks the page behind it<br />Default: `false` |
+| **`screen`**<br />See [Custom screens](#custom-screens) | Your own lock screen<br />Default: built-in |
+
+Without `after`, `maxAge` or `setup`, a lock uses the value from `LockConfig`, and then the default.
+
+<Tabs syncKey="framework">
+  <TabItem label="React">
+    ```tsx
+    <Lock after="1m" maxAge="1h" page>
+      <Salary />
+    </Lock>
+    ```
+  </TabItem>
+  <TabItem label="Vue">
+    ```vue-html
+    <Lock after="1m" max-age="1h" page>
+      <Salary />
+    </Lock>
+    ```
+  </TabItem>
+  <TabItem label="Svelte">
+    ```svelte
+    <Lock after="1m" maxAge="1h" page>
+      <Salary />
+    </Lock>
+    ```
+  </TabItem>
+  <TabItem label="Angular">
+    `after` comes first, without a name. To skip it, write `undefined`.
+
+    ```html
+    <app-salary *lock="'1m'; maxAge: '1h'; page: true" />
+    ```
+  </TabItem>
+</Tabs>
+
+### LockConfig and provideLock
+
+These take `after`, `maxAge` and `setup` as defaults for every lock, and:
+
+| Option and type | Meaning and default |
+| --- | --- |
+| **`appName`**<br />`string` | Name shown during setup<br />Default: `document.title`, then the hostname |
+| **`accountId`**<br />`string` | Separates people who share a browser. Use an internal ID, not an email address<br />Default: `"default"` |
+| **`rpId`**<br />`string` | Domain that the passkey belongs to: this one or a parent. Used at setup<br />Default: current hostname |
+| **`lockOnHide`**<br />`boolean` | Lock when the tab is hidden<br />Default: `false` |
+| **`persist`**<br />`"local" \| "memory"` | `"memory"` asks for unlock on every page load, separately in each tab<br />Default: `"local"` |
+| **`text`**<br />`Partial<LockText>` | Replace any [visible text](#text)<br />Default: English |
+| **`screen`**<br />See [Custom screens](#custom-screens) | Lock screen for every lock<br />Default: built-in |
+| **`confirmScreen`**<br />See [Custom screens](#custom-screens) | Content of the confirm dialog<br />Default: built-in |
+| **`onRecover`**<br />`() => void \| Promise<void>` | Send the user to your normal login<br />Default: none |
+| **`onLock`**, **`onUnlock`**<br />`() => void` | Called when the lock closes or opens, by the times set here and not on one `Lock`<br />Default: none |
+| **`onError`**<br />`(error: UnlockError) => void` | Called when a prompt fails or is cancelled, or storage or recovery fails<br />Default: none |
+
+Use one config on a page. Locks inside a second one stay hidden.
+
+`provideLock()` also takes a function that returns the options. Read signals in it, for example for `accountId`, and the lock follows them.
+
+### Durations
+
+`Duration` is a number of milliseconds, or a number followed by `s`, `m` or `h`: `"30s"`, `"5m"`, `"1.5h"`. The minimum is 5 seconds. Other values throw an error, also in production.
+
+## Functions
+
+### useLock and injectLock
+
+| Member and type | Meaning |
+| --- | --- |
+| **`status`**<br />`LockStatus` | See [Status](#status) |
+| **`isLocked`**<br />`boolean` | `true` for every status except `unlocked` |
+| **`lock()`**<br />`void` | Lock everything now, in every tab |
+| **`setup()`**<br />`Promise<boolean>` | Start setup, or unlock if it is already set up. Call it from a click |
+| **`unlock()`**<br />`Promise<boolean>` | Ask the device. Call it from a click |
+| **`reset()`**<br />`void` | Remove this account's setup. Call it after the user logged in again |
+| **`markVerified()`**<br />`void` | Open without the device. Call it only after your server confirmed a fresh login |
+
+The status follows `LockConfig`, not the options of a `Lock` around the component.
+
+### confirm
+
+`confirm(message, options?)` opens a dialog, asks the device and returns `Promise<boolean>`. The answer is `true` only after the device verified the user. Cancelling, failing and missing support all give `false`.
+
+| Option and type | Meaning and default |
+| --- | --- |
+| **`actionLabel`**<br />`string` | Text of the button<br />Default: `"Confirm"` |
+| **`signal`**<br />`AbortSignal` | Closes the dialog and answers `false`<br />Default: none |
+| **`within`**<br />[`Duration`](#durations) | Answer `true` without asking if the user was verified this recently<br />Default: always ask |
+
+Several calls wait for each other. Confirming does not unlock content. If the lock is not set up yet, the dialog offers setup, and that does unlock it.
+
+### createLock, without a framework
+
+`createLock(options?)` from `unlockkit` runs in the browser only. It takes the options of `LockConfig`, without `screen` and `confirmScreen`. It has the confirm dialog but no lock screen: you show and hide content yourself.
+
+| Member | Type |
+| --- | --- |
+| `getStatus(policy?)` | `LockStatus` |
+| `subscribe(listener, policy?)` | `() => void`, which stops listening |
+| `setup()`, `unlock()` | `Promise<boolean>` |
+| `lock()`, `reset()`, `markVerified()` | `void` |
+| `confirm(message, options?)` | `Promise<boolean>` |
+| `destroy()` | `void` |
+
+`policy` is an object with `after`, `maxAge` and `setup`.
+
+### createFakeAuthenticator, for tests
+
+`createFakeAuthenticator(behavior?)` from `unlockkit/testing` replaces the browser's WebAuthn functions with a simulated device.
+
+| Member and type | Meaning |
+| --- | --- |
+| **`behavior`**<br />`"approve" \| "cancel" \| "fail" \| "unsupported"` | How the next prompt ends. Starts as `"approve"`, and can be changed at any time |
+| **`restore()`**<br />`void` | Puts the real functions back |
+
+See [Testing](../testing/).
+
+## Status and errors
+
+### Status
+
+| Status | Meaning | Content |
+| --- | --- | --- |
+| `pending` | On the server, or the browser has not answered yet | Hidden |
+| `setup` | Not set up yet | Hidden |
+| `locked` | Waiting for unlock | Hidden |
+| `verifying` | The device's prompt is open | Hidden |
+| `unlocked` | Verified, and within the time limits | Visible |
+| `unsupported` | This device or browser cannot unlock | Hidden |
+
+With `setup="optional"`, a lock that is not set up reports `unlocked`.
+
+### Error codes
+
+`UnlockError` has a `code`. The original browser error, if there is one, is in `cause`.
+
+| Code | Cause |
+| --- | --- |
+| `cancelled` | The user cancelled, the prompt timed out, or the passkey is gone. Browsers do not say which |
+| `unsupported` | No WebAuthn, or the device has no unlock of its own |
+| `insecure-context` | The page is not on HTTPS or `localhost` |
+| `invalid-domain` | `rpId` does not fit the page's domain, or the address is an IP address |
+| `verification-failed` | The device's response did not pass the [checks](../webauthn-without-server/#what-unlockkit-checks) |
+| `aborted` | Your app stopped the prompt, or another prompt replaced it |
+| `storage` | The browser's storage is blocked or full |
+| `unknown` | Anything else |
+
+An unsupported device is reported to `onError` only when something tries to use it. On page load, check `status` instead.
+
+## Appearance
+
+### CSS variables
+
+Set them on `:root`, so they also reach the confirm dialog.
+
+| Variable | Default, light | Default, dark |
+| --- | --- | --- |
+| `--uk-bg` | `#fff` | `#17181c` |
+| `--uk-fg` | `#17181c` | `#f4f4f6` |
+| `--uk-muted` | `#5b5e68` | `#a9acb8` |
+| `--uk-accent` | `#17181c` | `#f4f4f6` |
+| `--uk-accent-fg` | Black or white, by contrast | Black or white, by contrast |
+| `--uk-radius` | `12px` | `12px` |
+| `--uk-font` | `system-ui, sans-serif` | `system-ui, sans-serif` |
+
+Dark colours follow the page's `color-scheme`, not the system setting alone. Browsers without `light-dark()` always get the light ones. Browsers without relative colours use `#fff` for `--uk-accent-fg`, and `#17181c` in dark mode.
+
+The styles load by themselves. `unlockkit/styles.css` has the same rules for apps that prefer an import.
+
+### Custom screens
+
+| Framework | On [`Lock`](#lock) | App-wide `screen` | `confirmScreen` |
+| --- | --- | --- | --- |
+| React | `screen={(state) => ...}` | The same | `confirmScreen={(request) => ...}` |
+| Vue | `#screen="state"` slot | The same | `#confirmScreen="request"` slot |
+| Svelte | `screen(state)` snippet | The same | `confirmScreen(request)` snippet |
+| Angular | `<ng-template>` with `let-state` | Component with a `state` signal input | Component with a `request` signal input |
+
+`state` has these members:
+
+| Member and type | Meaning |
+| --- | --- |
+| **`status`**<br />`LockStatus` | Never `unlocked` or `pending` here |
+| **`error`**<br />`UnlockError \| null` | The last failure |
+| **`attempts`**<br />`number` | Failed attempts since the last success |
+| **`canRecover`**<br />`boolean` | Show recovery when this is `true` |
+| **`setup()`**, **`unlock()`**<br />`void` | Open the prompt. Call them from a click |
+| **`recover`**<br />`(() => void) \| undefined` | Runs `onRecover`. Missing when you did not set it |
+
+`request` has these members:
+
+| Member and type | Meaning |
+| --- | --- |
+| **`message`**<br />`string` | What the user is asked |
+| **`actionLabel`**<br />`string \| undefined` | Text for the button, if you passed one |
+| **`needsSetup`**<br />`boolean` | `true` when approving starts setup |
+| **`approve()`**<br />`void` | Open the prompt. Call it from a click |
+| **`cancel()`**<br />`void` | Close the dialog and answer `false` |
+
+[Custom screen](../custom-screen/) has complete examples.
+
+### Text
+
+| Key | Default |
+| --- | --- |
+| `lockedTitle` | Unlock to continue |
+| `setupTitle` | Set up unlock |
+| `unsupportedTitle` | This device can't unlock here |
+| `hint` | Use your device's face, fingerprint or PIN. |
+| `unsupportedHint` | Sign in again to continue. |
+| `unlock` | Unlock |
+| `setup` | Set up |
+| `verifying` | Waiting for your device… |
+| `failed` | That didn't work. Try again. |
+| `recover` | Can't unlock? Sign in again |
+| `noRecovery` | This app has no other way to sign in here. Contact its support team. |
+| `confirm` | Confirm |
+| `cancel` | Cancel |
+
+## Related
+
+- [Get started](../get-started/)
+- [All examples](../examples/)
+- [Troubleshooting](../troubleshooting/)

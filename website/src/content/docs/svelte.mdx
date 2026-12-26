@@ -1,6 +1,79 @@
 ---
-title: svelte
-description: x
+title: Svelte lock screen
+description: Add a lock screen to a Svelte 5 or SvelteKit app. Hide private markup until the user unlocks with Face ID, Touch ID, Windows Hello or the device PIN.
+sidebar:
+  label: Svelte
 ---
 
-Placeholder.
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+Put private markup between `<Lock>` and `</Lock>`. Svelte creates it only after the user unlocks with a face, a fingerprint or the device PIN.
+
+## Install and lock something
+
+You need Svelte 5.15 or later.
+
+```sh
+npm install unlockkit
+```
+
+<Example name="section" only="svelte" />
+
+## Settings, status and actions
+
+Here is a small payroll page with all of it: defaults for the app, the current status, a button that locks, and a check before paying.
+
+<Example name="app" only="svelte" />
+
+<Demo name="app" hint="This runs the React version, which behaves the same. Press Pay Priya, cancel, and see that nothing was paid." />
+
+`confirm` is a plain function. Import it and call it in any event handler. `useLock()` reads Svelte's context, so call it at the top of the component's script.
+
+### Do not destructure useLock
+
+`status` and `isLocked` are getters. Destructuring reads them once, and the copy never changes:
+
+```svelte
+<script lang="ts">
+import { useLock } from "unlockkit/svelte";
+
+const payroll = useLock(); // payroll.status stays up to date
+// const { status } = useLock(); // stays "pending"
+</script>
+```
+
+Actions such as `lock` and `reset` are ordinary functions, so you can take those out.
+
+## SvelteKit
+
+The root layout is the place for `LockConfig`. It stays there while people move between pages.
+
+```svelte title="src/routes/+layout.svelte"
+<script lang="ts">
+import { goto } from "$app/navigation";
+import { LockConfig } from "unlockkit/svelte";
+import type { LayoutProps } from "./$types";
+
+const { children }: LayoutProps = $props();
+</script>
+
+<LockConfig after="2m" onRecover={() => goto("/login")}>
+  {@render children()}
+</LockConfig>
+```
+
+A `load` function runs before the page, and knows nothing about the lock. Whatever it returns is already in the browser when the lock screen appears. For private data, add an endpoint and call it from a component inside `<Lock>`, as in [Server rendering](../server-rendering/).
+
+## Mistakes to avoid
+
+- **Forgetting to import `confirm`.** Browsers have a global `confirm()` too. Without the import your code still runs, but it shows the browser's own box and verifies nobody.
+- **Calling `confirm` while rendering.** It works only in the browser. Call it from a click, not from `load` or the top of a script.
+- **Waiting for an out transition.** Locked content is hidden at once, so its `out:` transitions are not seen.
+- **Moving `keepMounted` content.** If an action or a library moves a node to `document.body`, the lock no longer covers it. Wrap that part in `{#if !payroll.isLocked}`.
+
+## Related
+
+- [Lock after inactivity](../examples/idle-timeout/)
+- [Your own lock screen](../custom-screen/)
+- [Recovery](../recovery/)

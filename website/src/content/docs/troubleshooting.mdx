@@ -1,6 +1,118 @@
 ---
-title: troubleshooting
-description: x
+title: Troubleshooting
+description: Fix a lock that asks for setup again, fails on an IP address or in an iframe, or shows content for a moment. With every warning UnlockKit prints.
 ---
 
-Placeholder.
+Find what you see, then the cause and the fix. To learn why a prompt failed, log the error code first:
+
+```tsx
+<LockConfig
+  onError={(error) => {
+    console.log(error.code);
+  }}
+>
+```
+
+In Angular, pass `onError` to `provideLock()`. The [error codes](../reference/#error-codes) explain each one.
+
+## Setup or unlock does not work
+
+### "This device can't unlock here" on `http://192.168.x.x`
+
+Browsers offer WebAuthn only on HTTPS and `localhost`. An address in your network, such as `http://192.168.1.20:5173`, is neither. The error code is `insecure-context`.
+
+To test on a phone, open the app through an HTTPS address: a preview deployment, or a tunnel to your computer.
+
+### Setup fails on 127.0.0.1
+
+WebAuthn does not accept IP addresses, not even with HTTPS. Open `http://localhost` with the same port. The error code is `invalid-domain`.
+
+You also get this code when `rpId` is not the page's domain or a parent of it.
+
+### "This device can't unlock here" on a normal address
+
+The browser reports no built-in unlock. Check that a face, a fingerprint or a PIN is set up on the device. If the page is open inside another app, open it in the normal browser. [Browser support](../browser-support/) has more.
+
+### The prompt was cancelled, or closed by itself
+
+The error code is `cancelled`. It means that the user closed the prompt, that it timed out, or that the passkey is gone. Browsers do not say which, for privacy. The user can try again, and after two failed attempts the screen offers recovery if you set `onRecover`.
+
+### The passkey was deleted
+
+If someone removes the passkey from their device or password manager, unlocking fails with `cancelled`. Send them to your login with `onRecover`. After your server confirms it, call `reset()`, and the lock offers setup again. See [Recovery](../recovery/).
+
+### It fails inside an iframe
+
+An iframe from another origin needs permission from the page around it:
+
+```html
+<iframe
+  src="https://app.example.com"
+  allow="publickey-credentials-get; publickey-credentials-create"
+></iframe>
+```
+
+Without it, prompts fail with `cancelled`. A `Permissions-Policy` header on either page can also block them. Not every browser allows setup in such a frame, so [check MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy/publickey-credentials-create#browser_compatibility) for the ones you need.
+
+## Setup or unlock is asked again
+
+### Set up appears again
+
+Setup belongs to one browser, one address and one account. The user sees it again when:
+
+- **They use another browser, profile or device.** Each is set up once.
+- **The address changed.** `app.example.com` and `www.example.com` have separate storage, and so do two ports on `localhost`. A shared `rpId` does not change this.
+- **It is a private window.** Its storage is deleted when it closes.
+- **The site's data was cleared.** The page cannot tell this from a first visit. An old passkey can stay in the device's password manager, and the user may delete it.
+- **Safari removed the data.** Safari [deletes a site's storage](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) after seven days of browser use without a visit to the site. Web apps on the home screen count their own days.
+- **`accountId` changed.** Pass the same value on every load. If it arrives late, wait for it before you render the lock.
+- **Your code called `reset()`.** Call it only after a fresh login.
+
+### Unlock is asked on every page load
+
+`persist: "memory"` does this on purpose. If you did not set it, the browser may block storage for your site. `onError` then reports `storage`, and the lock works only until the page is closed.
+
+## Content or screens look wrong
+
+### Private content shows for a moment
+
+UnlockKit does not put locked content in the page before it knows the state. Look for one of these:
+
+- The content, or a copy of it, is outside `<Lock>`: a title, a notification, a loading preview.
+- You use `setup="optional"`, and this user has not turned the lock on.
+- You use `keepMounted`, and the content opened a dialog or a menu in a portal. Close it when `isLocked` becomes true.
+
+If the content is only in the page source, see [Server rendering](../server-rendering/).
+
+### The lock is empty at first
+
+This is expected. On the server and until the browser has answered, the status is `pending`, and an empty placeholder is shown. If it stays empty, look for an error or a warning in the console: an invalid option or a second `LockConfig` keeps locks hidden.
+
+### Settings do not reach some locks
+
+Two copies of the package may be loaded, for example in a monorepo or in micro frontends. Each copy has its own settings, so one of them has no `accountId` or `onRecover`.
+
+```sh
+npm ls unlockkit
+```
+
+You should see one version. If not, use the same version range everywhere and run `npm dedupe`.
+
+## Warnings and errors in the console
+
+Warnings appear only in development.
+
+| Message | What to do |
+| --- | --- |
+| ``Set `onRecover`, or people who cannot unlock have no way back in.`` | Add `onRecover` to `LockConfig` or `provideLock()` and send people to your login |
+| ``Only one `LockConfig` can be active on a page. Locks in this one stay hidden.`` | Keep one config near the root. For one lock, set options on that `Lock` |
+| `` `after` must be at least 5 seconds. `` | Use `"5s"` or more. A plain number is milliseconds, so `after={5}` is too short |
+| `` `after` must be milliseconds or a string such as "30s", "5m" or "1h". `` | Write a number and `s`, `m` or `h`, without a space |
+
+The last two are errors, also in production. They can name `maxAge` too, and the lock stays closed until the value is fixed. For `within`, the promise from `confirm()` is rejected.
+
+## Related
+
+- [Reference](../reference/)
+- [Browser support](../browser-support/)
+- [Recovery](../recovery/)

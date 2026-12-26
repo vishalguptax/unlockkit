@@ -5,6 +5,8 @@ import { Code, TabItem, Tabs } from "@astrojs/starlight/components";
 interface Props {
   /** A folder in `website/examples`. */
   name: string;
+  /** Shows one framework's file, without tabs. */
+  only?: "react" | "vue" | "svelte" | "angular";
 }
 
 const FILES = [
@@ -19,16 +21,36 @@ const sources = import.meta.glob<string>("../../examples/*/*.{tsx,vue,svelte,ts}
   eager: true,
 });
 
-const { name } = Astro.props;
-const samples = FILES.map(({ label, file, lang }) => {
+const { name, only } = Astro.props;
+const files = FILES.filter(({ file }) => !only || file.startsWith(only));
+const samples = files.map(({ label, file, lang }) => {
   const code = sources[`../../examples/${name}/${file}`];
   if (!code) throw new Error(`examples/${name}/${file} is missing`);
-  return { label, lang, code: code.trim() };
+  // Vue and Svelte allow one component in a file, so an example can have more files.
+  const folder = `../../examples/${name}/`;
+  const parts = Object.entries(sources)
+    .filter(
+      ([path]) =>
+        path.startsWith(folder) && /\/[A-Z][^/]*$/.test(path) && path.endsWith(`.${lang}`),
+    )
+    .map(([path, part]) => ({ title: path.slice(folder.length), code: part.trim() }));
+  const title = parts.length > 0 ? `App.${lang}` : undefined;
+  return { label, lang, blocks: [{ title, code: code.trim() }, ...parts] };
 });
 ---
 
-<Tabs syncKey="framework">
-  {samples.map(({ label, lang, code }) => (
-    <TabItem label={label}><Code code={code} lang={lang} /></TabItem>
-  ))}
-</Tabs>
+{
+  only ? (
+    samples.map(({ lang, blocks }) =>
+      blocks.map(({ title, code }) => <Code code={code} lang={lang} title={title} />),
+    )
+  ) : (
+    <Tabs syncKey="framework">
+      {samples.map(({ label, lang, blocks }) => (
+        <TabItem label={label}>
+          {blocks.map(({ title, code }) => <Code code={code} lang={lang} title={title} />)}
+        </TabItem>
+      ))}
+    </Tabs>
+  )
+}

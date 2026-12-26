@@ -1,6 +1,51 @@
 ---
-title: accounts
-description: x
+title: Several accounts in one browser
+description: Give each user of a shared browser their own lock with accountId. What to do at login, at logout and on an account switch, and what is stored.
+sidebar:
+  label: Accounts
 ---
 
-Placeholder.
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+Set `accountId` to the ID of the signed-in user. Each person then has their own setup, and one person's unlock does not open another person's content.
+
+<Demo name="accounts" hint="Sign in as Meera and set up the lock, then log out and sign in as Rohan." />
+
+## Code
+
+<Example name="accounts" />
+
+- **At login:** show the locks once you know the user. If the ID arrives late, wait for it, or people see "Set up" for a moment.
+- **At logout:** call `lock()` first. The setup stays, so Meera only has to unlock when she comes back. Without `lock()`, her content would still be open if she returned within five minutes.
+- **When switching directly:** do the same. Call `lock()`, then change `accountId`. The old content goes away at once, and an open `confirm()` dialog is cancelled.
+
+## Choose the ID
+
+Use an internal ID that never changes, such as `user-81`. Do not use a name or an email address, because the ID becomes part of a name in the browser's storage.
+
+Without `accountId`, everyone in this browser shares one lock.
+
+## What is stored
+
+Three small records for each account, in `localStorage`:
+
+| Key | Value |
+| --- | --- |
+| `unlockkit:v1:<accountId>:credential` | The passkey's ID, your domain and the time of setup |
+| `unlockkit:v1:<accountId>:session` | The time of the last unlock. Removed when the lock closes |
+| `unlockkit:v1:<accountId>:activity` | The time of the last activity, and the longest pause |
+
+- With `persist="memory"`, only the first record is stored.
+- No fingerprint, face, PIN, name or email address is stored. Your app never receives a fingerprint or a face.
+- `reset()` removes all three records for the current account. The passkey can stay in the device's password manager.
+
+## What it does not separate
+
+The device decides who may unlock. If Meera and Rohan use the same device PIN, Rohan can open Meera's lock with it. Your login keeps their accounts apart, and `accountId` keeps their screens apart. More in [Shared device](../examples/shared-device/).
+
+## Related
+
+- [Recovery](../recovery/)
+- [Shared device](../examples/shared-device/)
+- [What it protects](../security/)

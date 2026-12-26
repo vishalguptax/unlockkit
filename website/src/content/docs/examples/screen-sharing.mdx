@@ -1,6 +1,39 @@
 ---
-title: examples/screen-sharing
-description: x
+title: Hide numbers before sharing your screen
+description: Hide revenue, salaries or customer data with one button or a keyboard shortcut before a screen share, in React, Vue, Svelte or Angular.
+sidebar:
+  label: Screen sharing
 ---
 
-Placeholder.
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Give people one button that hides the private numbers, for the moment before a call or when someone stops at their desk.
+
+<Demo name="screen-sharing" hint="Set it up, then press Ctrl+Shift+L or Hide numbers." />
+
+## Code
+
+`lock()` closes every lock at once, in every open tab of your app. Call it from a button, from a keyboard shortcut, or both.
+
+<Example name="screen-sharing" />
+
+The headings stay, so you can still present the page and only the numbers are gone.
+
+## Choose the shortcut
+
+- Use at least one modifier key such as Ctrl. A single letter would lock the page while someone types.
+- Try it in the browsers you support. Some shortcuts belong to the browser or the system, and your page never sees them.
+- Show it near the button or in your help. `aria-keyshortcuts` tells screen readers about it.
+
+## During the call
+
+- **Nothing happens by itself.** UnlockKit does not detect that a screen is being shared, so the user has to press the button.
+- **An unlock is visible to everyone.** Unlocking during the call shows the numbers in the shared picture too.
+- **A number outside a lock stays.** Look at charts, tooltips and the tab's title as well.
+- If people forget, add `lockOnHide`. Going to the tab with the call then locks the page. See [Lock when the tab is hidden](../tab-hidden/).
+
+## Related
+
+- [Lock a section, a table or one number](../section/)
+- [Lock when the tab is hidden](../tab-hidden/)

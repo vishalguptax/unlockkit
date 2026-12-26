@@ -40,6 +40,18 @@ for (const [path, html] of pages) {
   }
 }
 
+// The code in the READMEs is code that `examples.test.ts` runs.
+const root = join(import.meta.dirname, "../..");
+const examples = globSync("examples/*/*.*", { cwd: join(import.meta.dirname, "..") }).map((file) =>
+  readFileSync(join(import.meta.dirname, "..", file), "utf8").replaceAll("\r\n", "\n"),
+);
+for (const file of ["README.md", "packages/angular/README.md"]) {
+  const readme = readFileSync(join(root, file), "utf8").replaceAll("\r\n", "\n");
+  for (const [, code] of readme.matchAll(/```tsx?\n([\s\S]*?)```/g)) {
+    if (!examples.includes(code)) problems.push(`${file} has code that no example runs:\n${code}`);
+  }
+}
+
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   process.exit(1);

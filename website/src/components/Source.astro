@@ -1,0 +1,21 @@
+---
+import { extname } from "node:path";
+import { Code } from "@astrojs/starlight/components";
+
+// One file of an example, such as its styles or a test. `Example.astro` shows the four frameworks.
+interface Props {
+  /** A path in `website/examples`. */
+  file: string;
+}
+const sources = import.meta.glob<string>("../../examples/**/*.{css,ts,tsx}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const { file } = Astro.props;
+const code = sources[`../../examples/${file}`];
+if (!code) throw new Error(`examples/${file} is missing`);
+---
+
+<Code code={code.trim()} lang={extname(file).slice(1)} />

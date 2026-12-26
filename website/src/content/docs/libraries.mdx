@@ -1,0 +1,71 @@
+---
+title: With TanStack Query and other libraries
+description: Use a lock with TanStack Query, saved stores such as Zustand persist or Pinia, login libraries, and dialogs from shadcn/ui, Radix, Reka UI and Bits UI.
+sidebar:
+  label: Other libraries
+---
+
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+UnlockKit works beside your other libraries, and most need nothing special. Four kinds need a thought, because they keep private data or put things outside the lock.
+
+<Demo name="query" hint="Set it up, press Lock now, then unlock. The salary loads again, because nothing was kept." />
+
+## Data fetching: TanStack Query
+
+Fetch inside the locked component, so the request starts only after unlock. When the lock closes, that component is removed, but TanStack Query keeps its data in memory for five more minutes. Set `gcTime: 0` on private queries to forget it at once.
+
+<Example name="query" />
+
+SWR, RTK Query, Apollo and Pinia Colada have a cache too. Look for the setting that says how long unused data is kept.
+
+:::note
+If you save the query cache with a TanStack Query persister, leave private queries out. Saved data stays readable in the browser's storage while the screen is locked.
+:::
+
+## Stores: Redux, Zustand, Jotai, Pinia, NgRx
+
+A store lives outside the lock, so its data stays in memory while the screen is locked. That is fine for most apps. To clear private data at the moment the lock closes, use `onLock`:
+
+```tsx
+<LockConfig onLock={() => usePayrollStore.getState().clear()}>
+```
+
+Do not save private data with Zustand's `persist`, redux-persist or a Pinia persistence plugin. They write it to `localStorage` as plain text.
+
+## Login libraries
+
+Clerk, Better Auth, Auth.js, Supabase, Firebase and others know who the user is. UnlockKit needs three things from them:
+
+1. **The user's ID**, as `accountId`, so that two people on one browser have separate locks.
+2. **Their login page**, in `onRecover`, for someone who cannot unlock.
+3. **A call to `lock()` when the user logs out.**
+
+```tsx
+<LockConfig accountId={user.id} onRecover={() => router.push("/login?reason=unlock")}>
+  <App />
+</LockConfig>
+```
+
+`user` and `router` come from your own app. Show the lock only when the user has loaded, so that `accountId` does not change later. [Recovery](../recovery/) and [Accounts](../accounts/) have complete examples.
+
+## Dialogs: shadcn/ui, Radix, Base UI, Reka UI, Bits UI
+
+- **A dialog inside a lock** is removed together with the other content, even though it is drawn elsewhere on the page.
+- **`confirm()` from inside an open dialog** opens above it. Afterwards your dialog is still open. We tested this with Radix, which shadcn/ui can use, and with Base UI.
+- **With `keepMounted`**, content stays on the page, and an open dialog stays visible. Close it when `isLocked` becomes true.
+
+## Libraries you no longer need
+
+UnlockKit has its own idle timer, shared by all open tabs. You do not need react-idle-timer or a similar package to lock after inactivity. Keep one if you also use it to log people out.
+
+## Routers
+
+React Router, TanStack Router, Vue Router, SvelteKit and Angular Router need no plugin. Put the lock inside the page's component. [Lock a page](../examples/route/) shows how.
+
+## Related
+
+- [Server rendering](../server-rendering/)
+- [Accounts](../accounts/)
+- [Reference](../reference/)

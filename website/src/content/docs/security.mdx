@@ -1,6 +1,65 @@
 ---
-title: security
-description: x
+title: What UnlockKit protects, and what it does not
+description: UnlockKit hides private content on an unlocked, unattended screen. It does not replace login, and it does not protect data your app already sent to the browser.
+sidebar:
+  label: What it protects
 ---
 
-Placeholder.
+UnlockKit is a privacy lock. It hides part of your app until someone passes the device's own check: face, fingerprint or PIN. It is not a login, and your server must still check every request.
+
+## What it helps with
+
+- Someone picks up a phone or sits down at a computer that was left unlocked.
+- Private content stays on the screen after the user walks away.
+- Someone presses a sensitive button by accident, or because the app was left open.
+
+While locked, your content is removed from the page, not only covered. Its components are destroyed, and they are created again after unlock. On any error or unknown state, content inside a lock with the default settings stays hidden.
+
+## What it does not stop
+
+- **Someone with developer tools.** A person who can use developer tools or a browser extension, or run a script on your page, can go around the lock. That includes an attacker who found a cross-site scripting bug.
+- **Direct calls to your API.** Your server does not know that the screen is locked. It must decide by itself who may read or change what.
+- **Someone who knows the device PIN.** The device decides which methods it accepts. An app cannot ask for "face only". Anyone whose face or finger is registered on the device can unlock too.
+- **Reading data that was already sent.** Locked content leaves the page, but the data behind it can still be in the browser's memory, the network panel, a cache or the page source.
+
+:::caution[Two settings show or keep more]
+With `setup="optional"`, content is visible until the user turns the lock on. Clearing the site's data turns it off again, and the page cannot detect that.
+
+With `keepMounted`, content stays in the page, hidden. Anything it moved elsewhere, such as a dialog in a portal, stays visible unless you close it when `isLocked` becomes true.
+:::
+
+## Keep private data out until unlock
+
+Load sensitive data inside the locked component. It is created only after unlock, so the request starts only then.
+
+```tsx
+<Lock>
+  <SalaryDetails /> {/* fetches its own data when it appears */}
+</Lock>
+```
+
+Do not fetch the data above the lock and pass it down. With server rendering, the same data can be in the HTML or the page payload even though the lock hides it. [Server rendering](../server-rendering/) shows what to do in each framework.
+
+When the user logs out, call `lock()` and clear your app's own caches.
+
+## What is stored
+
+UnlockKit never receives a fingerprint or a picture of a face. The device does the check and only reports the result.
+
+In `localStorage`, UnlockKit keeps three small records for each account:
+
+| Record | What is in it |
+| --- | --- |
+| `credential` | The passkey's ID, the site's domain and the date of setup |
+| `session` | The time of the last unlock |
+| `activity` | The time of the last activity and the longest idle gap |
+
+The record names contain your `accountId`, so use an internal ID and not an email address. The passkey itself is kept by the device or its password manager. UnlockKit sends nothing over the network.
+
+These records can be edited by anyone with developer tools. This is one more reason to treat the lock as a screen, and not as protection for the data itself.
+
+## Related
+
+- [Login or lock?](../lock-or-login/)
+- [WebAuthn without a server](../webauthn-without-server/)
+- [Recovery](../recovery/)

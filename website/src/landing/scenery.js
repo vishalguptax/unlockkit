@@ -41,23 +41,72 @@ export function scan(progress) {
   }
 }
 
-// Keyholes inside keyholes, like looking down a corridor.
-const keyhole = document.querySelector("#keyhole");
-for (let index = 0; index < 5; index++) {
-  const size = 70 + index * 78;
-  const foot = size * 1.9;
-  const hip = size * 0.62;
-  path(
-    `M${600 - size * 0.95} ${500 + foot}L${600 - hip} ${500 + size * 0.78}A${size} ${size} 0 1 1 ${600 + hip} ${500 + size * 0.78}L${600 + size * 0.95} ${500 + foot}`,
-    keyhole,
-  ).style.setProperty("--i", index);
+// A sikku kolam: lines that loop around a diamond of dots, as drawn at doorsteps in South India.
+const kolam = document.querySelector("#kolam");
+const REACH = 4;
+const STEP = 125;
+const SIDES = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+];
+const isDot = (x, y) => Math.abs(x) + Math.abs(y) <= REACH;
+
+/** Follows one line from the middle between two dots, until it is back at its start. */
+function traceLoop(startX, startY, startSide, used) {
+  let [x, y, side, turn] = [startX, startY, startSide, 1];
+  const at = (dx, dy) => `${600 + (x + dx / 2) * STEP} ${600 + (y + dy / 2) * STEP}`;
+  let d = `M${at(...SIDES[side])}`;
+  while (!used.has(`${x},${y},${side},${turn}`)) {
+    used.add(`${x},${y},${side},${turn}`);
+    let next = side;
+    do next = (next + turn + 4) % 4;
+    while (!isDot(x + SIDES[next][0], y + SIDES[next][1]));
+    // The same line walked the other way.
+    used.add(`${x},${y},${next},${-turn}`);
+    // Straight to the ring around the dot, along the ring, and straight on.
+    const corner = (from, to) => [
+      (SIDES[from][0] + SIDES[to][0]) / 2,
+      (SIDES[from][1] + SIDES[to][1]) / 2,
+    ];
+    const quarters = (((next - side) * turn + 3) % 4) + 1;
+    d += `L${at(...corner(side, (side + turn + 4) % 4))}`;
+    const radius = (STEP / 2) * Math.SQRT1_2;
+    const end = corner(next, (next - turn + 4) % 4);
+    if (quarters > 1)
+      d += `A${radius} ${radius} 0 ${quarters > 3 ? 1 : 0} ${turn > 0 ? 1 : 0} ${at(...end)}`;
+    d += `L${at(...SIDES[next])}`;
+    x += SIDES[next][0];
+    y += SIDES[next][1];
+    side = (next + 2) % 4;
+    turn = -turn;
+  }
+  return d;
 }
+
+const used = new Set();
+for (let y = -REACH; y <= REACH; y++) {
+  for (let x = -REACH; x <= REACH; x++) {
+    if (!isDot(x, y)) continue;
+    path(`M${600 + x * STEP} ${600 + y * STEP}h0`, kolam).setAttribute("class", "dot");
+    for (const [side, [dx, dy]] of SIDES.entries()) {
+      if (!isDot(x + dx, y + dy) || used.has(`${x},${y},${side},1`)) continue;
+      const line = path(traceLoop(x, y, side, used), kolam);
+      line.setAttribute("class", "line");
+      line.setAttribute("pathLength", "1");
+    }
+  }
+}
+new IntersectionObserver(([entry]) => kolam.classList.toggle("drawn", entry.isIntersecting), {
+  threshold: 0.15,
+}).observe(kolam);
 
 // Private characters float around the page, and leave when it locks.
 const canvas = document.querySelector("#letters");
 const context = canvas.getContext("2d");
 const section = document.querySelector("#gone");
-const TEXT = "$48,210.77Friday<p>Balance</p>€18,240";
+const TEXT = "₹4,82,100अकगमഅതఅకতকঅ<p>₹2,84,650</p>";
 const letters = Array.from({ length: 44 }, (_, index) => ({
   text: TEXT[(index * 7) % TEXT.length],
   // Fixed steps spread the letters evenly without a visible grid.

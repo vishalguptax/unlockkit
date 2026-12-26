@@ -1,6 +1,123 @@
 ---
-title: testing
-description: x
+title: Test Face ID and passkey unlock
+description: Test a WebAuthn lock without a fingerprint. Use the fake authenticator in Vitest, a virtual authenticator in Playwright, and know what needs a real device.
+sidebar:
+  label: Testing
 ---
 
-Placeholder.
+import Source from "../../components/Source.astro";
+
+Test the lock without touching a sensor. In component tests, a fake device answers the prompt. In end-to-end tests, Chrome brings a virtual one.
+
+## Component tests with Vitest
+
+`createFakeAuthenticator()` replaces the browser's WebAuthn functions. This test runs with the [first example](../get-started/#lock-something):
+
+<Source file="testing/savings.test.ts" />
+
+It mounts a React component. In Vue, Svelte and Angular only the mounting is different.
+
+Run it in [Vitest browser mode](https://vitest.dev/guide/browser/), because the lock uses real browser features such as modal dialogs and style sheets. We have not tested it in jsdom.
+
+```ts
+// vitest.config.ts
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright(),
+      instances: [{ browser: "chromium" }],
+    },
+  },
+});
+```
+
+### Choose how the device answers
+
+Pass a behavior to `createFakeAuthenticator()`, or set `device.behavior` before the next prompt.
+
+| Behavior | What happens |
+| --- | --- |
+| `"approve"` | The user is recognised. This is the default |
+| `"cancel"` | The user closes the prompt, or the passkey is gone |
+| `"fail"` | The device answers without checking the user, and the lock refuses it |
+| `"unsupported"` | The device has no unlock |
+
+- Set `"unsupported"` before the first lock appears, and give these tests their own file. The lock asks for support once and remembers the answer.
+- Call `restore()` and clear `localStorage` after each test, or the next one starts already set up.
+- Import `unlockkit/testing` only in tests. In your app it would open the lock for everyone.
+
+## End-to-end tests with Playwright
+
+Chrome's virtual authenticator goes through the browser's real WebAuthn code. It works only in Chromium.
+
+```ts
+import { expect, type Page, test } from "@playwright/test";
+
+async function addDevice(page: Page) {
+  const devTools = await page.context().newCDPSession(page);
+  await devTools.send("WebAuthn.enable");
+  const { authenticatorId } = await devTools.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+  return {
+    /** Whether the next prompt recognises the user. */
+    recognise: (isUserVerified: boolean) =>
+      devTools.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified }),
+    /** The user deletes the passkey. */
+    forgetPasskeys: () => devTools.send("WebAuthn.clearCredentials", { authenticatorId }),
+  };
+}
+
+test("only a recognised user sees the balance", async ({ page }) => {
+  await page.clock.install();
+  const device = await addDevice(page);
+  await page.goto("/");
+  const balance = page.getByText("₹2,84,650");
+  const unlock = page.getByRole("button", { name: "Unlock", exact: true });
+
+  await page.getByRole("button", { name: "Set up", exact: true }).click();
+  await expect(balance).toBeVisible();
+
+  // Five idle minutes pass at once.
+  await page.clock.runFor("05:01");
+  await expect(balance).toHaveCount(0);
+
+  await device.recognise(false);
+  await unlock.click();
+  await expect(page.getByText("That didn't work. Try again.")).toBeVisible();
+  await expect(balance).toHaveCount(0);
+
+  await device.recognise(true);
+  await unlock.click();
+  await expect(balance).toBeVisible();
+});
+```
+
+Open the app on `localhost` or HTTPS. WebAuthn does not accept `127.0.0.1`. Add the device in every test, because it belongs to one page.
+
+## What needs a real device
+
+Neither tool shows a real prompt. Before you ship, try this by hand on the phones and computers your users have:
+
+1. Set up, lock and unlock.
+2. Cancel the prompt twice, then use your recovery.
+3. Unlock with the device PIN instead of a face or a fingerprint.
+4. Let the device sleep past the idle time, and wake it.
+5. Delete the passkey in the device's settings, then try to unlock.
+
+## Related
+
+- [Troubleshooting](../troubleshooting/)
+- [Recovery](../recovery/)
+- [Browser support](../browser-support/)

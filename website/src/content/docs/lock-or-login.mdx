@@ -1,6 +1,56 @@
 ---
-title: lock-or-login
-description: x
+title: "Face ID in a web app: login or lock?"
+description: Use passkeys and a server to sign people in with Face ID or a fingerprint. Use a lock to hide the screen of someone who is already signed in. How to choose.
+sidebar:
+  label: Login or lock?
 ---
 
-Placeholder.
+A web app can ask for Face ID, Touch ID, a fingerprint or Windows Hello in two different ways. To **sign someone in**, you need passkeys and a server that checks them. To **hide the screen** of someone who is already signed in, a lock in the browser is enough.
+
+Both use the same browser feature, WebAuthn, and show the same kind of prompt. They answer different questions.
+
+## The difference
+
+| Topic | Login with a passkey | Lock with UnlockKit |
+| --- | --- | --- |
+| Question | Who is this? | Is someone who can unlock this device here now? |
+| Who checks the answer | Your server | The page in the browser |
+| Needs a server | Yes | No |
+| Gives access to data | Yes, the server starts a session | No, the user is already signed in |
+| Works on a new device | Yes, if the passkey is synced or on a phone or security key | No, each browser is set up once |
+| Someone with developer tools | Cannot fake the signature | Can go around it |
+| If it fails | Your other ways to sign in | Your normal login |
+
+## Which one do I need?
+
+- **"Users should sign in with their face instead of a password."** Login. Use passkeys.
+- **"Users stay signed in, but the app should ask again after five minutes."** Lock.
+- **"The app shows salaries or health data on a shared desk."** Lock, on top of your login.
+- **"My installed web app should open with a fingerprint, like a banking app."** Lock, if the user is already signed in. Login, if they are not.
+- **"A payment must not go through without the user's face or fingerprint."** Login technology. Your server has to verify that check. A lock's `confirm()` only prevents accidents and casual use.
+- **"A regulation requires a second factor."** Login technology, checked on a server. A lock does not count as one.
+
+Many apps use both: passkeys to sign in, and a lock while the session is open.
+
+## If you need login
+
+Your server creates a random challenge, stores each user's public key and verifies the signature. Use a maintained library for this, because the checks are easy to get wrong.
+
+- [webauthn.io](https://webauthn.io/) lets you try passkey registration and login.
+- [passkeys.dev](https://passkeys.dev/docs/tools-libraries/libraries/) lists server libraries for many languages.
+- [SimpleWebAuthn](https://simplewebauthn.dev/) is a library for TypeScript servers. Its [releases](https://github.com/MasterKale/SimpleWebAuthn/releases) were current when we checked in December 2026.
+- [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API) explains the browser side.
+
+UnlockKit does not do any of this.
+
+## If you need a lock
+
+Keep the login you have and wrap what is private in `<Lock>`. There is nothing to add on the server. [Get started](../get-started/) takes a few minutes.
+
+UnlockKit creates its own passkey with a random user ID, so it does not replace a passkey that your login uses. Some devices list it in their password manager, and may offer it on your login page if that page uses passkeys. Your server does not know this passkey, so it must refuse it.
+
+## Related
+
+- [What UnlockKit protects, and what it does not](../security/)
+- [WebAuthn without a server](../webauthn-without-server/)
+- [Lock the whole app](../examples/whole-app/)

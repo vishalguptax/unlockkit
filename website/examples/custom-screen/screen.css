@@ -1,0 +1,98 @@
+.unlock {
+  --surface: light-dark(#ffffff, #14161d);
+  --text: light-dark(#14161d, #f3f4f8);
+  --quiet: light-dark(#5a5f70, #a8adbd);
+  --brand: light-dark(#3b46e0, #9aa5ff);
+  --on-brand: light-dark(#ffffff, #10132e);
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+  padding: 2.25rem 1.75rem 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      80% 60% at 50% 0%,
+      color-mix(in srgb, var(--brand) 22%, transparent),
+      transparent
+    ),
+    var(--surface);
+  box-shadow: 0 24px 48px -24px rgb(10 12 40 / 0.35);
+  color: var(--text);
+  font-family: inherit;
+  text-align: center;
+}
+.unlock svg {
+  box-sizing: border-box;
+  width: 4rem;
+  height: 4rem;
+  padding: 1.15rem;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.unlock h2 {
+  margin: 1.25rem 0 0;
+  color: inherit;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.unlock p {
+  min-height: 3em;
+  margin: 0.5rem 0 0.75rem;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.unlock button {
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.unlock .unlock-recover {
+  margin-top: 0.25rem;
+  background: none;
+  color: inherit;
+}
+.unlock button:hover {
+  filter: brightness(1.08);
+}
+.unlock .unlock-recover:hover {
+  text-decoration: underline;
+}
+.unlock button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+.unlock button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .unlock[data-status="verifying"] svg {
+    animation: unlock-pulse 1.4s ease-out infinite;
+  }
+}
+@keyframes unlock-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 1.25rem transparent;
+  }
+}

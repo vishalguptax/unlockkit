@@ -5,6 +5,6 @@ import { Lock } from "unlockkit/vue";
 <template>
   <h1>Savings</h1>
   <Lock>
-    <p>Balance: €18,240.60</p>
+    <p>Balance: ₹2,84,650</p>
   </Lock>
 </template>

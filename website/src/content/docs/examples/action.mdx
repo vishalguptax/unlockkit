@@ -1,6 +1,53 @@
 ---
-title: examples/action
-description: x
+title: Confirm with Face ID or a PIN before an action
+description: Ask for a face, a fingerprint or the device PIN before deleting, sending or showing something in React, Vue, Svelte or Angular.
+sidebar:
+  label: Action
 ---
 
-Placeholder.
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Ask the user to verify before something runs that is hard to undo. Anyone at the keyboard can press OK in `window.confirm()`. This dialog also asks the device to check who is there.
+
+<Demo name="action" hint="Delete the project, and try Cancel as well." />
+
+## Code
+
+`confirm()` opens a dialog with your message and resolves to `true` or `false`.
+
+<Example name="action" />
+
+Always stop on `false`. It means that the user cancelled, the check failed, or the device cannot do it. `confirm()` does not throw for these.
+
+## Before sending, paying or showing
+
+Name the action in the message and on the button, so that the user knows what the face or fingerprint is for.
+
+```ts
+if (await confirm("Send ₹2,500 to Kabir?", { actionLabel: "Send" })) await sendMoney();
+
+if (await confirm("Show the API key?", { actionLabel: "Show" })) showKey();
+```
+
+Someone who does this ten times in a row does not want to be asked ten times. `within` skips the dialog when the user unlocked or confirmed a short time ago:
+
+```ts
+await confirm("Delete this row?", { actionLabel: "Delete", within: "2m" });
+```
+
+## When nothing is set up yet
+
+- The dialog offers **Set up** in place of your button. A successful setup counts as the answer, so the action runs. It also opens the locks on the page.
+- After that, confirming an action never opens a lock.
+- If the device cannot do it, no dialog appears and the answer is `false`. Show your own message then, or the button seems broken. `onError` on `LockConfig` receives an error with the code `unsupported` or `insecure-context`.
+
+## Your server still decides
+
+This is a check in the browser, against accidents and against someone else at an open laptop. It is not step-up authentication: your server gets no proof that it happened, and a direct call to your API skips it. Check on the server that this user may do this, and ask for a real login again where the rules require it.
+
+## Related
+
+- [Lock a section of a page](../section/)
+- [What it protects](../../security/)
+- [Lock or login?](../../lock-or-login/)

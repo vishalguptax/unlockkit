@@ -1,0 +1,10 @@
+.look-ember {
+  --uk-bg:
+    radial-gradient(90% 80% at 100% 100%, #b8431f, transparent),
+    linear-gradient(150deg, #3a1238, #8a2347);
+  --uk-fg: #ffffff;
+  --uk-muted: #ffe3d8;
+  --uk-accent: #ffffff;
+  --uk-accent-fg: #5a1636;
+  --uk-radius: 24px;
+}

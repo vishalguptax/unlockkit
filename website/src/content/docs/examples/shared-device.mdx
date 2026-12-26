@@ -1,6 +1,43 @@
 ---
-title: examples/shared-device
-description: x
+title: Lock a shared tablet or till
+description: "Lock a till, kiosk or tablet that several people use: short idle time, a fixed limit, a lock for each person and a Lock button."
+sidebar:
+  label: Shared device
 ---
 
-Placeholder.
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Several people, one screen. Give each person their own lock, close it quickly, and make it easy to close by hand.
+
+<Demo name="shared-device" hint="Set up Asha, switch to Irfan, then go back to Asha." />
+
+## Code
+
+<Example name="shared-device" />
+
+- `accountId` keeps a separate setup and session for each person. Use your own user ID, not an email address. When it changes, the last person's content goes away at once.
+- `after="30s"` closes the lock soon after someone steps away.
+- `maxAge="10m"` closes it ten minutes after the unlock, even on a till that is never idle.
+- `lock()` closes it now. Call it on a visible button, when you switch people, and at logout.
+
+The names are buttons here to keep the example short. In your app, take the ID from the person who is signed in.
+
+## What it cannot do
+
+**It does not know which person is in front of it.** UnlockKit asks the device, and the device says yes to everyone it knows. If the whole team uses one Windows account or one tablet PIN, Irfan can open Asha's lock with that PIN.
+
+So on a shared device, this lock keeps out customers and passers-by. It does not keep colleagues apart, and it is no record of who did what. For that you need one of these:
+
+- a separate account on the device for each person, or
+- a login on your server for each person, such as a staff PIN that the server checks.
+
+## Check the device first
+
+The device needs its own screen lock, with a PIN, a fingerprint or a face. Without one there is nothing to unlock with, and the lock says "This device can't unlock here". Try it on the real till or tablet before you plan around it.
+
+## Related
+
+- [Accounts](../../accounts/)
+- [Lock after inactivity](../idle-timeout/)
+- [Lock or login?](../../lock-or-login/)

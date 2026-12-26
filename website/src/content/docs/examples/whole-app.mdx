@@ -1,6 +1,58 @@
 ---
-title: examples/whole-app
-description: x
+title: Lock the whole app
+description: Cover a whole React, Vue, Svelte or Angular app with a lock screen, like a banking app on a phone, and give people a way back in.
+sidebar:
+  label: Whole app
 ---
 
-Placeholder.
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Put one lock around your app and it opens with a lock screen, like a banking app on a phone. The user stays signed in.
+
+<Demo name="whole-app" hint="Open the app and the lock covers this whole window. The button on it always works here, and so does Escape." />
+
+## Code
+
+`page` makes the lock screen fill the window. The keyboard and screen readers cannot reach anything behind it.
+
+<Example name="whole-app" />
+
+Escape does not close the real lock. Only this demo listens for it.
+
+## Give people a way out
+
+A full-screen lock with no exit is a support ticket. Before you ship:
+
+- **Set `onRecover`.** After two failed attempts the screen shows "Can't unlock? Sign in again", which calls it. Without it, the screen can only say that the app has no other way in.
+- **Keep the login page outside the lock.** Otherwise the person you send there meets the same lock screen.
+- **Call `reset()` after the new login**, so the user can set up unlock again. See [Recovery](../../recovery/).
+- **Call `lock()` when the user logs out.**
+
+## Let the user decide
+
+Not everyone wants a lock. With `setup="optional"` the app stays open until the user turns the lock on, for example with a button on your settings page:
+
+```tsx
+<LockConfig setup="optional">
+  <App />
+</LockConfig>
+```
+
+```tsx
+const { setup } = useLock();
+
+<button type="button" onClick={() => setup()}>Lock this app on this device</button>
+```
+
+## Good to know
+
+- The tab's title is not covered. Leave names and message counts out of it if they are private.
+- Locking removes the app from the page, so unsaved input is lost and open connections close if your components clean up after themselves. `keepMounted` keeps the app there but hidden, which gives weaker privacy.
+- Content that you render outside the lock is covered, not removed.
+
+## Related
+
+- [Recovery](../../recovery/)
+- [Lock when the tab is hidden](../tab-hidden/)
+- [Lock one page or route](../route/)

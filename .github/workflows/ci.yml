@@ -35,6 +35,8 @@ jobs:
             run: pnpm --filter @unlockkit-internal/e2e exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e:nuxt
           - name: End to end, SvelteKit
             run: pnpm --filter @unlockkit-internal/e2e exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e:sveltekit
+          - name: Website
+            run: pnpm --filter @unlockkit-internal/website exec playwright install --with-deps chromium && pnpm build && pnpm check:site
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -1,6 +1,212 @@
 ---
-title: custom-screen
-description: x
+title: Customize the lock screen
+description: Style the lock screen with seven CSS variables, copy a ready-made look, or build your own in plain CSS, Tailwind or shadcn/ui. With live previews.
+sidebar:
+  label: Custom screen
 ---
 
-Placeholder.
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+import Source from "../../components/Source.astro";
+
+Make the lock screen look like your app. Set a few colours, copy a finished look, or replace the screen with your own component.
+
+<Demo name="custom-screen" hint="Pick a look, set it up, then lock it again. Own is the component further down this page." />
+
+## Match your brand
+
+The built-in screen reads seven CSS variables. Set the ones you need, in any stylesheet:
+
+```css
+:root {
+  --uk-accent: #4f46e5;
+  --uk-radius: 16px;
+  --uk-font: inherit;
+}
+```
+
+| Variable | What it sets |
+| --- | --- |
+| `--uk-bg` | Background: a colour, a gradient or several layers |
+| `--uk-fg` | Title, quiet buttons and focus ring |
+| `--uk-muted` | Smaller text |
+| `--uk-accent` | Main button |
+| `--uk-accent-fg` | Text on the main button. Without it, black or white is picked to stay readable |
+| `--uk-radius` | Corners, with a unit: `0px`, not `0` |
+| `--uk-font` | Font family |
+
+**Light and dark.** The screen follows the `color-scheme` of your page. If your page has none, it is light. Give a variable both colours with `light-dark(#fff, #111)`.
+
+**Where to set them.** On `:root` they reach every lock and the `confirm()` dialog. On an element around one lock they change only that lock.
+
+## Copy a look
+
+Each look is one CSS class for the built-in screen. Copy it, then put the class on `<html>`, or on an element around the lock.
+
+<Tabs>
+  <TabItem label="Midnight">
+    <Source file="custom-screen/looks/midnight.css" />
+  </TabItem>
+  <TabItem label="Aurora">
+    <Source file="custom-screen/looks/aurora.css" />
+  </TabItem>
+  <TabItem label="Ember">
+    <Source file="custom-screen/looks/ember.css" />
+  </TabItem>
+  <TabItem label="Paper">
+    <Source file="custom-screen/looks/paper.css" />
+  </TabItem>
+  <TabItem label="Terminal">
+    <Source file="custom-screen/looks/terminal.css" />
+  </TabItem>
+</Tabs>
+
+Aurora and Paper have a light and a dark version. Midnight, Ember and Terminal look the same in both.
+
+## Build your own screen
+
+`screen` replaces the built-in screen with your component. Set it on `LockConfig` for every lock, or on one `Lock`. In Angular, pass a component to `provideLock()`.
+
+This is the **Own** look from the demo, complete:
+
+<Example name="custom-screen" />
+
+<details>
+<summary>screen.css, for all four frameworks</summary>
+
+<Source file="custom-screen/screen.css" />
+
+</details>
+
+### Tailwind or shadcn/ui
+
+The logic stays the same, only the markup changes. Replace the `return` of the React component above. The Tailwind classes work in every framework.
+
+<Tabs>
+  <TabItem label="Tailwind">
+    ```tsx
+    return (
+      <section className="mx-auto grid w-full max-w-sm justify-items-center rounded-3xl bg-white p-8 text-center shadow-xl ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:ring-white/10">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className={`size-16 rounded-full bg-indigo-600 fill-none stroke-white stroke-2 p-5 ${isBusy ? "motion-safe:animate-pulse" : ""}`}
+        >
+          <rect x="4" y="11" width="16" height="10" rx="3" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        <h2 className="mt-5 text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">
+          {title}
+        </h2>
+        <p role="status" className="mt-2 min-h-12 text-zinc-600 dark:text-zinc-400">
+          {message}
+        </p>
+        {!isUnsupported && (
+          <button
+            type="button"
+            aria-disabled={isBusy}
+            onClick={start}
+            className="mt-3 h-12 w-full cursor-pointer rounded-full bg-indigo-600 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 aria-disabled:cursor-default aria-disabled:opacity-60"
+          >
+            {isNew ? "Set up" : "Unlock"}
+          </button>
+        )}
+        {canRecover && recover && (
+          <button
+            type="button"
+            onClick={recover}
+            className="mt-1 h-11 w-full cursor-pointer rounded-full font-medium text-zinc-950 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-white"
+          >
+            Sign in another way
+          </button>
+        )}
+      </section>
+    );
+    ```
+  </TabItem>
+  <TabItem label="shadcn/ui">
+    ```tsx
+    import { LockKeyhole } from "lucide-react";
+    import { Button } from "@/components/ui/button";
+    import {
+      Card,
+      CardDescription,
+      CardFooter,
+      CardHeader,
+      CardTitle,
+    } from "@/components/ui/card";
+
+    return (
+      <Card className="mx-auto w-full max-w-sm text-center">
+        <CardHeader className="justify-items-center">
+          <div className="mb-2 grid size-12 place-items-center rounded-full bg-primary text-primary-foreground">
+            <LockKeyhole className="size-5" aria-hidden="true" />
+          </div>
+          <CardTitle role="heading" aria-level={2}>
+            {title}
+          </CardTitle>
+          <CardDescription role="status">{message}</CardDescription>
+        </CardHeader>
+        <CardFooter className="flex-col gap-2">
+          {!isUnsupported && (
+            <Button
+              className="w-full aria-disabled:opacity-60"
+              aria-disabled={isBusy}
+              onClick={start}
+            >
+              {isNew ? "Set up" : "Unlock"}
+            </Button>
+          )}
+          {canRecover && recover && (
+            <Button variant="ghost" className="w-full" onClick={recover}>
+              Sign in another way
+            </Button>
+          )}
+        </CardFooter>
+      </Card>
+    );
+    ```
+
+    Move the imports to the top of your file. Add the parts with `npx shadcn@latest add button card`.
+  </TabItem>
+</Tabs>
+
+### Handle every state
+
+| What happened | What you get | What to show |
+| --- | --- | --- |
+| First visit | `status` is `setup` | A button that calls `setup()` |
+| Locked | `status` is `locked` | A button that calls `unlock()` |
+| The device is asking | `status` is `verifying` | A waiting text. Ignore more clicks |
+| Cancelled or failed | `error` is set, and `status` is `setup` or `locked` again | "Try again", with the same button |
+| No way to unlock here | `status` is `unsupported` | No unlock button, only recovery |
+| Two failures, a damaged setup or no support | `canRecover` is `true` | A button that calls `recover()` |
+
+- Call `setup()` and `unlock()` straight from the click. Browsers can block the prompt if you wait for something first.
+- `recover` is `undefined` until you set `onRecover`. Then tell people how to reach you. See [Recovery](../recovery/).
+- While waiting, use `aria-disabled` and not `disabled`, so the button keeps the keyboard focus.
+- The `page` option works only with the built-in screen. To fill the window, give your screen `min-height: 100dvh`.
+- `confirmScreen` replaces the content of the `confirm()` dialog in the same way. The [reference](../reference/#custom-screens) lists what it receives.
+
+## Change or translate the words
+
+`text` replaces any text of the built-in screen and the dialog. What you leave out stays English. This is the built-in screen in Hindi. Try it in the demo above.
+
+```tsx
+<LockConfig
+  text={{
+    lockedTitle: "आगे बढ़ने के लिए अनलॉक करें",
+    hint: "चेहरे, फ़िंगरप्रिंट या PIN से खोलें।",
+    unlock: "अनलॉक करें",
+  }}
+>
+```
+
+In Angular, pass `text` to `provideLock()`. The [reference](../reference/#text) lists every text. Your own screen does not use `text`: you write its words yourself.
+
+## Related
+
+- [Recovery](../recovery/)
+- [Lock the whole app](../examples/whole-app/)
+- [Reference](../reference/)

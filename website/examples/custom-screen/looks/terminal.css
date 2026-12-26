@@ -1,0 +1,9 @@
+.look-terminal {
+  --uk-bg: repeating-linear-gradient(#0a1a10 0 2px, #06120b 2px 4px);
+  --uk-fg: #c8facc;
+  --uk-muted: #86c492;
+  --uk-accent: #3dff7c;
+  --uk-accent-fg: #03210e;
+  --uk-radius: 0px;
+  --uk-font: ui-monospace, "Cascadia Code", Menlo, monospace;
+}

@@ -1,0 +1,11 @@
+.look-aurora {
+  --uk-bg:
+    radial-gradient(70% 90% at 0% 0%, light-dark(#bff3e0, #0e5a4a), transparent),
+    radial-gradient(70% 90% at 100% 0%, light-dark(#d9ccff, #43309a), transparent),
+    light-dark(#f8f8ff, #0d0f16);
+  --uk-fg: light-dark(#16142b, #f3f5ff);
+  --uk-muted: light-dark(#4a4866, #c3c8de);
+  --uk-accent: light-dark(#4b2bc4, #8ff0cd);
+  --uk-accent-fg: light-dark(#ffffff, #06231b);
+  --uk-radius: 28px;
+}

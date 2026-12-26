@@ -1,0 +1,93 @@
+/* The library's own look, without the settings of this website. */
+.look-default {
+  --uk-bg: initial;
+  --uk-fg: initial;
+  --uk-muted: initial;
+  --uk-accent: initial;
+  --uk-accent-fg: initial;
+  --uk-radius: initial;
+  --uk-font: initial;
+}
+.look-own {
+  --uk-bg: light-dark(#ffffff, #14161d);
+  --uk-accent: light-dark(#3b46e0, #9aa5ff);
+}
+
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.looks button {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.85rem 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.looks button:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.looks button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.looks button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.looks span {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--uk-bg, light-dark(#ffffff, #17181c));
+  box-shadow: 0 0 0 1px rgb(128 128 128 / 0.4);
+}
+.looks span::after {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--uk-accent, light-dark(#17181c, #f4f4f6));
+  content: "";
+}
+
+.look-stage {
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 23rem;
+  margin: 0.75rem auto 0;
+}
+.look-stage .uk-screen {
+  align-content: center;
+  min-height: 19rem;
+}
+.look-stage .balance {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.look-fail {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+}

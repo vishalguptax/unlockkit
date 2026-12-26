@@ -1,6 +1,52 @@
 ---
-title: browser-support
-description: x
+title: Browser and device support
+description: Which browsers and framework versions UnlockKit is tested with, what it needs to work, and what people see when their device has no unlock.
+sidebar:
+  label: Browser support
 ---
 
-Placeholder.
+UnlockKit is tested automatically in Chromium with a simulated device, and in part in Firefox and WebKit. **Results from real phones and computers are not in yet.** Test on the devices your users have before you rely on it.
+
+## What it needs
+
+- **HTTPS, or `localhost`.** Browsers offer WebAuthn only there. IP addresses such as `127.0.0.1` do not work, because [WebAuthn needs a domain name](https://www.w3.org/TR/webauthn-3/#rp-id).
+- **A device with its own unlock.** Face, fingerprint or PIN must be set up on the device. A phone or a USB security key next to a computer does not count.
+- **A browser with the features UnlockKit uses.** The targets are Chrome and Edge 111, Safari 16.4 and Firefox 122, or newer. They come from MDN's compatibility data, not from tests in those versions.
+- **Permission, inside an iframe from another origin.** The page around it has to allow WebAuthn. See [Troubleshooting](../troubleshooting/#it-fails-inside-an-iframe).
+
+## What is tested
+
+| Browser | What the automated tests cover |
+| --- | --- |
+| Chromium | Setup, unlock, failed attempts, a deleted passkey, idle lock, two tabs, reload, `confirm()` and accessibility, with a simulated device |
+| Firefox | Content stays hidden without WebAuthn, recovery works, and the screen is styled under a strict Content Security Policy |
+| WebKit | The same as Firefox. This is the engine of Safari, not Safari itself |
+
+A simulated device does not prove that a real Face ID, Touch ID or Windows Hello prompt works. This page will list real devices when they have been tested.
+
+| Framework | Accepted by the package | Tested with |
+| --- | --- | --- |
+| React | 18 or newer | 18.3 and 19.3, and Next.js 16 |
+| Vue | 3.4 or newer | 3.5, and Nuxt 4 |
+| Svelte | 5.15 or newer | 5.63, and SvelteKit 3 |
+| Angular | 21 and 22 | 22 with server rendering. 21 was checked once by hand |
+
+## When a device cannot unlock
+
+This happens when the browser has no WebAuthn, or when the device has no face, fingerprint or PIN set up. Some browsers inside other apps have no WebAuthn either.
+
+- Content stays hidden, and the status is `unsupported`. The screen says "This device can't unlock here".
+- If you set `onRecover`, the user can go to your normal login right away.
+- After your server confirms that login, call `markVerified()` to open the content on this device. See [Recovery](../recovery/).
+- `confirm()` answers `false` without opening a dialog.
+- With `setup="optional"`, content stays visible, because the user never turned the lock on.
+
+## Known problem on iOS 26.2
+
+Chrome and Firefox on iOS 26.2 are [reported](https://developer.apple.com/forums/thread/813927) to say that the device has no unlock, even when it does. UnlockKit then shows the screen above. Later reports say that iOS 26.3 fixes this. We have not tested it ourselves.
+
+## Related
+
+- [Troubleshooting](../troubleshooting/)
+- [Recovery](../recovery/)
+- [Testing](../testing/)

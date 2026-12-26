@@ -1,6 +1,175 @@
 ---
-title: server-rendering
-description: x
+title: Lock server-rendered pages
+description: What a lock does with SSR in Next.js, Nuxt, SvelteKit and Angular, and how to keep private data out of the HTML and the page payload until the user unlocks.
+sidebar:
+  label: Server rendering
 ---
 
-Placeholder.
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+A lock never renders its content on the server. But data that your server loads outside the lock still reaches the browser, even while the screen is locked. Load private data inside the locked component.
+
+## What the server sends
+
+The server cannot know if this browser is unlocked. So every lock starts with the status `pending` and renders this:
+
+```html
+<div aria-busy="true"></div>
+```
+
+The browser then reads the real state, and shows the content or the lock screen. You need no client-only wrapper, and this is the same with `setup="optional"` and `keepMounted`.
+
+The page around the lock is rendered as usual, so its headings and navigation appear right away.
+
+## Where private data gets out
+
+Frameworks send data along with the HTML, so that the browser does not have to load it twice. The lock does not control that. Anyone can read it with "View page source".
+
+| Framework | Sent to the browser, also while locked |
+| --- | --- |
+| Next.js | Props from a Server Component to a Client Component, and the result of Server Components, including those inside `<Lock>` |
+| Nuxt | Results of `useFetch` and `useAsyncData` that ran on the server |
+| SvelteKit | What `load` returns, and responses it got with its own `fetch` |
+| Angular | `HttpClient` responses in the transfer cache, and anything you put in `TransferState` |
+
+## Load it after unlock
+
+Make one component that loads and shows the private data, and lock that component. It is not created on the server or while locked, so the request starts only after unlock.
+
+<Tabs syncKey="framework">
+  <TabItem label="React">
+    ```tsx title="app/payslip/payslip.tsx"
+    "use client";
+
+    import { useEffect, useState } from "react";
+
+    export function Payslip() {
+      const [text, setText] = useState("Loading");
+
+      useEffect(() => {
+        const controller = new AbortController();
+        fetch("/api/payslip", { signal: controller.signal })
+          .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+          .then((payslip) => setText(`Net pay: ${payslip.net}`))
+          .catch(() => {
+            if (!controller.signal.aborted) setText("Could not load the payslip");
+          });
+        return () => controller.abort();
+      }, []);
+
+      return <p>{text}</p>;
+    }
+    ```
+
+    ```tsx title="app/payslip/page.tsx"
+    import { Lock } from "unlockkit/react";
+    import { Payslip } from "./payslip";
+
+    export default function Page() {
+      return (
+        <Lock>
+          <Payslip />
+        </Lock>
+      );
+    }
+    ```
+  </TabItem>
+  <TabItem label="Vue">
+    ```vue title="app/components/Payslip.vue"
+    <script setup lang="ts">
+    const { data, error } = useFetch<{ net: string }>("/api/payslip");
+    </script>
+
+    <template>
+      <p v-if="data">Net pay: {{ data.net }}</p>
+      <p v-else-if="error">Could not load the payslip</p>
+      <p v-else>Loading</p>
+    </template>
+    ```
+
+    ```vue title="app/pages/payslip.vue"
+    <script setup lang="ts">
+    import { Lock } from "unlockkit/vue";
+    </script>
+
+    <template>
+      <Lock><Payslip /></Lock>
+    </template>
+    ```
+  </TabItem>
+  <TabItem label="Svelte">
+    ```svelte title="src/routes/payslip/Payslip.svelte"
+    <script lang="ts">
+    async function load(): Promise<{ net: string }> {
+      const response = await fetch("/api/payslip");
+      if (!response.ok) throw new Error("Request failed");
+      return response.json();
+    }
+    </script>
+
+    {#await load()}
+      <p>Loading</p>
+    {:then payslip}
+      <p>Net pay: {payslip.net}</p>
+    {:catch}
+      <p>Could not load the payslip</p>
+    {/await}
+    ```
+
+    ```svelte title="src/routes/payslip/+page.svelte"
+    <script lang="ts">
+    import { Lock } from "unlockkit/svelte";
+    import Payslip from "./Payslip.svelte";
+    </script>
+
+    <Lock><Payslip /></Lock>
+    ```
+  </TabItem>
+  <TabItem label="Angular">
+    ```ts title="payslip.ts"
+    import { httpResource } from "@angular/common/http";
+    import { Component } from "@angular/core";
+    import { Lock } from "@unlockkit/angular";
+
+    @Component({
+      selector: "app-payslip",
+      template: `
+        @if (payslip.hasValue()) {
+          <p>Net pay: {{ payslip.value().net }}</p>
+        } @else if (payslip.error()) {
+          <p>Could not load the payslip</p>
+        } @else {
+          <p>Loading</p>
+        }
+      `,
+    })
+    export class Payslip {
+      protected readonly payslip = httpResource<{ net: string }>(() => "/api/payslip");
+    }
+
+    @Component({
+      selector: "app-payslip-page",
+      imports: [Lock, Payslip],
+      template: `<app-payslip *lock />`,
+    })
+    export class PayslipPage {}
+    ```
+  </TabItem>
+</Tabs>
+
+`/api/payslip` is your own endpoint. It must check the user's login like any other, because it does not know about the lock.
+
+## Check your page
+
+1. Open the page and leave it locked.
+2. Open "View page source" and search for a private value, such as an amount.
+3. In the developer tools, look at the network panel. The request for the private data must not be there yet.
+4. Move to the page from another page of your app and look again. Frameworks load page data on navigation too.
+
+After unlock, the data is in the browser's memory. If you use a data library with its own cache, clear it when the lock closes, for example in `onLock`.
+
+## Related
+
+- [What it protects](../security/)
+- [React](../react/), [Vue](../vue/), [Svelte](../svelte/) or [Angular](../angular/)
+- [Troubleshooting](../troubleshooting/)

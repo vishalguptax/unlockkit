@@ -780,7 +780,7 @@ footer {
 }
 
 #print,
-#keyhole {
+#kolam {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -801,12 +801,23 @@ footer {
   stroke: light-dark(#8fa8f5, #5068b4);
 }
 
-#keyhole {
-  width: max(1300px, 100vw);
+#kolam {
+  width: clamp(760px, 92vw, 1700px);
 }
 
-#keyhole path {
-  opacity: calc(1 - var(--i) * 0.08);
+#kolam .line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 7s ease-in-out;
+}
+
+#kolam.drawn .line {
+  stroke-dashoffset: 0;
+}
+
+#kolam .dot {
+  stroke: light-dark(#a9b8ee, #4d62a8);
+  stroke-width: 7;
 }
 
 .pin,
@@ -943,10 +954,6 @@ footer {
     animation: sense 4s calc(var(--i) * 130ms) ease-in-out infinite;
   }
 
-  #keyhole path {
-    animation: glow 5s calc(var(--i) * 260ms) ease-in-out infinite;
-  }
-
   [data-step="4"] .cover {
     animation: close 500ms 2.2s ease-out both;
   }
@@ -991,17 +998,6 @@ footer {
   }
   20% {
     stroke: light-dark(#6f8cf0, #7c9dff);
-  }
-}
-
-@keyframes glow {
-  0%,
-  40%,
-  100% {
-    stroke: light-dark(#d9d9de, #2b2d32);
-  }
-  18% {
-    stroke: light-dark(#8fa8f5, #4a60a8);
   }
 }
 

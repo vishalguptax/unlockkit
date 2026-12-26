@@ -1,0 +1,9 @@
+.look-paper {
+  --uk-bg: light-dark(#f7f1e5, #211d18);
+  --uk-fg: light-dark(#2a2118, #f3eadc);
+  --uk-muted: light-dark(#665848, #bbac98);
+  --uk-accent: light-dark(#8a3b1e, #e79a6f);
+  --uk-accent-fg: light-dark(#fff8ee, #2a1509);
+  --uk-radius: 4px;
+  --uk-font: ui-serif, Georgia, "Times New Roman", serif;
+}

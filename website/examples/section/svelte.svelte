@@ -4,5 +4,5 @@ import { Lock } from "unlockkit/svelte";
 
 <h1>Savings</h1>
 <Lock>
-  <p>Balance: €18,240.60</p>
+  <p>Balance: ₹2,84,650</p>
 </Lock>

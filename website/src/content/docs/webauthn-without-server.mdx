@@ -1,6 +1,78 @@
 ---
-title: webauthn-without-server
-description: x
+title: WebAuthn without a server
+description: What a WebAuthn prompt proves when only the browser checks it, why that is enough for a privacy lock, and why login still needs a server.
 ---
 
-Placeholder.
+You can call WebAuthn from a page without any server. The device shows its prompt, and the page learns whether the user passed. That is enough to hide a screen. It is not enough to sign someone in.
+
+## What a local check proves
+
+When the prompt succeeds, the browser tells your page that someone just passed this device's face, fingerprint or PIN check, for this site and with this passkey.
+
+It does not prove:
+
+- **Who it was.** Anyone who can unlock the device can pass.
+- **Anything to your server.** The server saw nothing. A message from the page that says "unlocked" can be sent by anyone.
+- **That the page was honest.** Someone who can change the page's code can skip the check.
+
+## What UnlockKit checks
+
+After each prompt, UnlockKit compares the response with its own request. All of these must be right, or the content stays hidden:
+
+1. The response type is the expected one: setup or unlock.
+2. The challenge is the one made for this prompt: 32 random bytes, used once.
+3. The origin is the page's own origin.
+4. The hash of the relying party ID (`rpIdHash`) matches your domain.
+5. The flags say that the user was present **and verified**. A touch alone is not enough.
+6. For unlock, the answer comes from the passkey that was set up.
+
+This is the idea for unlock, shortened. `savedId` is the passkey's ID from setup, and `toBase64Url` is a small helper.
+
+```js
+const rpId = location.hostname;
+const challenge = crypto.getRandomValues(new Uint8Array(32));
+
+const { rawId, response } = await navigator.credentials.get({
+  publicKey: {
+    challenge,
+    rpId,
+    allowCredentials: [{ type: "public-key", id: savedId }],
+    userVerification: "required",
+  },
+});
+
+const client = JSON.parse(new TextDecoder().decode(response.clientDataJSON));
+const data = new Uint8Array(response.authenticatorData);
+const hash = new Uint8Array(
+  await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rpId)),
+);
+const PRESENT_AND_VERIFIED = 0x01 | 0x04;
+
+const passed =
+  client.type === "webauthn.get" &&
+  client.challenge === toBase64Url(challenge) &&
+  client.origin === location.origin &&
+  hash.every((byte, index) => byte === data[index]) &&
+  (data[32] & PRESENT_AND_VERIFIED) === PRESENT_AND_VERIFIED &&
+  toBase64Url(rawId) === toBase64Url(savedId);
+```
+
+The [WebAuthn specification](https://www.w3.org/TR/webauthn-3/#sctn-authenticator-data) describes these bytes: 32 for the hash, then one for the flags.
+
+## Why the signature is not checked
+
+The response also has a signature. UnlockKit does not check it, on purpose.
+
+A signature helps when the one who checks it is out of the attacker's reach. Here the page would check its own result. Anyone able to forge the response in the page could also remove the check, so it would only look like more protection.
+
+## Why a lock can do without a server, and login cannot
+
+A privacy lock hides something from a person looking at the screen. The user is already signed in, and the decision is only about what the page shows. The page can make that decision.
+
+Login gives access to data. The server must be sure, so it has to [verify the response itself](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion): create the challenge, keep the user's public key, and check the signature with it. The same is true for a payment or any other action that must not happen without the user. [Login or lock?](../lock-or-login/) lists places to start.
+
+## Related
+
+- [What UnlockKit protects, and what it does not](../security/)
+- [Login or lock?](../lock-or-login/)
+- [Error codes](../reference/#error-codes)

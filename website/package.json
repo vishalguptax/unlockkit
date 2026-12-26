@@ -7,8 +7,7 @@
     "dev": "astro dev",
     "build:site": "astro build",
     "preview": "astro preview",
-    "typecheck": "tsc -p tsconfig.json",
-    "check:site": "vitest run && astro build && node scripts/check-site.mjs"
+    "check:site": "tsc -p tsconfig.json && vitest run && astro build && node scripts/check-site.mjs"
   },
   "devDependencies": {
     "@angular/common": "^22.3.4",
@@ -18,6 +17,10 @@
     "@angular/platform-browser": "^22.3.4",
     "@astrojs/starlight": "^0.43.4",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tanstack/angular-query": "^5.108.10",
+    "@tanstack/react-query": "^5.108.10",
+    "@tanstack/svelte-query": "^6.4.13",
+    "@tanstack/vue-query": "^5.108.10",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

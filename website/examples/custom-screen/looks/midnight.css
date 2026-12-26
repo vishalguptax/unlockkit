@@ -1,0 +1,8 @@
+.look-midnight {
+  --uk-bg: radial-gradient(110% 90% at 50% -20%, #3d4fc4, transparent 70%), #0b0d1a;
+  --uk-fg: #f1f3ff;
+  --uk-muted: #b6bde0;
+  --uk-accent: #8c9bff;
+  --uk-accent-fg: #0b0d1a;
+  --uk-radius: 20px;
+}

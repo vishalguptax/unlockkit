@@ -1,6 +1,80 @@
 ---
-title: angular
-description: x
+title: Angular lock screen
+description: Add a lock screen to an Angular app with the *lock directive, provideLock and signals. Unlock with Face ID, Touch ID, Windows Hello or the device PIN.
+sidebar:
+  label: Angular
 ---
 
-Placeholder.
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+Add `*lock` to an element or a component. Angular does not create it until the user unlocks with a face, a fingerprint or the device PIN.
+
+## Install and lock something
+
+Angular has its own package, for Angular 21 and 22. It needs `unlockkit` beside it.
+
+```sh
+npm install @unlockkit/angular unlockkit
+```
+
+<Example name="section" only="angular" />
+
+To lock several elements together, put `*lock` on an `<ng-container>`. Do the same when the element already has another directive with a star, because Angular allows one for each element.
+
+## Set options in the template
+
+The first value after `*lock=` is always the idle time. Other options follow, separated by semicolons:
+
+```html
+<app-payslip *lock="'1m'" />
+<app-payslip *lock="'1m'; maxAge: '1h'" />
+<app-payslip *lock="undefined; page: true" />
+```
+
+Write `undefined` first when you want the default time and only need another option.
+
+## Settings, status and actions
+
+- `provideLock()` goes into the application's providers and sets the defaults for every lock.
+- `injectLock()` returns `status` and `isLocked` as signals, and actions such as `lock()`.
+- `injectConfirm()` returns a function that asks the user to verify, and resolves to `true` or `false`.
+
+<Example name="app" only="angular" />
+
+<Demo name="app" hint="This runs the React version, which behaves the same. Set it up, then press Hide payroll." />
+
+Both `inject` functions need an injection context. A field of the class, as above, is the simplest place.
+
+### Settings that change
+
+Pass a function to `provideLock()` to read signals. It can also use `inject()`. When the user ID changes, the locks switch to that account:
+
+```ts title="app.config.ts"
+import { type ApplicationConfig, inject } from "@angular/core";
+import { provideLock } from "@unlockkit/angular";
+import { Session } from "./session"; // your own service, where userId is a signal
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideLock(() => ({ accountId: inject(Session).userId(), after: "2m" }))],
+};
+```
+
+## Angular SSR
+
+Keep `provideLock()` in `app.config.ts`, which the server config extends. The server then renders an empty placeholder for each `*lock`, and creates nothing inside it.
+
+Requests made outside the lock are another matter. With hydration on, Angular can copy `HttpClient` responses from the server into the page, so the browser does not have to ask again. Private data should therefore be requested by the locked component itself. See [Server rendering](../server-rendering/).
+
+## Mistakes to avoid
+
+- **Building a wrapper with `<ng-content>`.** Angular creates projected content even when the wrapper does not show it, so its requests run while locked. This is why `*lock` is a structural directive. Put it where the private component is used.
+- **Leaving out the star.** `*lock` is short for an `<ng-template>` around the element. Without the star there is no template to hold back.
+- **Loading in the parent.** `<app-payslip *lock [data]="data()" />` hides the component, but the parent already has the data.
+- **Overlays with `keepMounted: true`.** A dialog or menu that is attached to `document.body` is outside the hidden element and stays visible. Close it when `isLocked()` becomes true.
+
+## Related
+
+- [Lock a route](../examples/route/)
+- [Accounts](../accounts/)
+- [Your own lock screen](../custom-screen/)

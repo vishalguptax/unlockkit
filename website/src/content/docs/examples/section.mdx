@@ -1,6 +1,57 @@
 ---
-title: examples/section
-description: x
+title: Lock a section, a table or one number
+description: Hide a balance, a table or a single value in React, Vue, Svelte or Angular until the user unlocks. The rest of the page stays readable.
+sidebar:
+  label: Section
 ---
 
-Placeholder.
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Wrap the private part in a lock and leave everything else alone. The page stays useful, and the balance stays hidden until the user unlocks.
+
+<Demo name="section" hint="Set it up, then press Lock now. The heading never goes away." />
+
+## Lock one part of a page
+
+<Example name="section" />
+
+What is inside the lock is not created while it is closed, so a component in there also loads its data only after the unlock. A number that the page around it has already loaded is hidden, but it is in the browser.
+
+## Lock a single number
+
+The built-in screen needs some room. For one value in a row or a list, pass your own `screen`. Here it is a "Show balance" button.
+
+<Example name="inline-value" />
+
+`canRecover` turns true after two failed attempts, or when the device cannot unlock at all. The second button then calls your [`onRecover`](../../recovery/).
+
+## Lock a table
+
+Put the lock around the whole table, or inside one cell. Do not put it around a `<tr>`: the lock screen is not a table row, and browsers do not allow other elements between rows.
+
+```tsx
+<Lock>
+  <table>{/* every row */}</table>
+</Lock>
+```
+
+In React, do not put a lock inside a `<p>` either, because it renders a `<div>`. A `<dd>`, `<td>` or `<div>` is fine.
+
+## Give one lock a shorter time
+
+```tsx
+<Lock after="1m">
+  <CardNumber />
+</Lock>
+```
+
+- All locks on a page share one unlock. Opening one opens the others too.
+- Each lock can close at its own time. After an idle minute the card number is hidden, and a lock with the default time stays open until five minutes.
+- A lock removes its content, so a half-filled form inside it is lost. `keepMounted` keeps the form, but the hidden content then stays in the page.
+
+## Related
+
+- [Lock one page or route](../route/)
+- [Build your own lock screen](../../custom-screen/)
+- [Lock after inactivity](../idle-timeout/)

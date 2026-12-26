@@ -1,6 +1,49 @@
 ---
-title: examples/tab-hidden
-description: x
+title: Lock when the user leaves the tab
+description: Hide private content as soon as the user switches tabs, minimises the window or changes app, in React, Vue, Svelte or Angular.
+sidebar:
+  label: Tab hidden
 ---
 
-Placeholder.
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Lock the moment the page goes out of sight. When the user comes back, the lock screen is already there.
+
+<Demo name="tab-hidden" hint="Set it up, switch to another tab, then come back." />
+
+## Code
+
+Turn on `lockOnHide`. It is off by default.
+
+<Example name="tab-hidden" />
+
+## What counts as leaving
+
+The browser decides when a page is hidden, and UnlockKit follows its `visibilitychange` event.
+
+| The user... | Locks |
+| --- | --- |
+| switches to another tab | Yes |
+| minimises the window | Yes |
+| goes to another app on a phone | Yes |
+| reloads, or opens another page of your site with a full page load | Yes |
+| clicks into a second window beside this one | No, the page is still in sight |
+| walks away and leaves the page open | No, that is what the [idle timeout](../idle-timeout/) is for |
+
+The idle timeout keeps running, so with `lockOnHide` you have both.
+
+## Before you turn it on
+
+- **It locks every tab of your app.** A link that opens in a new tab hides the first one, so the new tab is locked too. If people work in several tabs, use a short `after` instead.
+- **It asks often.** Someone who copies a code from another tab has to unlock each time. It fits a page that people look at and leave, such as messages or health records.
+- **It removes what was typed.** Add `keepMounted` to a lock around a form, so that the input is still there after the unlock.
+- The device's own unlock prompt does not count as leaving.
+
+Only want to know that it happened? `onLock` on `LockConfig` runs each time the page locks.
+
+## Related
+
+- [Lock after inactivity](../idle-timeout/)
+- [Hide numbers before sharing the screen](../screen-sharing/)
+- [Lock the whole app](../whole-app/)

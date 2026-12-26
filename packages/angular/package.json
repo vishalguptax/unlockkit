@@ -1,8 +1,28 @@
 {
   "name": "@unlockkit/angular",
   "version": "0.0.0",
-  "description": "Privacy lock for Angular apps, using Face ID, Touch ID and Windows Hello",
+  "description": "Lock screen and app lock for Angular apps. Unlock with Face ID, Touch ID, Windows Hello or the device PIN.",
+  "keywords": [
+    "app-lock",
+    "lock-screen",
+    "biometric",
+    "webauthn",
+    "passkey",
+    "face-id",
+    "touch-id",
+    "windows-hello",
+    "idle-lock",
+    "angular"
+  ],
+  "homepage": "https://vishalguptax.github.io/unlockkit/",
+  "bugs": "https://github.com/vishalguptax/unlockkit/issues",
   "license": "MIT",
+  "author": "Vishal Gupta (https://vishalg.in)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vishalguptax/unlockkit.git",
+    "directory": "packages/angular"
+  },
   "type": "module",
   "sideEffects": false,
   "publishConfig": {

@@ -1,6 +1,55 @@
 ---
-title: recovery
-description: x
+title: Recover from a lost or deleted passkey
+description: Let people back in when a passkey is lost, deleted or refused. Send them to your normal login, check who they are, then reset the lock.
+sidebar:
+  label: Recovery
 ---
 
-Placeholder.
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+When someone cannot unlock, send them to your normal login. After your server knows who they are, reset the lock and let them set it up again.
+
+<Demo name="recovery" hint="Set it up and lock it. Unlocking always fails here, so try twice, then sign in with the password: demo." />
+
+## Code
+
+`onRecover` runs when the user presses "Can't unlock? Sign in again". It never opens the content by itself.
+
+<Example name="recovery" />
+
+If your login is a page of its own, `onRecover` can go there: `onRecover={() => location.assign("/login")}`.
+
+## When people need it
+
+| What happened | What the user sees |
+| --- | --- |
+| They cancel, or the prompt times out | "That didn't work. Try again." |
+| The passkey was deleted or lost | The same. Browsers do not tell a page the difference |
+| Two attempts failed | The button to sign in again |
+| The device cannot unlock, or the saved setup is damaged | The button to sign in again, at once |
+
+Without `onRecover` there is no button, only a text that the app has no other way in. Always set it.
+
+## After the login
+
+Call one of these, and only when your server has just confirmed the login:
+
+- **`reset()`** removes the old setup. The user sees "Set up unlock" and starts again. This is the normal case.
+- **`markVerified()`** opens the content without the device. Use it when `status` is `unsupported`, because setting up again is not possible there. The content closes after the same idle time as always.
+
+**Never call them because someone opened a page, a link or an app that is still signed in.** The person at an unattended screen is signed in too. An old session or a URL such as `/app?recovered=1` proves nothing. If your login redirects back to your app, let your server tell the app that this login has just happened.
+
+## Logout is not recovery
+
+At logout, call `lock()`. The setup stays for the next time this person signs in. If you do not set [`accountId`](../accounts/), call `reset()` instead, or the next person finds a lock that belongs to someone else.
+
+## What you cannot detect
+
+If someone clears the site's data, the lock is gone too, and the next visit starts with "Set up". The page cannot tell this from a first visit. For the few things where that matters, ask for the login again on your server.
+
+## Related
+
+- [Accounts](../accounts/)
+- [Custom screen](../custom-screen/)
+- [Troubleshooting](../troubleshooting/)

@@ -1,6 +1,25 @@
 ---
-title: examples/index
-description: x
+title: Lock screen examples
+description: "Working examples of a lock screen in React, Vue, Svelte and Angular: a section, a page, a whole app, an action, an idle timeout and more."
+sidebar:
+  label: All examples
 ---
 
-Placeholder.
+Each example has code for React, Vue, Svelte and Angular, and a demo you can try on the page.
+
+## I want to lock a part of my app
+
+- [A section, a table or one number](./section/): hide a balance and leave the rest of the page readable.
+- [One page or route](./route/): put a lock in front of `/payroll`, with any router.
+- [The whole app](./whole-app/): cover everything until the user unlocks.
+
+## I want to lock when something happens
+
+- [Nobody has touched the page for a while](./idle-timeout/): an idle timeout that works across tabs.
+- [The user leaves the tab](./tab-hidden/): lock on a tab switch, a minimised window or a change of app.
+- [The user is about to share the screen](./screen-sharing/): a button and a keyboard shortcut that hide the numbers at once.
+
+## I want to lock for a situation
+
+- [Before deleting, sending or paying](./action/): ask for a face, a fingerprint or the PIN before an action runs.
+- [A till or tablet that several people use](./shared-device/): short sessions, and a separate lock for each person.

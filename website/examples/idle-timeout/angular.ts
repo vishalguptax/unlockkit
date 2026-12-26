@@ -6,7 +6,7 @@ import { Lock, provideLock } from "@unlockkit/angular";
   imports: [Lock],
   template: `
     <h1>Payroll</h1>
-    <p *lock>Net pay: €4,120</p>
+    <p *lock>Net pay: ₹84,500</p>
   `,
 })
 export class App {}

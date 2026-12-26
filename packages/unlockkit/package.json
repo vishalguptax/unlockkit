@@ -1,8 +1,25 @@
 {
   "name": "unlockkit",
   "version": "0.0.0",
-  "description": "Privacy lock for web apps, using Face ID, Touch ID and Windows Hello",
+  "description": "Lock screen and app lock for web apps. Unlock with Face ID, Touch ID, Windows Hello or the device PIN. For React, Vue, Svelte and Angular.",
+  "keywords": [
+    "app-lock",
+    "lock-screen",
+    "biometric",
+    "webauthn",
+    "passkey",
+    "face-id",
+    "touch-id",
+    "windows-hello",
+    "idle-lock",
+    "react",
+    "vue",
+    "svelte"
+  ],
+  "homepage": "https://vishalguptax.github.io/unlockkit/",
+  "bugs": "https://github.com/vishalguptax/unlockkit/issues",
   "license": "MIT",
+  "author": "Vishal Gupta (https://vishalg.in)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vishalguptax/unlockkit.git",
@@ -47,7 +64,8 @@
     "build": "tsdown && svelte-package --input src/svelte/lib --output dist/svelte --preserve-output",
     "build:svelte-size": "vite build --config svelte-size.config.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings",
+    "prepack": "node -e \"fs.copyFileSync('../../README.md', 'README.md')\""
   },
   "devDependencies": {
     "@sveltejs/package": "^4.0.1",
