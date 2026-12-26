@@ -3,10 +3,13 @@ import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Lock, LockConfig, useConfirm, useLock } from "unlockkit/react";
 import { createFakeAuthenticator } from "unlockkit/testing";
-import { looks, samples } from "./content.js";
+import { setBored } from "./eyes.js";
+import "./scenes.js";
 
 const $ = (selector) => document.querySelector(selector);
 const SIMULATED = "unlockkit-site:simulated";
+const IDLE_SECONDS = 12;
+const ACTIVITY = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"];
 
 async function hasUnlock() {
   try {
@@ -16,68 +19,116 @@ async function hasUnlock() {
   }
 }
 
-const slip = [
-  ["Gross pay", "$6,450.00"],
-  ["Income tax", "−$1,180.00"],
-  ["Pension", "−$322.50"],
-  ["Health plan", "−$96.00"],
-];
-
 function Payslip() {
   return (
     <div className="slip">
-      <div className="net">$4,851.50</div>
-      <span style={{ color: "var(--soft)" }}>Net pay for November, sample data</span>
+      <span>Your November pay</span>
+      <strong>$4,851.50</strong>
+      <span>Bonus letter attached. Don't tell Marcus.</span>
       <dl>
-        {slip.map(([name, amount]) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>{amount}</dd>
-          </div>
-        ))}
+        <div>
+          <dt>Gross</dt>
+          <dd>$6,450.00</dd>
+        </div>
+        <div>
+          <dt>Tax</dt>
+          <dd>−$1,180.00</dd>
+        </div>
+        <div>
+          <dt>Pension and health</dt>
+          <dd>−$418.50</dd>
+        </div>
       </dl>
     </div>
   );
 }
 
-function HrApp() {
+function Shutter({ status, attempts, canRecover, setup, unlock, onStartOver }) {
+  const isWaiting = status === "verifying";
   return (
-    <div className="hr">
-      <aside>
-        <strong>Harbor HR</strong>
-        <span>Home</span>
-        <span>Time off</span>
-        <span data-on="">Pay</span>
-        <span>Documents</span>
-        <span>Team</span>
-      </aside>
-      <div className="hr-main">
-        <header>
-          <b>Your payslip</b>
-          <span>November</span>
-        </header>
-        <div className="vault">
-          <Lock>
-            <Payslip />
-          </Lock>
-        </div>
+    <div className="shutter">
+      <div className="slats">
+        {Array.from({ length: 9 }, (_, index) => (
+          <i key={index} />
+        ))}
+      </div>
+      <div className="sign">
+        <h3>{isWaiting ? "Is it you?" : "Show's over."}</h3>
+        <p role="status">
+          {isWaiting
+            ? "Look at your device."
+            : attempts > 0
+              ? "That didn't work. Try again."
+              : "The payslip is not hidden behind this. It is gone from the page."}
+        </p>
+        <button type="button" className="open" onClick={status === "setup" ? setup : unlock}>
+          Unlock it
+        </button>
+        {canRecover && (
+          <button type="button" className="link" onClick={onStartOver}>
+            Start over
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function Controls({ simulated }) {
-  const { isLocked, lock, reset } = useLock();
-  const [left, setLeft] = useState(0);
-  const timer = useRef(0);
+/** Shows how much of the idle time is left. The lock itself keeps its own time. */
+function Meter() {
+  const bar = useRef(null);
+  const [seconds, setSeconds] = useState(IDLE_SECONDS);
   useEffect(() => {
-    if (left === 0) return;
-    timer.current = setTimeout(() => {
-      if (left === 1) lock();
-      setLeft(left - 1);
-    }, 1000);
-    return () => clearTimeout(timer.current);
-  }, [left, lock]);
+    let last = Date.now();
+    const touch = () => {
+      last = Date.now();
+    };
+    for (const name of ACTIVITY) addEventListener(name, touch, { passive: true, capture: true });
+    const timer = setInterval(() => {
+      const left = Math.max(0, IDLE_SECONDS - (Date.now() - last) / 1000);
+      bar.current?.style.setProperty("--left", left / IDLE_SECONDS);
+      setSeconds(Math.ceil(left));
+    }, 100);
+    return () => {
+      clearInterval(timer);
+      for (const name of ACTIVITY) removeEventListener(name, touch, { capture: true });
+    };
+  }, []);
+  return (
+    <div className="meter">
+      <i ref={bar} />
+      <span>
+        {seconds > IDLE_SECONDS - 2 ? "Now take your hands off the mouse." : `Locks in ${seconds}…`}
+      </span>
+    </div>
+  );
+}
+
+function Controls({ isSimulated }) {
+  const { status, isLocked, lock, reset, markVerified } = useLock();
+  const hasStarted = useRef(false);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    // The visitor sees the payslip first. From then on, only an unlock brings it back.
+    if (status === "setup" && !hasStarted.current) markVerified();
+    if (status !== "pending") hasStarted.current = true;
+  }, [status, markVerified]);
+
+  useEffect(() => {
+    if (status === "pending") return;
+    document.documentElement.dataset.lock = isLocked ? "shut" : "open";
+    setBored(isLocked);
+    const card = $("#app");
+    card.classList.toggle("slam", isLocked && wasOpen.current);
+    const isOutOfView = card.getBoundingClientRect().bottom < 0;
+    const note = $("#note");
+    if (isLocked && wasOpen.current && isOutOfView) {
+      note.textContent = "You stopped moving, so your payslip up there just locked itself.";
+      note.classList.add("on");
+      setTimeout(() => note.classList.remove("on"), 5000);
+    }
+    wasOpen.current = !isLocked;
+  }, [status, isLocked]);
 
   const simulate = (on) => {
     reset();
@@ -87,164 +138,69 @@ function Controls({ simulated }) {
   };
   return (
     <>
-      <div className="bar">
-        <button type="button" disabled={isLocked} onClick={lock}>
-          Lock now
-        </button>
-        <button type="button" disabled={isLocked || left > 0} onClick={() => setLeft(3)}>
-          {left > 0 ? `Walking away… ${left}` : "Walk away from the desk"}
-        </button>
-        <button type="button" onClick={reset}>
-          Reset the demo
-        </button>
-      </div>
-      {simulated ? (
-        <p>
-          This is a simulation: your device is not asked, and every unlock succeeds.{" "}
-          <button type="button" onClick={() => simulate(false)}>
-            Use my device
-          </button>
-        </p>
+      {isLocked ? (
+        <div className="meter">Locked. This is the real thing, not a video.</div>
       ) : (
-        <p>
-          This is the real package with your device's real unlock. Your browser may save a passkey
-          for this site. Nothing is sent anywhere.{" "}
-          <button type="button" onClick={() => simulate(true)}>
-            Simulate it instead
-          </button>
-        </p>
+        <Meter />
       )}
+      <p className="small">
+        <button type="button" onClick={lock}>
+          Lock it now
+        </button>
+        {isSimulated
+          ? ". Unlocking is simulated here. "
+          : ". Uses your real device unlock, and may save a passkey. "}
+        <button type="button" onClick={() => simulate(!isSimulated)}>
+          {isSimulated ? "Use my device" : "Fake it instead"}
+        </button>
+      </p>
     </>
   );
 }
 
 function ConfirmDemo() {
   const confirm = useConfirm();
-  const [answer, setAnswer] = useState("Try it");
+  const [answer, setAnswer] = useState("");
   const ask = async () => {
-    const ok = await confirm("Send $4,851.50 to savings?", { actionLabel: "Send" });
-    setAnswer(
-      ok ? "Confirmed. No money moved, this is a demo." : "Not confirmed, so nothing happens.",
-    );
+    const ok = await confirm("Delete Tidepool?", { actionLabel: "Delete it" });
+    setAnswer(ok ? "Deleted. Well, it was only pretend." : "Tidepool lives another day.");
   };
   return (
     <>
       <button type="button" onClick={ask}>
-        Send $4,851.50
+        Run it for real
       </button>
-      <p role="status">{answer}</p>
+      <output>{answer}</output>
     </>
   );
 }
 
-const text = {
-  setupTitle: "This payslip is locked",
-  lockedTitle: "This payslip is locked",
-  setup: "Try the lock",
-};
-
-function Demo({ simulated }) {
+function Demo({ isSimulated }) {
+  const { reset, markVerified } = useLock();
+  const startOver = () => {
+    reset();
+    markVerified();
+  };
   return (
-    <LockConfig
-      appName="UnlockKit demo"
-      accountId={simulated ? "simulated" : "demo"}
-      text={text}
-      onRecover={() => location.reload()}
-    >
-      <HrApp />
-      {createPortal(<Controls simulated={simulated} />, $("#controls"))}
+    <>
+      <Lock screen={(state) => <Shutter {...state} onStartOver={startOver} />}>
+        <Payslip />
+      </Lock>
+      {createPortal(<Controls isSimulated={isSimulated} />, $("#controls"))}
       {createPortal(<ConfirmDemo />, $("#confirm-demo"))}
-    </LockConfig>
+    </>
   );
 }
 
-const simulated = sessionStorage.getItem(SIMULATED) === "yes" || !(await hasUnlock());
-if (simulated) createFakeAuthenticator();
-createRoot($("#app")).render(<Demo simulated={simulated} />);
-
-// The rest of the page needs no framework.
-const TOKENS =
-  /(\/\/.*|\/\*.*?\*\/)|("[^"]*"|`[^`]*`)|(<\/?[\w-]+|\/?>)|\b(import|from|const|await|if|export|providers)\b/g;
-function paint(target, code) {
-  target.replaceChildren();
-  let last = 0;
-  for (const match of code.matchAll(TOKENS)) {
-    const kind = ["c", "s", "t", "k"][match.slice(1).findIndex(Boolean)];
-    const span = document.createElement("span");
-    span.className = kind;
-    span.textContent = match[0];
-    target.append(code.slice(last, match.index), span);
-    last = match.index + match[0].length;
-  }
-  target.append(code.slice(last));
-}
-
-const tabs = samples.map(({ name, code }, index) => {
-  const tab = document.createElement("button");
-  Object.assign(tab, { type: "button", role: "tab", textContent: name });
-  tab.addEventListener("click", () => select(index));
-  tab.addEventListener("keydown", ({ key }) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[key];
-    if (step) select((index + step + samples.length) % samples.length, true);
-  });
-  $("#tabs").append(tab);
-  return { tab, code };
-});
-function select(index, focus = false) {
-  tabs.forEach(({ tab }, i) => {
-    tab.ariaSelected = String(i === index);
-    tab.tabIndex = i === index ? 0 : -1;
-  });
-  paint($("#sample"), tabs[index].code);
-  localStorage.setItem("unlockkit-site:framework", String(index));
-  if (focus) tabs[index].tab.focus();
-}
-select(Number(localStorage.getItem("unlockkit-site:framework")) % samples.length || 0);
-
-const lookButtons = looks.map((look) => {
-  const button = document.createElement("button");
-  Object.assign(button, { type: "button", textContent: look.name });
-  button.addEventListener("click", () => {
-    const { style } = $("#stage");
-    for (const { vars } of looks) for (const name in vars) style.removeProperty(name);
-    for (const [name, value] of Object.entries(look.vars)) style.setProperty(name, value);
-    for (const other of lookButtons) other.ariaPressed = String(other === button);
-    const lines = Object.entries(look.vars).map(([name, value]) => `  ${name}: ${value};`);
-    paint(
-      $("#theme-code"),
-      lines.length ? `:root {\n${lines.join("\n")}\n}` : "/* Nothing to write. */",
-    );
-  });
-  $("#looks").append(button);
-  return button;
-});
-lookButtons[1].click();
-
-for (const button of document.querySelectorAll("[data-copy]")) {
-  const label = button.querySelector("span");
-  button.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      label.textContent = "Copied";
-    } catch {
-      label.textContent = "Press Ctrl+C";
-      getSelection().selectAllChildren(button.querySelector("code"));
-    }
-    setTimeout(() => {
-      label.textContent = "Copy";
-    }, 1600);
-  });
-}
-
-const theme = $("#theme");
-const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const isDark = () =>
-  (document.documentElement.dataset.theme ?? (systemDark.matches ? "dark" : "light")) === "dark";
-const label = () => {
-  theme.textContent = isDark() ? "Light" : "Dark";
-};
-theme.addEventListener("click", () => {
-  document.documentElement.dataset.theme = isDark() ? "light" : "dark";
-  label();
-});
-label();
+const isSimulated = sessionStorage.getItem(SIMULATED) === "yes" || !(await hasUnlock());
+if (isSimulated) createFakeAuthenticator();
+createRoot($("#app")).render(
+  <LockConfig
+    appName="UnlockKit demo"
+    accountId={isSimulated ? "simulated" : "demo"}
+    after={`${IDLE_SECONDS}s`}
+    onRecover={() => location.reload()}
+  >
+    <Demo isSimulated={isSimulated} />
+  </LockConfig>,
+);

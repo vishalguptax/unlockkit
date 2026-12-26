@@ -2,6 +2,15 @@
 
 Status: waiting for the owner's approval, together with the landing page demo in `website/` (`pnpm build`, then `node website/preview.mjs`).
 
+## Landing page idea
+
+The first demo was rejected as generic. The second is built on one idea: nosy eyes. Every "o" in the headline is an eye that follows the pointer or stares at a private payslip. When the visitor stops moving for 12 seconds, the real `<Lock>` shuts, and the eyes give up.
+
+- It shows why, what and how: the payslip, one lock moving over an example app (number, section, route, whole app, function, timeout), a wall of secrets that shut when you get close, how it opens, four frameworks, and the honest limits.
+- Everything else, such as custom screens, themes, all options and the longer examples, is in the documentation.
+- One fixed colour set, no dark version of the landing page. The documentation has light and dark.
+- All motion stops for people who ask their system for less motion. No animation library.
+
 ## Goal
 
 One website with a landing page and the documentation. A developer who searches for a lock screen for their framework finds it, tries the real lock, and has it working in their app from one page.
@@ -12,7 +21,7 @@ One website with a landing page and the documentation. A developer who searches 
 |---|---|---|
 | Site generator | Astro with Starlight, versions pinned | Gives search, sidebar, sitemap, dark mode and framework tabs that remember the choice. Writing this ourselves adds upkeep and no value |
 | Landing page | Our own design, as in the demo | A template would look like every other docs site |
-| Docs look | Starlight with our colours and fonts, few overrides | Overrides can break on upgrades |
+| Docs look | Starlight with the landing page's colours, lettering and eyes, used sparingly | Overrides can break on upgrades |
 | Hosting | GitHub Pages, deployed by GitHub Actions | Free. Needs a public repository |
 | Demos | The real package. A labelled simulation where a device has no unlock | One live lock per page, because all locks on a page share one state |
 | Angular demo | Code, plus a runnable example in the repository | The only Astro integration is community-made |
@@ -25,7 +34,8 @@ Fonts will be served from the site itself. The demo loads them from Google.
 1. Home
 2. Get started, with framework tabs
 3. React and Next.js; Vue and Nuxt; Svelte and SvelteKit; Angular. Each with its own examples, server rendering notes and mistakes to avoid
-4. Guides: lock after inactivity; ask before an action; recovery and login; custom screens and themes; testing
+4. Examples: one number, a section, a route in each router, the whole app, a function, idle timeout, lock when the tab is hidden, shared tablet, screen sharing. Each can be run
+   Guides: lock after inactivity; ask before an action; recovery and login; custom screens and themes; testing
 5. Learn: Face ID in a web app, login or lock; WebAuthn without a server
 6. What it protects, and what it does not
 7. Reference: `Lock`, `LockConfig`, `useLock`, `confirm`, errors
