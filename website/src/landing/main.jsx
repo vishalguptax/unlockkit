@@ -41,7 +41,7 @@ function Account() {
 }
 
 function Caption({ isSimulated }) {
-  const { status, isLocked, lock, setup, reset, markVerified } = useLock();
+  const { status, isLocked, lock, setup, markVerified } = useLock();
   const hasStarted = useRef(false);
   useEffect(() => {
     // The visitor sees the account first. From then on, only an unlock brings it back.
@@ -84,11 +84,8 @@ function Caption({ isSimulated }) {
     if (!isSimulated) connectDevice(setup);
   }, [isSimulated, setup]);
 
-  const switchMode = () => {
-    // Also the way out for a visitor who has deleted the passkey.
-    reset();
-    switchTo(isSimulated ? "real" : "simulated");
-  };
+  // The real setup stays, so that coming back does not save another passkey.
+  const switchMode = () => switchTo(isSimulated ? "real" : "simulated");
   if (status === "pending" || (status === "setup" && !hasStarted.current)) return null;
   if (!isLocked) {
     return (
@@ -114,15 +111,22 @@ function Caption({ isSimulated }) {
 
 const isSimulated = (await startDevice()) === "simulated";
 document.querySelector("#examples").dataset.device = isSimulated ? "simulated" : "real";
-createRoot(document.querySelector("#app")).render(
-  <LockConfig
-    appName="UnlockKit demo"
-    after={`${IDLE_SECONDS}s`}
-    onRecover={() => location.reload()}
-  >
-    <Lock>
-      <Account />
-    </Lock>
-    {createPortal(<Caption isSimulated={isSimulated} />, document.querySelector("#caption"))}
-  </LockConfig>,
-);
+
+function Demo() {
+  const { reset } = useLock();
+  // The way out for a visitor who has deleted the passkey. A real app asks for the login first.
+  const recover = () => {
+    reset();
+    location.reload();
+  };
+  return (
+    <LockConfig appName="UnlockKit demo" after={`${IDLE_SECONDS}s`} onRecover={recover}>
+      <Lock>
+        <Account />
+      </Lock>
+      {createPortal(<Caption isSimulated={isSimulated} />, document.querySelector("#caption"))}
+    </LockConfig>
+  );
+}
+
+createRoot(document.querySelector("#app")).render(<Demo />);
