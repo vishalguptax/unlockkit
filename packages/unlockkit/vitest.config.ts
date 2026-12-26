@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
@@ -23,8 +24,12 @@ export default defineConfig({
       thresholds: { branches: 95 },
     },
     projects: [
-      { test: { name: "node", include: ["src/**/*.test.{ts,tsx}"], exclude: [browserTests] } },
       {
+        plugins: [svelte()],
+        test: { name: "node", include: ["src/**/*.test.{ts,tsx}"], exclude: [browserTests] },
+      },
+      {
+        plugins: [svelte()],
         test: {
           name: "browser",
           include: [browserTests],

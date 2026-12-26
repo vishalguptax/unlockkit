@@ -472,7 +472,7 @@ Design rules:
 
 |           | React                                       | Vue                             | Svelte                           | Angular                            |
 | --------- | ------------------------------------------- | ------------------------------- | -------------------------------- | ---------------------------------- |
-| Supported | 18, 19                                      | 3.4+                            | 5                                | Current and previous major         |
+| Supported | 18, 19                                      | 3.4+                            | 5.15+                            | Current and previous major         |
 | State     | `useSyncExternalStore` with server snapshot | `shallowRef`                    | `createSubscriber` or runes      | Signals                            |
 | Content   | `children`                                  | Default slot                    | Snippet                          | Structural directive               |
 | Server    | Next.js App Router                          | Nuxt                            | SvelteKit                        | Angular SSR                        |

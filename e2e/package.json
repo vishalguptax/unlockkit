@@ -5,6 +5,7 @@
   "scripts": {
     "test:e2e": "node install-tarball.mjs vite-react next && playwright test",
     "test:e2e:nuxt": "node install-tarball.mjs nuxt && playwright test --config playwright.nuxt.config.ts",
+    "test:e2e:sveltekit": "node install-tarball.mjs sveltekit && playwright test --config playwright.sveltekit.config.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

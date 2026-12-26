@@ -124,7 +124,7 @@
       }
     },
     {
-      "includes": ["packages/unlockkit/src/svelte/**"],
+      "includes": ["packages/unlockkit/src/svelte/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -150,6 +150,18 @@
           "correctness": {
             "noUnusedImports": "off",
             "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.svelte"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off",
+            "useHookAtTopLevel": "off"
           }
         }
       }

@@ -6,7 +6,9 @@
       "entry": ["specs/**/*.spec.ts"]
     },
     "packages/unlockkit": {
-      "project": ["src/**", "test/**"]
+      "entry": ["src/svelte/lib/index.ts"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@sveltejs/ts-content-mapper"]
     },
     "e2e/fixtures/vite-react": {
       "entry": ["main.jsx", "main.js"]

@@ -27,8 +27,12 @@ jobs:
             run: pnpm test
           - name: Package
             run: pnpm build && pnpm check:package
-          - name: End to end
+          - name: End to end, React and Next.js
             run: pnpm --filter @unlockkit-internal/e2e exec playwright install --with-deps chromium firefox webkit && pnpm build && pnpm test:e2e
+          - name: End to end, Nuxt
+            run: pnpm --filter @unlockkit-internal/e2e exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e:nuxt
+          - name: End to end, SvelteKit
+            run: pnpm --filter @unlockkit-internal/e2e exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e:sveltekit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

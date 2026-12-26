@@ -14,3 +14,4 @@ e2e/.packed/
 .next/
 .nuxt/
 .output/
+.svelte-kit/

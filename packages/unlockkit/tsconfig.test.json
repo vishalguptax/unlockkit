@@ -6,5 +6,6 @@
     "isolatedDeclarations": false,
     "declaration": false
   },
-  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "test", "*.config.ts"]
+  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "test", "*.config.ts"],
+  "exclude": ["src/svelte"]
 }
