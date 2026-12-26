@@ -1,57 +1,25 @@
 import { samples } from "./content.js";
+import { connectScan } from "./try.js";
 
 const $ = (selector) => document.querySelector(selector);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-// One window, five things to lock. Scrolling picks the scene.
-const PARTS = ["number", "page", "app", "function", "app"];
-const scenes = $("#examples");
-const mock = $("#window");
-const cover = $(".cover");
-const lines = document.querySelectorAll(".lines article");
-let step = -1;
-let scan = () => {};
-
-function place() {
-  const part = mock.querySelector(`[data-part="${PARTS[step]}"]`);
-  const box = { left: 0, top: 0, width: mock.clientWidth, height: mock.clientHeight };
-  if (part) {
-    box.width = part.offsetWidth;
-    box.height = part.offsetHeight;
-    for (let element = part; element !== mock; element = element.offsetParent) {
-      box.left += element.offsetLeft;
-      box.top += element.offsetTop;
-    }
-  }
-  for (const [name, value] of Object.entries(box)) cover.style[name] = `${value}px`;
-}
-
+// The menu leaves while reading on, and comes back as soon as the visitor scrolls up.
+const header = $("header");
+let lastY = 0;
 function onScroll() {
-  const { top, height } = scenes.getBoundingClientRect();
-  const progress = -top / (height - innerHeight);
-  scan(progress);
-  const next = Math.max(0, Math.min(PARTS.length - 1, Math.floor(progress * PARTS.length)));
-  if (next === step) return;
-  step = next;
-  scenes.dataset.step = String(step);
-  for (const [index, line] of lines.entries()) line.classList.toggle("on", index === step);
-  place();
+  const y = scrollY;
+  if (Math.abs(y - lastY) < 6 && y > 10) return;
+  header.dataset.at = y <= 10 ? "top" : y < lastY ? "shown" : "away";
+  lastY = y;
 }
 addEventListener("scroll", onScroll, { passive: true });
-// Also runs once at the start, right after the browser has laid out the page. Measuring earlier would
-// make it lay out everything twice.
-new ResizeObserver(() => {
-  onScroll();
-  place();
-}).observe(mock);
+
 // The drawings are further down, so they wait until the page is usable.
 addEventListener("load", () => {
   setTimeout(async () => {
-    // The fonts have arrived and may have moved the parts. `document.fonts.ready` would tell too, but
-    // asking for it blocks the page until everything is laid out.
-    place();
-    ({ scan } = await import("./scenery.js"));
-    onScroll();
+    const { scan } = await import("./scenery.js");
+    connectScan(scan);
   }, 300);
 });
 

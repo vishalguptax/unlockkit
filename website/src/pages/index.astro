@@ -10,21 +10,36 @@ const home = new URL(base, Astro.site).href;
 const title = "UnlockKit: a lock screen for React, Vue, Svelte and Angular apps";
 const description =
   "Lock a number, a page, the whole app or a single function. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.";
-const GUIDES = [
-  ["get-started", "Get started"],
-  ["react", "React"],
-  ["vue", "Vue"],
-  ["svelte", "Svelte"],
-  ["angular", "Angular"],
-  ["examples", "Examples"],
-  ["custom-screen", "Custom screens"],
-  ["security", "Security"],
-  ["reference", "Reference"],
+const PICKS = [
+  ["number", "A number"],
+  ["page", "A page"],
+  ["app", "The whole app"],
+  ["function", "A function"],
+  ["idle", "When nobody is there"],
 ];
+const LINKS = {
+  Frameworks: [
+    ["react", "React lock screen"],
+    ["vue", "Vue lock screen"],
+    ["svelte", "Svelte lock screen"],
+    ["angular", "Angular lock screen"],
+  ],
+  Learn: [
+    ["get-started", "Get started"],
+    ["examples", "Examples"],
+    ["custom-screen", "Custom lock screen"],
+    ["security", "Security"],
+  ],
+  More: [
+    ["reference", "Reference"],
+    ["lock-or-login", "Lock or login?"],
+    ["browser-support", "Browser support"],
+  ],
+};
 const facts = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", name: "UnlockKit", url: home },
+    { "@type": "WebSite", name: "UnlockKit", alternateName: "unlockkit", url: home },
     {
       "@type": "SoftwareSourceCode",
       name: "UnlockKit",
@@ -61,7 +76,11 @@ const facts = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={home} />
+    <meta property="og:site_name" content="UnlockKit" />
     <meta property="og:image" content={`${home}preview.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="UnlockKit: a lock screen for your web app" />
     <meta name="twitter:card" content="summary_large_image" />
     <Font cssVariable="--font-text" preload />
     <Font cssVariable="--font-code" />
@@ -76,7 +95,7 @@ const facts = {
   </head>
   <body>
 <a class="skip" href="#main">Skip to content</a>
-<header>
+<header data-at="top">
   <a class="logo" href="#main"><Logo /></a>
   <nav aria-label="Main">
     <a href="#examples">Examples</a>
@@ -92,8 +111,9 @@ const facts = {
     <canvas id="field" aria-hidden="true"></canvas>
     <div class="intro">
       <h1>A lock screen for your web app.</h1>
-      <p>Opens with a face, a fingerprint or the device PIN.</p>
+      <p>For React, Vue, Svelte and Angular. Opens with a face, a fingerprint or the device PIN.</p>
       <button class="install" type="button" data-copy><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
+      <p class="next"><a href={`${base}get-started/`}>Read the documentation</a></p>
     </div>
     <div class="demo">
       <div class="frame"><svg class="touch" id="touch" viewBox="0 0 1200 1200" aria-hidden="true"></svg><svg class="timer" id="timer" aria-hidden="true"><rect pathLength="1"/></svg><div class="card" id="app"></div></div>
@@ -101,32 +121,36 @@ const facts = {
     </div>
   </section>
 
-  <section class="scenes" id="examples" data-step="0">
-    <div class="pin">
-      <div class="backdrop"><svg id="print" viewBox="0 0 1200 1200" aria-hidden="true"></svg></div>
-      <div class="lines">
-        <article class="on"><h2>Lock a number.</h2><code>&lt;<b>Lock</b>&gt;&lt;Balance /&gt;&lt;/<b>Lock</b>&gt;</code></article>
-        <article><h2>Lock a page.</h2><code>&lt;<b>Lock</b>&gt;&lt;BillingPage /&gt;&lt;/<b>Lock</b>&gt;</code></article>
-        <article><h2>Lock the whole app.</h2><code>&lt;<b>Lock</b> page&gt;&lt;App /&gt;&lt;/<b>Lock</b>&gt;</code></article>
-        <article><h2>Lock a function.</h2><code>if (await <b>confirm</b>("Delete project?")) remove();</code></article>
-        <article><h2>Or just walk away.</h2><code>&lt;<b>LockConfig</b> after="2m" lockOnHide&gt;</code></article>
+  <section class="tries" id="examples" data-state="open">
+    <div class="backdrop"><svg id="print" viewBox="0 0 1200 1200" aria-hidden="true"></svg></div>
+    <h2>Lock only what matters.</h2>
+    <p>Pick one and try it. Unlocking is simulated here.</p>
+    <div class="bench">
+      <div class="picks">
+        {
+          PICKS.map(([scene, name], index) => (
+            <button type="button" data-scene={scene} aria-pressed={String(index === 0)}>{name}</button>
+          ))
+        }
       </div>
-      <div class="window" id="window" aria-hidden="true">
-        <div class="side"><strong>Banyan</strong><span>Home</span><span class="here">Billing</span><span>Team</span><span>Settings</span></div>
-        <div class="page" data-part="page">
-          <div class="total"><small>Balance</small><strong data-part="number">₹4,82,100</strong></div>
-          <div class="rows">
-            <p><span>Ananya Iyer</span><span>Salary</span><span>₹78,000</span></p>
-            <p><span>Imran Sheikh</span><span>Salary</span><span>₹82,500</span></p>
-            <p><span>Harpreet Kaur</span><span>Contract</span><span>₹54,000</span></p>
-            <p><span>Rangoli Studio</span><span>Invoice</span><span>₹36,500</span></p>
+      <div class="stand">
+        <div class="window" id="window" role="group" aria-label="Example app">
+          <div class="side"><strong>Banyan</strong><span>Home</span><span class="here">Billing</span><span>Team</span><span>Settings</span></div>
+          <div class="page" data-part="page">
+            <div class="total"><small>Balance</small><strong data-part="number">₹4,82,100</strong></div>
+            <div class="rows">
+              <p><span>Ananya Iyer</span><span>Salary</span><span>₹78,000</span></p>
+              <p><span>Imran Sheikh</span><span>Salary</span><span>₹82,500</span></p>
+              <p><span>Harpreet Kaur</span><span>Contract</span><span>₹54,000</span></p>
+            </div>
+            <button type="button" id="remove">Delete project</button>
           </div>
-          <em data-part="function">Delete project</em>
+          <div class="cover" inert><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg><button type="button" id="unlock">Unlock</button></div>
+          <div class="ask" inert><strong>Delete project?</strong><span>Confirm with your device.</span><div><button type="button" id="cancel">Cancel</button><button type="button" id="confirm">Delete</button></div></div>
+          <svg class="idle" id="idle" aria-hidden="true"><rect pathLength="1"/></svg>
         </div>
-        <div class="cover"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg><span>Unlock to continue</span></div>
-        <div class="ask"><strong>Delete project?</strong><span>Waiting for your device…</span></div>
-        <svg class="pointer" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11.5-6.6.9L9 21z"/></svg>
-        <svg class="idle" aria-hidden="true"><rect pathLength="1"/></svg>
+        <div class="hint"><span id="hint" role="status">Only the balance is locked.</span> <button type="button" id="again" hidden>Lock it again</button></div>
+        <div class="line"><code id="line">&lt;<b>Lock</b>&gt;&lt;Balance /&gt;&lt;/<b>Lock</b>&gt;</code><a id="more" href={`${base}examples/section/`} data-base={`${base}examples/`}>See this example</a></div>
       </div>
     </div>
   </section>
@@ -137,10 +161,11 @@ const facts = {
     <p>Locked content leaves the page, so there is no blur to peek behind.</p>
     <div class="pair" aria-hidden="true">
       <div class="seen">
-        <div class="slip"><small>Balance</small><strong>₹4,82,100</strong><small>Next payout, Friday</small></div>
+        <b class="tag">What people see</b><div class="slip"><small>Balance</small><strong>₹4,82,100</strong><small>Next payout, Friday</small></div>
         <div class="shut"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg><span>Unlock to continue</span></div>
       </div>
       <div class="source">
+        <b class="tag">What is in the page</b>
         <code>&lt;main&gt;</code>
         <code class="secret">&nbsp;&nbsp;&lt;h2&gt;Balance&lt;/h2&gt;</code>
         <code class="secret">&nbsp;&nbsp;&lt;p&gt;₹4,82,100&lt;/p&gt;</code>
@@ -170,10 +195,18 @@ const facts = {
 </main>
 <div class="wordmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.7 6.7a5.3 5.3 0 1 1 10.6 0 5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 1 1-10.6 0 5.3 5.3 0 1 1 0-10.6Z"/><path d="M12 6.02a3.65 3.65 0 0 1 1.92 6.75l1.26 4.38a.65.65 0 0 1-.63.84H9.45a.65.65 0 0 1-.63-.84l1.26-4.38A3.65 3.65 0 0 1 12 6.02Z"/></svg></div>
 <footer>
-  <nav aria-label="Documentation">
+  <nav aria-label="All pages">
     {
-      GUIDES.map(([path, name]) => (
-        <a href={`${base}${path}/`}>{name}</a>
+      Object.entries(LINKS).map(([group, links]) => (
+        <div>
+          <h2>{group}</h2>
+          <ul>
+            {links.map(([path, name]) => (
+              <li><a href={`${base}${path}/`}>{name}</a></li>
+            ))}
+            {group === "More" && <li><a href={GITHUB}>Source on GitHub</a></li>}
+          </ul>
+        </div>
       ))
     }
   </nav>

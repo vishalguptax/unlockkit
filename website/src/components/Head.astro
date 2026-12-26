@@ -39,6 +39,9 @@ const facts = {
 <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}apple-touch-icon.png`} />
 <meta name="author" content={AUTHOR.name} />
 <meta property="og:image" content={`${home}preview.png`} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="UnlockKit: a lock screen for your web app" />
 <meta name="twitter:image" content={`${home}preview.png`} />
 {id && <link rel="alternate" type="text/markdown" href={`${home}${id}.md`} />}
 <script is:inline type="application/ld+json" set:html={JSON.stringify(facts)} />

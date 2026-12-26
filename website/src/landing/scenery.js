@@ -35,7 +35,8 @@ drawPrint(document.querySelector("#touch"), 14, 40);
 
 export function scan(progress) {
   // The innermost rings are behind the window, so the light starts further out.
-  const front = 5 + Math.max(0, Math.min(1, progress)) * (RIDGES - 5);
+  // Below zero no light passes.
+  const front = progress < 0 ? -RIDGES : 5 + Math.max(0, Math.min(1, progress)) * (RIDGES - 5);
   for (const [index, ridge] of ridges.entries()) {
     ridge.classList.toggle("lit", Math.abs(index - front) < 0.9);
   }
