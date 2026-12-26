@@ -1,0 +1,48 @@
+// The dots behind the demo. A wave runs out from the card each time it locks or unlocks.
+const GAP = 22;
+const DURATION = 1500;
+const canvas = document.querySelector("#field");
+const context = canvas.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let start = Number.NEGATIVE_INFINITY;
+let isRunning = false;
+
+function draw() {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  const progress = Math.min(1, (performance.now() - start) / DURATION);
+  const card = document.querySelector("#app").getBoundingClientRect();
+  const box = canvas.getBoundingClientRect();
+  const x0 = card.left - box.left + card.width / 2;
+  const y0 = card.top - box.top + card.height / 2;
+  const front = progress * Math.hypot(width, height);
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = getComputedStyle(canvas).color;
+  for (let y = GAP / 2; y < height; y += GAP) {
+    for (let x = GAP / 2; x < width; x += GAP) {
+      const distance = Math.abs(Math.hypot(x - x0, y - y0) - front);
+      const lift = progress < 1 ? Math.max(0, 1 - distance / 130) * (1 - progress * 0.6) : 0;
+      context.globalAlpha = 0.24 + lift * 0.76;
+      context.beginPath();
+      context.arc(x, y, 1.3 + lift * 3.2, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  isRunning = progress < 1;
+  if (isRunning) requestAnimationFrame(draw);
+}
+
+function resize() {
+  const scale = Math.min(2, devicePixelRatio);
+  canvas.width = canvas.clientWidth * scale;
+  canvas.height = canvas.clientHeight * scale;
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  if (!isRunning) draw();
+}
+new ResizeObserver(resize).observe(canvas);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+
+export function ripple() {
+  if (calm.matches) return;
+  start = performance.now();
+  if (!isRunning) draw();
+}

@@ -4,9 +4,12 @@ import { createRoot } from "react-dom/client";
 import { Lock, LockConfig, useConfirm, useLock } from "unlockkit/react";
 import { createFakeAuthenticator } from "unlockkit/testing";
 import "./examples.js";
+import { ripple } from "./field.js";
 
 const SIMULATED = "unlockkit-site:simulated";
 const IDLE_SECONDS = 12;
+
+const ACTIVITY = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"];
 
 async function hasUnlock() {
   try {
@@ -56,6 +59,31 @@ function Caption({ isSimulated }) {
   useEffect(() => {
     if (status !== "pending") document.documentElement.dataset.lock = isLocked ? "shut" : "open";
   }, [status, isLocked]);
+
+  useEffect(() => {
+    if (isLocked) return;
+    // Only a picture of the time left. The lock keeps its own time.
+    const line = document.querySelector("#timer rect");
+    const countdown = line.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 1 }], {
+      duration: IDLE_SECONDS * 1000,
+      fill: "forwards",
+    });
+    const restart = () => {
+      countdown.currentTime = 0;
+    };
+    for (const name of ACTIVITY) {
+      addEventListener(name, restart, { passive: true, capture: true });
+    }
+    return () => {
+      countdown.cancel();
+      for (const name of ACTIVITY) removeEventListener(name, restart, { capture: true });
+    };
+  }, [isLocked]);
+  const wasLocked = useRef(isLocked);
+  useEffect(() => {
+    if (hasStarted.current && wasLocked.current !== isLocked) ripple();
+    wasLocked.current = isLocked;
+  }, [isLocked]);
 
   const switchMode = () => {
     reset();

@@ -1,12 +1,18 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #111213);
-  --panel: light-dark(#f3f3f1, #1a1b1d);
-  --raised: light-dark(#fff, #222427);
-  --line: light-dark(#e3e3df, #303236);
-  --ink: light-dark(#17181a, #f1f1ef);
-  --soft: light-dark(#5d5f63, #a6a8ad);
-  --accent: light-dark(#b93a13, #ff8259);
+  --bg: light-dark(#fff, #0c101b);
+  --panel: light-dark(#f1f5ff, #141a2b);
+  --raised: light-dark(#fff, #1a2136);
+  --line: light-dark(#dbe3f5, #2b3552);
+  --ink: light-dark(#0e1730, #eef2ff);
+  --soft: light-dark(#51597a, #a4aecb);
+  --accent: light-dark(#1746d1, #86a6ff);
+  --blue: light-dark(#1746d1, #1e47c4);
+  --uk-accent: var(--blue);
+  --uk-accent-fg: #fff;
+  --uk-fg: var(--ink);
+  --uk-muted: var(--soft);
+  --edge: max(24px, 4.5%, (100% - 1480px) / 2);
   --uk-font: "Hanken Grotesk", system-ui, sans-serif;
   --uk-bg: var(--raised);
 }
@@ -16,9 +22,7 @@
 }
 
 body {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 24px;
+  margin: 0;
   background: var(--bg);
   color: var(--ink);
   font:
@@ -52,11 +56,11 @@ h2 {
 }
 
 h1 {
-  font-size: clamp(40px, 5.4vw, 62px);
+  font-size: clamp(40px, 5.6vw, 88px);
 }
 
 h2 {
-  font-size: clamp(28px, 3vw, 36px);
+  font-size: clamp(30px, 3.4vw, 50px);
 }
 
 p {
@@ -100,6 +104,7 @@ header {
   justify-content: space-between;
   align-items: center;
   height: 76px;
+  padding: 0 var(--edge);
 }
 
 header a {
@@ -148,20 +153,22 @@ nav a:hover {
 
 .hero {
   display: grid;
+  position: relative;
   grid-template-columns: 1fr 1fr;
-  gap: 64px;
+  gap: 5vw;
   align-items: center;
-  padding: 56px 0 120px;
+  padding: 72px var(--edge) 88px;
+  background: var(--panel);
 }
 
-.hero > :first-child p {
+.intro p {
   max-width: 30em;
   margin-top: 22px;
   color: var(--soft);
   font-size: 19px;
 }
 
-.hero > :first-child p code {
+.intro p code {
   color: var(--ink);
   font-size: 0.88em;
 }
@@ -176,34 +183,33 @@ nav a:hover {
   padding: 0 18px;
   border: 0;
   border-radius: 10px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--blue);
+  color: #fff;
   font-size: 15px;
 }
 
 .install span {
-  opacity: 0.75;
+  opacity: 0.86;
 }
 
 .install:hover span {
   opacity: 1;
 }
 
-.hero > :first-child .frameworks {
+.intro .frameworks {
   margin-top: 16px;
   font-size: 15px;
 }
 
 .demo {
-  padding: 44px 40px 22px;
-  border-radius: 20px;
-  background: var(--panel);
+  position: relative;
+  width: min(100%, 520px);
+  justify-self: center;
 }
 
 .card {
-  height: 372px;
+  height: 392px;
   overflow: hidden;
-  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--raised);
 }
@@ -270,8 +276,12 @@ nav a:hover {
 }
 
 .caption {
-  min-height: 44px;
-  margin-top: 18px;
+  width: fit-content;
+  min-height: 32px;
+  margin: 20px auto 0;
+  padding: 5px 14px;
+  border-radius: 16px;
+  background: var(--panel);
   color: var(--soft);
   font-size: 14px;
   text-align: center;
@@ -287,15 +297,15 @@ nav a:hover {
 }
 
 .examples {
-  padding-bottom: 120px;
-  scroll-margin-top: 32px;
+  padding: 120px var(--edge);
+  scroll-margin-top: 0;
 }
 
 .picker {
   display: grid;
-  grid-template-columns: 1fr 1.45fr;
-  gap: 40px;
-  margin-top: 32px;
+  grid-template-columns: 0.9fr 1fr 1.35fr;
+  gap: 3vw;
+  margin-top: 40px;
 }
 
 .cases {
@@ -373,21 +383,24 @@ nav a:hover {
 }
 
 .why {
-  padding-bottom: 96px;
+  position: relative;
+  padding: 110px var(--edge) 80px;
+  overflow: clip;
+  background: var(--blue);
+  color: #fff;
 }
 
 .why > p {
   max-width: 37em;
   margin-top: 18px;
-  color: var(--soft);
   font-size: 18px;
 }
 
 .why dl {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 38px 48px;
-  margin: 52px 0;
+  gap: 44px 5vw;
+  margin: 60px 0;
 }
 
 dt {
@@ -396,19 +409,18 @@ dt {
 
 dd {
   margin-top: 4px;
-  color: var(--soft);
+  color: #dfe7ff;
   font-size: 16px;
 }
 
 .why .limit {
   max-width: none;
   padding-top: 26px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgb(255 255 255 / 0.35);
   font-size: 16px;
 }
 
 .limit strong {
-  color: var(--ink);
   font-weight: 600;
 }
 
@@ -417,12 +429,206 @@ footer {
   flex-wrap: wrap;
   gap: 6px 28px;
   justify-content: space-between;
-  padding: 24px 0 36px;
+  padding: 24px var(--edge) 36px;
   color: var(--soft);
   font-size: 14px;
 }
 
+#field {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 62%;
+  height: 100%;
+  color: var(--accent);
+  mask: linear-gradient(90deg, transparent, #000 40%);
+}
+
+.hero > div {
+  position: relative;
+}
+
+.frame {
+  position: relative;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -24px rgb(23 70 209 / 0.35);
+}
+
+/* The line around the card is the idle time that is left. */
+.timer {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+}
+
+.timer rect {
+  x: 1.5px;
+  y: 1.5px;
+  width: calc(100% - 3px);
+  height: calc(100% - 3px);
+  rx: 17px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+}
+
+.sketch {
+  display: grid;
+  padding: 28px;
+  border-radius: 16px;
+  background: radial-gradient(var(--line) 1.4px, transparent 1.6px) 0 0 / 18px 18px;
+}
+
+.window {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  align-self: center;
+  aspect-ratio: 1 / 0.92;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+.side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 24% 18%;
+  border-right: 1px solid var(--line);
+}
+
+.window i {
+  height: 9px;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+.body > * {
+  position: absolute;
+  left: 32%;
+  right: 6%;
+}
+
+.body i:first-child {
+  top: 8%;
+  right: 45%;
+}
+
+.body b {
+  inset: 17% 6% 53% 32%;
+}
+
+.body i:nth-child(3) {
+  top: 54%;
+}
+
+.body i:nth-child(4) {
+  top: 61%;
+  right: 16%;
+}
+
+.body i:nth-child(5) {
+  top: 68%;
+}
+
+.body u {
+  inset: 78% 38% 9% 32%;
+  border-radius: 7px;
+  background: var(--line);
+}
+
+/* One cover moves to the part that each example locks. */
+.cover {
+  position: absolute;
+  inset: 17% 6% 53% 32%;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--blue);
+}
+
+.cover svg {
+  width: 26px;
+  overflow: visible;
+  fill: #fff;
+}
+
+.cover path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+
+[data-case="1"] .cover {
+  inset: 0 0 0 26%;
+  border-radius: 0;
+}
+
+[data-case="2"] .cover,
+[data-case="4"] .cover {
+  inset: 0;
+  border-radius: 0;
+}
+
+[data-case="3"] .cover {
+  inset: 78% 38% 9% 32%;
+}
+
+/* Rings around a keyhole, cut off by the corner. */
+.why::before {
+  content: "";
+  position: absolute;
+  top: -330px;
+  right: -230px;
+  width: 700px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 46px,
+    rgb(255 255 255 / 0.13) 47px 48px
+  );
+}
+
+.why > * {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .cover {
+    transition:
+      inset 480ms cubic-bezier(0.3, 1.2, 0.4, 1),
+      border-radius 300ms;
+  }
+
+  [data-case="4"] .cover {
+    animation: wait 3.6s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  }
+
+  .code mark {
+    animation: mark 500ms ease-out;
+  }
+
+  .why::before {
+    animation: breathe 7s ease-in-out infinite alternate;
+  }
+
+  .why dl > div {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+
   html {
     scroll-behavior: smooth;
   }
@@ -430,6 +636,38 @@ footer {
   .card .uk-screen,
   .account {
     animation: settle 280ms ease-out;
+  }
+}
+
+@keyframes wait {
+  0%,
+  45% {
+    transform: translateY(-101%);
+  }
+  62%,
+  92% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-101%);
+  }
+}
+
+@keyframes mark {
+  from {
+    background: var(--line);
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(36px);
   }
 }
 
@@ -448,15 +686,11 @@ footer {
 
   .hero {
     gap: 44px;
-    padding: 28px 0 88px;
-  }
-
-  .demo {
-    padding: 20px 20px 14px;
+    padding: 44px var(--edge) 60px;
   }
 
   .examples {
-    padding-bottom: 88px;
+    padding-block: 80px;
   }
 
   .picker {
@@ -478,5 +712,34 @@ footer {
     min-height: 260px;
     padding: 20px;
     font-size: 13.5px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1120px) {
+  .picker {
+    grid-template-columns: 1fr 1.5fr;
+  }
+
+  .sketch {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  #field {
+    top: auto;
+    width: 100%;
+    height: 62%;
+    mask: linear-gradient(transparent, #000 30%);
+  }
+
+  .why::before {
+    top: -290px;
+    right: -290px;
+    width: 480px;
+  }
+
+  .sketch {
+    padding: 20px 14%;
   }
 }

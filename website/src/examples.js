@@ -41,6 +41,7 @@ function render() {
     for (const [index, button] of group.entries())
       button.ariaPressed = String(index === chosen[name]);
   }
+  document.querySelector("#picker").dataset.case = String(chosen.example);
   // Splitting on a group keeps the matches, so every second part is one of our names.
   const parts = cases[chosen.example].code[chosen.framework].split(OURS);
   sample.replaceChildren(...parts.map((part, index) => (index % 2 ? element("mark", part) : part)));

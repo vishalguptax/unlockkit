@@ -10,7 +10,7 @@ Two demos were rejected: the first as generic, the second as too much to look at
 2. Five things to lock (part of a page, a route, the whole app, a function, after a timeout), each with code for all four frameworks.
 3. Why it helps, six short facts, and one line on what it is not.
 
-Everything else is in the documentation: custom screens, themes, options, recovery, testing and the longer examples. Light and dark follow the visitor's system. The small lock in the logo opens and closes with the demo.
+Everything else is in the documentation: custom screens, themes, options, recovery, testing and the longer examples. Light and dark follow the visitor's system. The colour is blue, on a wide layout. Motion and pattern always mean something: the line around the demo is the idle time left, the dots ripple when it locks, the logo's lock opens and closes with it, and a small sketch shows which part each example locks. All of it stops for people who ask for less motion.
 
 ## Goal
 

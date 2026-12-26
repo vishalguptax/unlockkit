@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>UnlockKit: a lock screen for React, Vue, Svelte and Angular apps</title>
 <meta name="description" content="Lock part of a page, a route, the whole app or a single action. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%23e2562b' stroke-width='2.6'/%3E%3Crect x='4' y='11' width='16' height='11' rx='2.5' fill='%23e2562b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%231746d1' stroke-width='2.6'/%3E%3Crect x='4' y='11' width='16' height='11' rx='2.5' fill='%231746d1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..650&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -26,22 +26,30 @@
 </header>
 <main id="main">
   <section class="hero">
-    <div>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="intro">
       <h1>A lock screen for your web app</h1>
       <p>Wrap anything private in <code>&lt;Lock&gt;</code>. It closes when people walk away, and opens with Face ID, Touch ID, Windows Hello or the device PIN.</p>
       <button class="install" type="button" id="copy"><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
       <p class="frameworks">For React, Vue, Svelte and Angular</p>
     </div>
     <div class="demo">
-      <div class="card" id="app"></div>
+      <div class="frame"><svg class="timer" id="timer" aria-hidden="true"><rect pathLength="1"/></svg><div class="card" id="app"></div></div>
       <div class="caption" id="caption"></div>
     </div>
   </section>
 
   <section class="examples" id="examples">
     <h2>Lock what you need</h2>
-    <div class="picker">
+    <div class="picker" id="picker" data-case="0">
       <fieldset class="cases" id="cases" aria-label="What to lock"></fieldset>
+      <div class="sketch" aria-hidden="true">
+        <div class="window">
+          <div class="side"><i></i><i></i><i></i><i></i></div>
+          <div class="body"><i></i><b></b><i></i><i></i><i></i><u></u></div>
+          <div class="cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg></div>
+        </div>
+      </div>
       <div class="code">
         <fieldset class="frameworks-bar" id="frameworks" aria-label="Framework"></fieldset>
         <pre><code id="sample"></code></pre>
