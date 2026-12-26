@@ -45,6 +45,30 @@ const payroll = useLock(); // payroll.status stays up to date
 
 Actions such as `lock` and `reset` are ordinary functions, so you can take those out.
 
+## Keep the settings in one object
+
+Each setting is its own prop. To keep them together, or in a file of their own, spread an object. `LockConfigProps` checks the names and values:
+
+```svelte
+<script lang="ts">
+import { Lock, LockConfig, type LockConfigProps } from "unlockkit/svelte";
+
+const lockConfig: LockConfigProps = {
+  appName: "Banyan Mail",
+  after: "5m",
+  lockOnHide: true,
+};
+</script>
+
+<LockConfig {...lockConfig}>
+  <Lock page>
+    <MailApp />
+  </Lock>
+</LockConfig>
+```
+
+With one lock and no app-wide settings, you do not need `LockConfig`: `<Lock after="5m" page>` is enough.
+
 ## SvelteKit
 
 The root layout is the place for `LockConfig`. It stays there while people move between pages.

@@ -39,6 +39,32 @@ Options are normal props. Bind the ones that are not text, and write the flags a
 
 Call both at the top of `<script setup>`, not inside a click handler, because they use `inject`.
 
+## Keep the settings in one object
+
+Each setting is its own prop. To keep them together, or in a file of their own, pass an object to `v-bind`. `LockConfigProps` checks the names and values:
+
+```vue
+<script setup lang="ts">
+import { Lock, LockConfig, type LockConfigProps } from "unlockkit/vue";
+
+const lockConfig: LockConfigProps = {
+  appName: "Banyan Mail",
+  after: "5m",
+  lockOnHide: true,
+};
+</script>
+
+<template>
+  <LockConfig v-bind="lockConfig">
+    <Lock page>
+      <MailApp />
+    </Lock>
+  </LockConfig>
+</template>
+```
+
+With one lock and no app-wide settings, you do not need `LockConfig`: `<Lock after="5m" page>` is enough.
+
 ## Nuxt
 
 Put the settings in `app/app.vue`, around your pages:
