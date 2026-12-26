@@ -1,4 +1,9 @@
-# UnlockKit for Angular
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vishalguptax/unlockkit/main/.github/brand/logo-dark.png">
+    <img alt="UnlockKit for Angular" src="https://raw.githubusercontent.com/vishalguptax/unlockkit/main/.github/brand/logo-light.png" width="260">
+  </picture>
+</h1>
 
 A lock screen for Angular apps. Hide private content until the user unlocks it with Face ID, Touch ID, Windows Hello or the device PIN.
 

@@ -1,9 +1,10 @@
 ---
-// The word logo. Its "o" is the keyhole from `public/favicon.svg`, which stands alone where space is small.
+// The word logo. Its "o" is the kolam flower with a keyhole from `public/favicon.svg`, which stands
+// alone where space is small.
 ---
 
 <span class="word" aria-hidden="true"
-  >unl<svg viewBox="1 1 22 22" overflow="visible"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm0 4.6a3.9 3.9 0 0 1 2.05 7.22l1.35 4.68a.7.7 0 0 1-.67.9H9.27a.7.7 0 0 1-.67-.9l1.35-4.68A3.9 3.9 0 0 1 12 5.6Z"></path></svg>ckkit</span
+  >unl<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.7 6.7a5.3 5.3 0 1 1 10.6 0 5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 1 1-10.6 0 5.3 5.3 0 1 1 0-10.6ZM12 6.02a3.65 3.65 0 0 1 1.92 6.75l1.26 4.38a.65.65 0 0 1-.63.84H9.45a.65.65 0 0 1-.63-.84l1.26-4.38A3.65 3.65 0 0 1 12 6.02Z"></path></svg>ckkit</span
 ><span class="name">UnlockKit</span>
 
 <style>
@@ -17,11 +18,12 @@
 
   svg {
     display: inline-block;
-    width: 0.6em;
-    height: 0.6em;
-    margin: 0 0.035em 0 0.055em;
-    vertical-align: -0.06em;
-    fill: #5b83ff;
+    width: 0.74em;
+    height: 0.74em;
+    margin: 0 -0.005em 0 0.03em;
+    vertical-align: -0.115em;
+    /* A little brighter on black, where the deeper blue looks dull. */
+    fill: light-dark(#4a72f5, #5b83ff);
   }
 
   .name {
