@@ -6,6 +6,7 @@
     "app-lock",
     "lock-screen",
     "biometric",
+    "fingerprint",
     "webauthn",
     "passkey",
     "face-id",
