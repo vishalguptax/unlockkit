@@ -44,7 +44,7 @@
       }
     },
     {
-      "includes": ["packages/unlockkit/src/core/**"],
+      "includes": ["packages/unlockkit/src/core/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
