@@ -112,19 +112,22 @@ const facts = {
     <div class="intro">
       <h1>A lock screen for your web app.</h1>
       <p>For React, Vue, Svelte and Angular. Opens with a face, a fingerprint or the device PIN.</p>
-      <button class="install" type="button" data-copy><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
-      <p class="next"><a href={`${base}get-started/`}>Read the documentation</a></p>
     </div>
+
     <div class="demo">
       <div class="frame"><svg class="touch" id="touch" viewBox="0 0 1200 1200" aria-hidden="true"></svg><svg class="timer" id="timer" aria-hidden="true"><rect pathLength="1"/></svg><div class="card" id="app"></div></div>
       <div class="caption" id="caption"></div>
+    </div>
+    <div class="act">
+      <button class="install" type="button" data-copy><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
+      <p class="next"><a href={`${base}get-started/`}>Read the documentation</a></p>
     </div>
   </section>
 
   <section class="tries" id="examples" data-state="open">
     <div class="backdrop"><svg id="print" viewBox="0 0 1200 1200" aria-hidden="true"></svg></div>
     <h2>Lock only what matters.</h2>
-    <p>Pick one and try it. Unlocking is simulated here.</p>
+    <p class="ways"><span class="real">Pick one and try it. It asks your real device.</span><span class="simulated">Pick one and try it. Unlocking is simulated here.</span></p>
     <div class="bench">
       <div class="picks">
         {

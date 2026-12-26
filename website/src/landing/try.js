@@ -1,5 +1,5 @@
-// A small app to try the lock on. It is a picture with buttons: the real lock is in the demo at the
-// top, because all locks on a page open together.
+// A small app to try the lock on. The window is a picture with buttons, because all locks on a page
+// open together. The question to the device is real, unless the visitor's browser has no device unlock.
 const $ = (selector) => document.querySelector(selector);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const IDLE_SECONDS = 4;
@@ -50,6 +50,8 @@ let name = "number";
 let timer = 0;
 let countdown = null;
 let scan = () => {};
+/** Asks the visitor's device, and says whether it agreed. Without one, the picture plays its part. */
+let askRealDevice = null;
 
 /** Puts the cover exactly over the part that the scene locks. */
 function place() {
@@ -114,9 +116,27 @@ for (const event of ["pointermove", "pointerdown", "keydown", "scroll"]) {
   );
 }
 
-/** Plays the device's part, with the light passing over the fingerprint behind the window. */
-function askDevice(state, done) {
+/** The light passes over the fingerprint behind the window until the device has answered. */
+async function askDevice(state, back, done) {
+  // First, because a browser only shows its prompt right after a click.
+  const answer = askRealDevice?.();
   show(state);
+  if (answer) {
+    const start = performance.now();
+    const pass = () => {
+      if (root.dataset.state !== state) return scan(-1);
+      if (!calm.matches) scan(((performance.now() - start) / (DEVICE_TIME * 2)) % 1);
+      requestAnimationFrame(pass);
+    };
+    pass();
+    const isVerified = await answer;
+    // The visitor may have picked another example in the meantime.
+    if (root.dataset.state !== state) return;
+    if (isVerified) return done();
+    show(back);
+    hint.textContent = "Not confirmed. Try again.";
+    return;
+  }
   const start = performance.now();
   const step = () => {
     const progress = (performance.now() - start) / DEVICE_TIME;
@@ -153,7 +173,7 @@ function choose(next) {
 }
 
 for (const pick of picks) pick.addEventListener("click", () => choose(pick.dataset.scene));
-$("#unlock").addEventListener("click", () => askDevice("device", () => show("open")));
+$("#unlock").addEventListener("click", () => askDevice("device", "locked", () => show("open")));
 again.addEventListener("click", () => show("locked"));
 remove.addEventListener("click", () => {
   remove.textContent = "Delete project";
@@ -164,7 +184,7 @@ $("#cancel").addEventListener("click", () => {
   hint.textContent = "Cancelled, so nothing was deleted.";
 });
 $("#confirm").addEventListener("click", () =>
-  askDevice("asked", () => {
+  askDevice("asked", "ask", () => {
     remove.textContent = "Deleted";
     show("open");
     hint.textContent = "Confirmed, so the function ran.";
@@ -183,6 +203,10 @@ const firstLook = new IntersectionObserver(
   { threshold: 0.4 },
 );
 firstLook.observe(mock);
+
+export function connectDevice(ask) {
+  askRealDevice = ask;
+}
 
 export function connectScan(light) {
   scan = light;

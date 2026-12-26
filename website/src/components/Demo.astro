@@ -18,15 +18,31 @@ const HEIGHTS: Record<string, string> = {
   "shared-device": "25rem",
 };
 const height = HEIGHTS[name] ?? "22rem";
+// These set up a lock for several people, or need an unlock that fails. On a real device, that would
+// save a passkey for each person.
+const isAlwaysSimulated = ["accounts", "custom-screen", "recovery", "shared-device"].includes(name);
 // Its buttons need more lines on a phone.
 const phoneHeight = name === "custom-screen" ? "41.5rem" : height;
 ---
 
-<div class="demo not-content" data-example={name}>
+<div class="demo not-content" data-example={name} data-device={isAlwaysSimulated ? "simulated" : undefined}>
   <div class="stage" data-stage style={`--room: ${height}; --phone-room: ${phoneHeight}`}><p>The demo needs JavaScript.</p></div>
   <div class="bar"><div class="controls" data-controls></div></div>
 </div>
-<p class="hint">{hint} Unlocking is simulated here. <a href={import.meta.env.BASE_URL}>Try it with your device</a> on the home page.</p>
+{hint && <p class="hint">{hint}</p>}
+<p class="device">
+  {
+    isAlwaysSimulated ? (
+      <span>Unlocking is simulated in this example.</span>
+    ) : (
+      <span class="ways">
+        <span class="real">This asks your real device, and may save a passkey.</span>
+        <span class="simulated">Unlocking is simulated here.</span>
+      </span>
+    )
+  }
+  <button type="button" data-change-device hidden></button>
+</p>
 
 <script>
   import "../demo/demo.tsx";
@@ -156,6 +172,42 @@ const phoneHeight = name === "custom-screen" ? "41.5rem" : height;
   .controls :global(button:disabled) {
     opacity: 0.5;
     cursor: default;
+  }
+
+  .device {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    align-items: baseline;
+    min-height: 1.75em;
+    margin-top: 0.25rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+
+  /* Both texts take up the same place, so nothing moves when one of them is chosen. */
+  .ways {
+    display: grid;
+  }
+
+  .ways span {
+    grid-area: 1 / 1;
+  }
+
+  .demo[data-device="simulated"] ~ .device .real,
+  .demo:not([data-device="simulated"]) ~ .device .simulated {
+    visibility: hidden;
+  }
+
+  .device button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sl-color-white);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
   }
 
   .hint {

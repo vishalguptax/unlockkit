@@ -114,6 +114,6 @@ See [CONTRIBUTING.md](https://github.com/vishalguptax/unlockkit/blob/main/CONTRI
 
 ## Author
 
-Made by [Vishal Gupta](https://vishalg.in) · [LinkedIn](https://www.linkedin.com/in/vishalgupta26/) · [GitHub](https://github.com/vishalguptax)
+Made by [Vishal Gupta](https://vishalg.in) · [LinkedIn](https://www.linkedin.com/in/vishalgupta26/) · [GitHub](https://github.com/vishalguptax) · [Sponsor](https://github.com/sponsors/vishalguptax)
 
 MIT license. Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft. UnlockKit is not affiliated with either.

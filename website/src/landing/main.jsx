@@ -2,22 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Lock, LockConfig, useConfirm, useLock } from "unlockkit/react";
-import { createFakeAuthenticator } from "unlockkit/testing";
 import "./page.js";
+import { startDevice, switchTo } from "../demo/device.ts";
 import { ripple } from "./field.js";
+import { connectDevice } from "./try.js";
 
-const SIMULATED = "unlockkit-site:simulated";
 const IDLE_SECONDS = 12;
 
 const ACTIVITY = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"];
-
-async function hasUnlock() {
-  try {
-    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-  } catch {
-    return false;
-  }
-}
 
 function Account() {
   const confirm = useConfirm();
@@ -49,7 +41,7 @@ function Account() {
 }
 
 function Caption({ isSimulated }) {
-  const { status, isLocked, lock, reset, markVerified } = useLock();
+  const { status, isLocked, lock, setup, reset, markVerified } = useLock();
   const hasStarted = useRef(false);
   useEffect(() => {
     // The visitor sees the account first. From then on, only an unlock brings it back.
@@ -87,11 +79,15 @@ function Caption({ isSimulated }) {
     shown.current = isLocked;
   }, [status, isLocked]);
 
+  // The examples further down ask the same device. `setup` unlocks when there already is a setup.
+  useEffect(() => {
+    if (!isSimulated) connectDevice(setup);
+  }, [isSimulated, setup]);
+
   const switchMode = () => {
+    // Also the way out for a visitor who has deleted the passkey.
     reset();
-    if (isSimulated) sessionStorage.removeItem(SIMULATED);
-    else sessionStorage.setItem(SIMULATED, "yes");
-    location.reload();
+    switchTo(isSimulated ? "real" : "simulated");
   };
   if (status === "pending" || (status === "setup" && !hasStarted.current)) return null;
   if (!isLocked) {
@@ -116,12 +112,11 @@ function Caption({ isSimulated }) {
   );
 }
 
-const isSimulated = sessionStorage.getItem(SIMULATED) === "yes" || !(await hasUnlock());
-if (isSimulated) createFakeAuthenticator();
+const isSimulated = (await startDevice()) === "simulated";
+document.querySelector("#examples").dataset.device = isSimulated ? "simulated" : "real";
 createRoot(document.querySelector("#app")).render(
   <LockConfig
     appName="UnlockKit demo"
-    accountId={isSimulated ? "simulated" : "demo"}
     after={`${IDLE_SECONDS}s`}
     onRecover={() => location.reload()}
   >
