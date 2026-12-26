@@ -5,13 +5,11 @@ sidebar:
   label: AI agents
 ---
 
-import { Steps } from "@astrojs/starlight/components";
-
-Paste one prompt, and your coding agent installs UnlockKit and adds the lock. It works with Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and any other agent that can open a web page.
+Works with Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and other coding agents.
 
 ## Paste a prompt
 
-Open your project in your agent, and paste this. Change the last three lines to fit your app:
+Change the last three lines to fit your app:
 
 ```text
 Add UnlockKit to this app.
@@ -23,73 +21,20 @@ Lock it after: 5 minutes without activity
 If someone cannot unlock, send them to: /login
 ```
 
-There is nothing to install first. The link gives the agent the rules and the right page to read, so that it does not have to guess.
-
-More things to ask for, after the same first lines:
-
-- "Hide the account balance until I unlock, and keep the rest of the page open."
-- "Ask for a fingerprint before a project is deleted."
-- "Lock the whole app when I switch tabs."
-
-## Try it
-
-<Steps>
-
-1. Start your app and open it on `localhost`. Unlocking does not work on an address such as `192.168.1.5`.
-
-2. Open the page that you locked. You see **Set up** in place of the content.
-
-3. Press **Set up**, and use your face, your fingerprint or the PIN of your computer. The content appears.
-
-4. Leave the page alone for the time that you chose. The content goes away, and **Unlock** brings it back.
-
-</Steps>
-
-## Check the code
-
-Agents make mistakes. Look for these three:
-
-**1. The private data loads inside the lock.** Anything that loads outside is already in the browser, even while the screen is locked. In React:
-
-```tsx
-// Wrong: the page loads the invoices before the unlock.
-const invoices = useInvoices();
-return <Lock><InvoiceList invoices={invoices} /></Lock>;
-
-// Right: InvoiceList loads them itself, after the unlock.
-return <Lock><InvoiceList /></Lock>;
-```
-
-**2. There is a way back in.** Search the code for `onRecover` (`@recover` in Vue). It must lead to your login page, for people who lost their passkey.
-
-**3. Your login is still there.** UnlockKit [hides the screen](../security/). It does not sign anyone in.
-
-## If something is wrong
-
-Tell the agent what you see, and give it the right page:
-
-```text
-The lock does not work. I see: <what you see, or the error>
-Read https://unlockkit.vishalg.in/troubleshooting.md
-and fix it.
-```
-
 ## Or install the skill
 
-If you will use UnlockKit more than once, add the skill. Your agent then knows the API, the rules and the common mistakes without a link. Run this in your project's folder, and choose your agent:
+Your agent then knows UnlockKit in every chat:
 
 ```sh
 npx skills add vishalguptax/unlockkit --skill unlockkit
 ```
 
-Then just ask: "Use UnlockKit to lock the billing page after two idle minutes."
+## Check the result
 
-## Every page as Markdown
+- Private data loads inside the lock, not above it.
+- `onRecover` leads to your login page.
+- Your login is still there. UnlockKit only [hides the screen](../security/).
 
-Agents read plain text better than a web page. Each page of this documentation has a Markdown version: put `.md` in place of the last slash, as in [`/react.md`](https://unlockkit.vishalg.in/react.md). [`llms.txt`](https://unlockkit.vishalg.in/llms.txt) lists all of them.
+## For agents
 
-## Related
-
-- [Get started](../get-started/)
-- [Reference](../reference/)
-- [What UnlockKit protects, and what it does not](../security/)
+[`llms.txt`](https://unlockkit.vishalg.in/llms.txt) lists every page as Markdown.
