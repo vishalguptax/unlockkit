@@ -16,7 +16,23 @@ A lock screen for web apps. Hide private content until the user unlocks it with 
 - **Gone, not blurred.** Locked content leaves the page, so there is nothing to peek at.
 - **One lock, every tab.** All open tabs of your app lock and unlock together.
 
-## Install
+## Add it with an AI agent
+
+Paste this into Claude Code, Codex, Cursor or another coding agent, and change the last three lines:
+
+```text
+Add UnlockKit to this app.
+First read https://unlockkit.vishalg.in/llms.txt
+and the page for my framework.
+
+Lock: the billing page
+Lock it after: 5 minutes without activity
+If someone cannot unlock, send them to: /login
+```
+
+Or install the skill: `npx skills add vishalguptax/unlockkit --skill unlockkit`. [More about AI agents](https://unlockkit.vishalg.in/ai-agents/)
+
+## Install it yourself
 
 ```sh
 npm install unlockkit
@@ -103,7 +119,6 @@ The browser and the device choose how to unlock. An app cannot ask for a face on
 - [When someone cannot unlock](https://unlockkit.vishalg.in/recovery/)
 - [Your own lock screen](https://unlockkit.vishalg.in/custom-screen/)
 - [Testing](https://unlockkit.vishalg.in/testing/)
-- [With an AI agent](https://unlockkit.vishalg.in/ai-agents/): `npx skills add vishalguptax/unlockkit --skill unlockkit`
 
 ## Browsers and devices
 
