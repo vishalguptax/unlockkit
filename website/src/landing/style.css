@@ -746,8 +746,26 @@ html {
   margin: 0;
 }
 
+/* The app behind the question goes dim, as behind a real dialog. */
+.window::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms;
+}
+
+[data-state^="ask"] .window::before {
+  opacity: 1;
+}
+
 .ask {
   position: absolute;
+  z-index: 2;
   left: 50%;
   top: 50%;
   display: grid;
@@ -755,8 +773,10 @@ html {
   width: min(330px, 84%);
   padding: 24px;
   border-radius: 14px;
-  background: var(--ink);
-  color: var(--bg);
+  background: light-dark(#fff, #1b1d21);
+  box-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.14)),
+    0 20px 50px rgb(0 0 0 / 0.35);
   visibility: hidden;
   opacity: 0;
   transform: translate(-50%, -46%) scale(0.97);
@@ -770,11 +790,6 @@ html {
   gap: 8px;
   justify-content: end;
   margin-top: 16px;
-}
-
-.ask button {
-  background: var(--bg);
-  color: var(--ink);
 }
 
 .ask #cancel {
