@@ -13,8 +13,9 @@
     "lint": "biome ci .",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "check:package": "publint packages/unlockkit --strict && attw --pack packages/unlockkit --profile esm-only --exclude-entrypoints styles.css && pnpm --filter unlockkit build:svelte-size && size-limit && knip",
+    "check:package": "publint packages/unlockkit --strict && attw --pack packages/unlockkit --profile esm-only --exclude-entrypoints styles.css && pnpm --filter @unlockkit/angular pack --out e2e/.packed/angular.tgz && publint e2e/.packed/angular.tgz --strict && attw e2e/.packed/angular.tgz --profile esm-only && pnpm --filter unlockkit build:svelte-size && size-limit && knip",
     "test:e2e": "pnpm --filter @unlockkit-internal/e2e test:e2e",
+    "test:e2e:angular": "pnpm --filter @unlockkit-internal/e2e test:e2e:angular",
     "test:e2e:nuxt": "pnpm --filter @unlockkit-internal/e2e test:e2e:nuxt",
     "test:e2e:sveltekit": "pnpm --filter @unlockkit-internal/e2e test:e2e:sveltekit"
   },
@@ -61,6 +62,15 @@
       "gzip": true,
       "ignore": [
         "svelte"
+      ]
+    },
+    {
+      "name": "angular",
+      "path": "packages/angular/dist/fesm2022/unlockkit-angular.mjs",
+      "limit": "10 kB",
+      "gzip": true,
+      "ignore": [
+        "@angular/core"
       ]
     }
   ],

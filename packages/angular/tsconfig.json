@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "declaration": false,
+    "isolatedDeclarations": false,
+    // Angular's own type files do not pass "exactOptionalPropertyTypes". Its CLI sets this too.
+    "skipLibCheck": true,
+    "paths": {
+      "unlockkit": ["../unlockkit/src/index.ts"],
+      "unlockkit/internal": ["../unlockkit/src/internal.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": true,
+    "strictInjectionParameters": true
+  },
+  "include": ["src", "*.config.ts"]
+}

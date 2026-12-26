@@ -34,7 +34,12 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.config.ts", "**/*.config.js", "e2e/fixtures/next/app/**"],
+      "includes": [
+        "**/*.config.ts",
+        "**/*.config.js",
+        "e2e/fixtures/next/app/**",
+        "e2e/fixtures/angular/src/main.server.ts"
+      ],
       "linter": {
         "rules": {
           "style": {

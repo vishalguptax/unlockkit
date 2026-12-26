@@ -1,0 +1,39 @@
+{
+  "name": "@unlockkit/angular",
+  "version": "0.0.0",
+  "description": "Privacy lock for Angular apps, using Face ID, Touch ID and Windows Hello",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "directory": "dist"
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json -c tsconfig.build.json && cd dist && npm pkg delete dependencies",
+    "test": "vitest run",
+    "typecheck": "ngc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@angular/core": "^21.0.0 || ^22.0.0",
+    "unlockkit": "workspace:~"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/compiler-cli": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-server": "^22.3.4",
+    "@types/node": "^24.19.5",
+    "@vitest/browser-playwright": "^5.1.2",
+    "ng-packagr": "^22.3.0",
+    "playwright": "^1.66.1",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1",
+    "typescript": "~6.0.3",
+    "unlockkit": "workspace:~",
+    "vitest": "^5.1.2",
+    "zone.js": "~0.16.4"
+  }
+}

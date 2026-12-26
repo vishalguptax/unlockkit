@@ -6,6 +6,10 @@ engineStrict: true
 permissions:
   tsdown:
     skills: false
-# esbuild's install script only makes its command start faster, so it may not run.
+# These install scripts only make a command start faster or build a program that is already
+# downloaded, so they may not run.
 allowBuilds:
+  "@parcel/watcher": false
   esbuild: false
+  lmdb: false
+  msgpackr-extract: false
