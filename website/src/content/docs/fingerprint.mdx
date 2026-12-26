@@ -1,6 +1,6 @@
 ---
-title: Use the fingerprint or face sensor in a web app
-description: Add fingerprint or face unlock to a React, Vue, Svelte or Angular web app. What a website can do with Touch ID, Face ID and Windows Hello, with code.
+title: Add fingerprint or face unlock to a web app
+description: Use the fingerprint sensor or face unlock in a React, Vue, Svelte or Angular app. What a website can do with Touch ID, Face ID and Windows Hello, with code.
 sidebar:
   label: Fingerprint and face
 ---
@@ -8,7 +8,7 @@ sidebar:
 import Demo from "../../components/Demo.astro";
 import Example from "../../components/Example.astro";
 
-Yes, a website can ask for a fingerprint or a face. It does not read the sensor itself. It asks the browser, the device checks the person, and your code learns only whether it worked.
+Yes, a website can ask for a fingerprint or a face. It never reads the fingerprint sensor or the camera itself. It asks the browser, the device checks the person, and your code learns only whether it worked.
 
 <Demo name="section" hint="Set it up, press Lock now, then unlock it with your finger, face or PIN." />
 
@@ -24,7 +24,7 @@ The browser feature behind it is called WebAuthn. UnlockKit wraps it in one comp
 
 <Example name="action" />
 
-## Which sensor is used?
+## What does the user see?
 
 The device decides, and your code stays the same:
 

@@ -115,7 +115,7 @@ The browser and the device choose how to unlock. An app cannot ask for a face on
 
 ## More
 
-- [Use the fingerprint or face sensor in a web app](https://unlockkit.vishalg.in/fingerprint/)
+- [Add fingerprint or face unlock to a web app](https://unlockkit.vishalg.in/fingerprint/)
 - [All options](https://unlockkit.vishalg.in/reference/)
 - [When someone cannot unlock](https://unlockkit.vishalg.in/recovery/)
 - [Your own lock screen](https://unlockkit.vishalg.in/custom-screen/)
