@@ -225,19 +225,30 @@ describe("Angular only", () => {
     await shows("secret");
   });
 
-  test("content is gone before Angular updates when a hidden tab locks", async () => {
-    @Component({ selector: "test-app", imports: [Lock], template: `<p *lock>secret</p>` })
-    class App {}
-    await start(App, provideLock({ lockOnHide: true }));
-    await getRuntime().engine.setup();
-    await shows("secret");
+  test.each([false, true])(
+    "content is hidden before Angular updates when a hidden tab locks (keepMounted: %s)",
+    async (keepMounted) => {
+      @Component({
+        selector: "test-app",
+        imports: [Lock],
+        template: `<p *lock="undefined; keepMounted: keepMounted">secret</p>`,
+      })
+      class App {
+        readonly keepMounted = keepMounted;
+      }
+      await start(App, provideLock({ lockOnHide: true }));
+      await getRuntime().engine.setup();
+      await shows("secret");
+      const secret = container.querySelector("p");
 
-    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-    document.dispatchEvent(new Event("visibilitychange"));
-    await Promise.resolve();
-    expect(container.textContent).not.toContain("secret");
-  });
+      vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+      await Promise.resolve();
+      expect(secret?.checkVisibility()).toBe(false);
+      expect(secret?.isConnected).toBe(keepMounted);
+    },
+  );
 
   test("content is hidden when an error stops Angular's update", async () => {
     @Component({

@@ -67,11 +67,12 @@ export class Lock {
   readonly #defaults = inject(DEFAULTS);
   readonly #errorHandler = inject(ErrorHandler);
   readonly #lock = this.#track();
-  readonly #isLocked = computed(() => this.#lock.status() !== "unlocked");
   readonly #screenState = computed(() =>
     getRuntime().getScreenState(this.#lock.status(), this.#lock.details()),
   );
-  #content: { readonly view: View; readonly records: string; readonly kept: boolean } | undefined;
+  #content:
+    | { readonly view: View; readonly records: string; readonly kept?: HTMLElement }
+    | undefined;
   #shown: { readonly view: View; readonly source: ScreenSource } | undefined;
 
   constructor() {
@@ -114,26 +115,33 @@ export class Lock {
     }
   }
 
-  #updateContent(status: LockStatus, records: string, kept: boolean): void {
+  #updateContent(status: LockStatus, records: string, keepMounted: boolean): void {
     const locked = status !== "unlocked";
     const old = this.#content;
     // After an account change or a reset, the next user must not find the last one's input.
-    const isStale = old?.records !== records || old.kept !== kept || status === "setup";
-    if (old && (isStale || (locked && !kept))) {
+    const isStale =
+      old?.records !== records || Boolean(old.kept) !== keepMounted || status === "setup";
+    if (old && (isStale || (locked && !keepMounted))) {
       old.view.destroy();
       this.#content = undefined;
     }
-    if (locked || this.#content) return;
-    const view = kept
-      ? this.#container.createComponent(KeptContent, {
-          index: 0,
-          bindings: [
-            inputBinding("content", () => this.#template),
-            inputBinding("locked", this.#isLocked),
-          ],
-        })
-      : this.#container.createEmbeddedView(this.#template, undefined, 0);
-    this.#content = { view, records, kept };
+    if (!locked) this.#content ??= { ...this.#createContent(keepMounted), records };
+    const kept = this.#content?.kept;
+    if (!kept) return;
+    // Set here, because a host binding would wait for Angular's next update.
+    kept.inert = locked;
+    kept.style.display = locked ? "none" : "contents";
+  }
+
+  #createContent(keepMounted: boolean): { view: View; kept?: HTMLElement } {
+    if (!keepMounted) {
+      return { view: this.#container.createEmbeddedView(this.#template, undefined, 0) };
+    }
+    const view = this.#container.createComponent(KeptContent, {
+      index: 0,
+      bindings: [inputBinding("content", () => this.#template)],
+    });
+    return { view, kept: view.location.nativeElement };
   }
 
   #updateScreen(source: ScreenSource | undefined): void {

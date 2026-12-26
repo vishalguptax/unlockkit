@@ -48,15 +48,13 @@ export class LockScreen {
   }
 }
 
-/** Keeps its content in the page while locked, but hidden and inert. */
+/** Gives kept content one element, which `Lock` hides and makes inert. */
 @Component({
   selector: "div[unlockkit-content]",
   template: "<ng-container #slot />",
-  host: { "[inert]": "locked()", "[style.display]": "locked() ? 'none' : 'contents'" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KeptContent {
-  readonly locked: InputSignal<boolean> = input(true);
   readonly content: InputSignal<TemplateRef<unknown> | undefined> = input<TemplateRef<unknown>>();
   protected readonly slot: Signal<ViewContainerRef> = viewChild.required("slot", {
     read: ViewContainerRef,
