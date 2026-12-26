@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:e2e": "node install-tarball.mjs vite-react && playwright test",
+    "test:e2e": "node install-tarball.mjs vite-react next && playwright test",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2"

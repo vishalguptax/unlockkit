@@ -1,4 +1,4 @@
-const css = `
+export const css = `
 :where(.uk-screen, .uk-dialog) {
   color-scheme: light dark;
   --_bg: var(--uk-bg, light-dark(#fff, #17181c));

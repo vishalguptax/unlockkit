@@ -26,11 +26,20 @@ export interface Runtime {
   destroy(): void;
 }
 
-declare const process: { readonly env: { readonly NODE_ENV?: string } } | undefined;
+declare const process: { readonly env: { readonly NODE_ENV?: string } };
+
+function isProduction(): boolean {
+  try {
+    // Bundlers replace exactly this expression. Browsers have no `process`, so testing for it
+    // first would show the warnings in production.
+    return process.env.NODE_ENV === "production";
+  } catch {
+    return false;
+  }
+}
 
 function warn(message: string): void {
-  if (typeof process !== "undefined" && process.env.NODE_ENV === "production") return;
-  console.warn(`[unlockkit] ${message}`);
+  if (!isProduction()) console.warn(`[unlockkit] ${message}`);
 }
 
 export function createRuntime(
@@ -39,8 +48,21 @@ export function createRuntime(
 ): Runtime {
   let config = initial;
   let fill: FillDialog | undefined;
-  let warned = false;
+  let checkedRecovery = false;
   const engine = createEngine(window, config);
+
+  const subscribe: Engine["subscribe"] = (listener, policy) => {
+    if (!checkedRecovery) {
+      checkedRecovery = true;
+      // Later, because a framework subscribes its locks before it applies the config.
+      queueMicrotask(() => {
+        if (!config.onRecover) {
+          warn("Set `onRecover`, or people who cannot unlock have no way back in.");
+        }
+      });
+    }
+    return engine.subscribe(listener, policy);
+  };
   const confirm = createConfirm(engine, (request) => {
     const custom = fill;
     return showDialog(
@@ -52,7 +74,7 @@ export function createRuntime(
   });
 
   return {
-    engine,
+    engine: { ...engine, subscribe },
     confirm: confirm.ask,
     configure(next) {
       engine.configure(next);
@@ -62,10 +84,6 @@ export function createRuntime(
       fill = next;
     },
     getScreenState(status, details) {
-      if (!config.onRecover && !warned) {
-        warned = true;
-        warn("Set `onRecover`, or people who cannot unlock have no way back in.");
-      }
       return {
         ...details,
         status,

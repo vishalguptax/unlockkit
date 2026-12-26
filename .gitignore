@@ -10,3 +10,5 @@ playwright-report/
 test-results/
 .claude/settings.local.json
 e2e/.packed/
+.claude/worktrees/
+.next/

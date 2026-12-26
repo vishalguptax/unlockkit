@@ -413,12 +413,12 @@ Known platform constraints to document:
 ## 6. User interface
 
 - Write the built-in screens **once**, in framework-free DOM code. Adapters mount them. This prevents four versions from drifting apart.
-- Custom `screen` receives `{ status, error, attempts, setup, unlock, recover }`.
+- Custom `screen` receives `{ status, error, attempts, canRecover, setup, unlock, recover }`. Show recovery when `canRecover` is true; `recover` is undefined without `onRecover`.
 - Method-neutral default text: "Unlock to continue", "Set up unlock", "Use your device's face, fingerprint or PIN".
 - Build DOM with `textContent`, never `innerHTML`.
 - Theme through CSS custom properties: `--uk-bg`, `--uk-fg`, `--uk-muted`, `--uk-accent`, `--uk-accent-fg`, `--uk-radius`, `--uk-font`.
 - Follow light and dark mode and reduced motion. Support right-to-left layout.
-- Styles SHOULD work without a separate CSS import, using a constructable stylesheet. **Unverified:** test this under a strict `style-src 'self'` policy in all three browser engines during Phase 2. Also export `unlockkit/styles.css`; if the test fails, document that import as the strict-CSP route.
+- Styles work without a separate CSS import, using a constructable stylesheet. Tested under a strict `style-src 'self'` policy in Chromium, Firefox and WebKit. `unlockkit/styles.css` holds the same rules for apps that prefer an import.
 - Server output is a small neutral placeholder that remains usable without styles.
 
 Accessibility, WCAG 2.2 AA:

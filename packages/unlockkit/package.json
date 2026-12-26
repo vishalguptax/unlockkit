@@ -23,6 +23,7 @@
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"
     },
+    "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
   "scripts": {

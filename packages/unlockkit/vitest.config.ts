@@ -1,7 +1,19 @@
+import { fileURLToPath } from "node:url";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
+const react18 = (name: string) =>
+  fileURLToPath(new URL(`../../e2e/fixtures/react-18/node_modules/${name}`, import.meta.url));
+
 const browserTests = "src/**/*.browser.test.{ts,tsx}";
+
+const browser = {
+  enabled: true,
+  headless: true,
+  screenshotFailures: false,
+  provider: playwright(),
+  instances: [{ browser: "chromium" as const }],
+};
 
 export default defineConfig({
   test: {
@@ -16,13 +28,15 @@ export default defineConfig({
         test: {
           name: "browser",
           include: [browserTests],
-          browser: {
-            enabled: true,
-            headless: true,
-            screenshotFailures: false,
-            provider: playwright(),
-            instances: [{ browser: "chromium" }],
-          },
+          browser,
+        },
+      },
+      {
+        resolve: { alias: { react: react18("react"), "react-dom": react18("react-dom") } },
+        test: {
+          name: "react 18",
+          include: ["src/react/*.browser.test.tsx"],
+          browser: { ...browser, instances: [{ browser: "chromium", name: "react 18" }] },
         },
       },
     ],

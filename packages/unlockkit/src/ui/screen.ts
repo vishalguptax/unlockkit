@@ -46,7 +46,13 @@ export function mountScreen(container: HTMLElement): Screen {
     status,
     recover,
   );
-  const root = element(document, "section", { class: "uk-screen", "aria-labelledby": id }, panel);
+  // A group, because a page with several locks would otherwise get several equal landmarks.
+  const root = element(
+    document,
+    "div",
+    { class: "uk-screen", role: "group", "aria-labelledby": id },
+    panel,
+  );
 
   let current: ScreenState | undefined;
   let focused = false;

@@ -33,7 +33,7 @@ test("locked: explains, and unlocks on a click", () => {
   const locked = state({});
   screen.update(locked, { page: false });
 
-  expect(container.querySelector("section")?.getAttribute("aria-labelledby")).toBe(
+  expect(container.querySelector(".uk-screen")?.getAttribute("aria-labelledby")).toBe(
     container.querySelector("h2")?.id,
   );
   expect(container.querySelector("h2")?.textContent).toBe("Unlock to continue");
@@ -108,7 +108,7 @@ test("a page lock moves focus to its heading once, a section lock never does", (
   screen.update(state({ attempts: 1 }), { page: true });
   expect(document.activeElement).toBe(button("Unlock"));
 
-  const { width, height } = container.querySelector("section")?.getBoundingClientRect() ?? {};
+  const { width, height } = container.querySelector(".uk-screen")?.getBoundingClientRect() ?? {};
   expect([width, height]).toEqual([document.documentElement.clientWidth, window.innerHeight]);
 });
 
@@ -116,7 +116,7 @@ test("theme variables apply", () => {
   container.style.setProperty("--uk-bg", "rgb(1, 2, 3)");
   screen.update(state({}), { page: false });
 
-  const section = container.querySelector("section") as HTMLElement;
+  const section = container.querySelector(".uk-screen") as HTMLElement;
   expect(getComputedStyle(section).backgroundColor).toBe("rgb(1, 2, 3)");
 });
 

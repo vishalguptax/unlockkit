@@ -5,11 +5,14 @@
     "e2e": {
       "entry": ["specs/**/*.spec.ts"]
     },
-    "e2e/fixtures/*": {
-      "entry": ["main.js"]
-    },
     "packages/unlockkit": {
       "project": ["src/**", "test/**"]
+    },
+    "e2e/fixtures/vite-react": {
+      "entry": ["main.jsx", "main.js"]
+    },
+    "e2e/fixtures/react-18": {
+      "ignoreDependencies": ["react", "react-dom"]
     }
   }
 }

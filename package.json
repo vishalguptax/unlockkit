@@ -13,7 +13,7 @@
     "lint": "biome ci .",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "check:package": "publint packages/unlockkit --strict && attw --pack packages/unlockkit --profile esm-only && size-limit && knip",
+    "check:package": "publint packages/unlockkit --strict && attw --pack packages/unlockkit --profile esm-only --exclude-entrypoints styles.css && size-limit && knip",
     "test:e2e": "pnpm --filter @unlockkit-internal/e2e test:e2e"
   },
   "devDependencies": {

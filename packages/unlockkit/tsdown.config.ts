@@ -1,4 +1,6 @@
+import { writeFile } from "node:fs/promises";
 import { defineConfig } from "tsdown";
+import { css } from "./src/ui/styles.ts";
 
 export default defineConfig({
   entry: {
@@ -7,8 +9,13 @@ export default defineConfig({
     testing: "src/testing/index.ts",
   },
   format: "esm",
-  platform: "browser",
+  // Not "browser": that would replace `process.env.NODE_ENV` here, before the app is built.
+  platform: "neutral",
   target: "es2022",
   dts: true,
   sourcemap: true,
+  hooks: {
+    // The same rules as a file, for apps that prefer an import.
+    "build:done": () => writeFile("dist/styles.css", css.trimStart()),
+  },
 });

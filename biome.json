@@ -34,7 +34,7 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.config.ts"],
+      "includes": ["**/*.config.ts", "**/*.config.js", "e2e/fixtures/next/app/**"],
       "linter": {
         "rules": {
           "style": {
