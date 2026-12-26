@@ -1,13 +1,7 @@
 import { type ComponentType, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { type LockStatus, useLock } from "unlockkit/react";
-import {
-  forgetOpenWithoutSetup,
-  hasDeviceUnlock,
-  type Mode,
-  startDevice,
-  switchTo,
-} from "./device.ts";
+import { forgetOpenWithoutSetup, hasDeviceUnlock, startDevice, switchTo } from "./device.ts";
 
 type Module = { App: ComponentType };
 // A folder has a `demo.tsx` only when its example takes too long to watch, such as a long timeout.
@@ -22,7 +16,7 @@ const LABELS: Partial<Record<LockStatus, string>> = {
   unlocked: "Open",
 };
 
-function Controls({ mode }: { mode: Mode }) {
+function Controls() {
   const { status, isLocked, lock, reset } = useLock();
   return (
     <>
@@ -30,9 +24,8 @@ function Controls({ mode }: { mode: Mode }) {
       <button type="button" onClick={lock} disabled={isLocked}>
         Lock now
       </button>
-      {/* On a real device, the next setup saves another passkey. The button must not hide that. */}
-      <button type="button" onClick={reset} disabled={mode === "real" && status === "setup"}>
-        {mode === "real" ? "Remove setup" : "Start again"}
+      <button type="button" onClick={reset}>
+        Start again
       </button>
     </>
   );
@@ -63,7 +56,7 @@ async function start(host: HTMLElement): Promise<void> {
       <App />
     </StrictMode>,
   );
-  createRoot(controls).render(<Controls mode={mode} />);
+  createRoot(controls).render(<Controls />);
 }
 
 const host = document.querySelector<HTMLElement>("[data-example]");

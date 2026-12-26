@@ -84,7 +84,7 @@ function Caption({ isSimulated }) {
     if (!isSimulated) connectDevice(setup);
   }, [isSimulated, setup]);
 
-  // The real setup stays, so that coming back does not save another passkey.
+  // The real setup stays, so that coming back does not ask for it again.
   const switchMode = () => switchTo(isSimulated ? "real" : "simulated");
   if (status === "pending" || (status === "setup" && !hasStarted.current)) return null;
   if (!isLocked) {
