@@ -43,6 +43,8 @@ export const css = `
   border-radius: var(--_radius);
   text-align: center;
 }
+/* Another library's open dialog can switch the mouse off for the whole body. */
+.uk-page, .uk-dialog { pointer-events: auto; }
 .uk-page {
   position: fixed;
   inset: 0;

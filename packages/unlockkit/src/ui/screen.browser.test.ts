@@ -146,6 +146,20 @@ test("a page lock keeps the keyboard inside and stays on Escape", async () => {
   outside.remove();
 });
 
+test("a page lock can be unlocked with the mouse above another library's open dialog", async () => {
+  const dismiss = vi.fn();
+  document.body.style.pointerEvents = "none";
+  document.addEventListener("pointerdown", dismiss);
+  const current = state({});
+  screen.update(current, { page: true });
+
+  await userEvent.click(button("Unlock") as HTMLElement, { timeout: 1000 });
+  document.removeEventListener("pointerdown", dismiss);
+  document.body.style.pointerEvents = "";
+  expect(current.unlock).toHaveBeenCalledOnce();
+  expect(dismiss).not.toHaveBeenCalled();
+});
+
 test("a page lock that is not visible does not block the page", async () => {
   const outside = document.createElement("button");
   document.body.append(outside);

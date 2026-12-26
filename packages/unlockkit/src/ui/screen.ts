@@ -1,5 +1,6 @@
 import type { LockDetails, LockStatus } from "../core/types.ts";
 import { element, nextId, setText } from "./element.ts";
+import { isolateModal } from "./modal.ts";
 import { addStyles } from "./styles.ts";
 import { defaultText, type LockText } from "./text.ts";
 
@@ -52,6 +53,7 @@ export function mountScreen(container: HTMLElement): Screen {
   shell.addEventListener("cancel", (event) => event.preventDefault());
   // Chromium closes on a second Escape without a cancel event that can be prevented.
   shell.addEventListener("close", syncShell);
+  const release = isolateModal(shell);
   let observer: ResizeObserver | undefined;
 
   /** Keeps the shell open exactly while it can be seen. A hidden modal would block the page. */
@@ -133,6 +135,7 @@ export function mountScreen(container: HTMLElement): Screen {
     },
     destroy() {
       observer?.disconnect();
+      release();
       shell.remove();
       root.remove();
     },

@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { ConfirmRequest } from "../core/confirm.ts";
 import { showDialog } from "./dialog.ts";
@@ -75,4 +75,52 @@ test("custom content replaces the built-in content and is cleaned up", () => {
   expect(dialog.getAttribute("aria-label")).toBe("Delete account?");
   close();
   expect(clean).toHaveBeenCalledOnce();
+});
+
+/** What Radix, Reka UI and Bits UI do to a page while one of their dialogs is open. */
+function openOtherDialog() {
+  const dismiss = vi.fn();
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    dismiss("Escape");
+  };
+  const onOutside = (event: Event) => dismiss(event.type);
+  document.body.style.pointerEvents = "none";
+  document.addEventListener("keydown", onKeyDown, { capture: true });
+  for (const name of ["pointerdown", "focusin", "click"]) {
+    document.addEventListener(name, onOutside);
+  }
+  onTestFinished(() => {
+    document.body.style.pointerEvents = "";
+    document.removeEventListener("keydown", onKeyDown, { capture: true });
+    for (const name of ["pointerdown", "focusin", "click"]) {
+      document.removeEventListener(name, onOutside);
+    }
+  });
+  return dismiss;
+}
+
+test("works with the mouse above another library's dialog, and leaves that one open", async () => {
+  const dismiss = openOtherDialog();
+  const { request, button } = open();
+  dismiss.mockClear();
+
+  await userEvent.click(button("Confirm") as HTMLElement, { timeout: 1000 });
+  expect(request.approve).toHaveBeenCalledOnce();
+  expect(dismiss).not.toHaveBeenCalled();
+});
+
+test("Escape cancels only this dialog, and then belongs to the other one again", async () => {
+  const dismiss = openOtherDialog();
+  const { request, close } = open();
+  dismiss.mockClear();
+
+  await userEvent.keyboard("{Escape}");
+  expect(request.cancel).toHaveBeenCalledOnce();
+  expect(dismiss).not.toHaveBeenCalled();
+
+  close();
+  await userEvent.keyboard("{Escape}");
+  expect(dismiss).toHaveBeenCalledWith("Escape");
 });

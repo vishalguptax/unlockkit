@@ -1,5 +1,6 @@
 import type { ConfirmRequest } from "../core/confirm.ts";
 import { element, nextId } from "./element.ts";
+import { isolateModal } from "./modal.ts";
 import { addStyles } from "./styles.ts";
 import { defaultText, type LockText } from "./text.ts";
 
@@ -61,11 +62,13 @@ export function showDialog(
     dialog.append(title, hint, element(document, "div", { class: "uk-actions" }, cancel, approve));
   }
 
+  const release = isolateModal(dialog);
   document.body.append(dialog);
   dialog.showModal();
 
   return () => {
     clean?.();
+    release();
     dialog.remove();
     if (starter instanceof HTMLElement && starter.isConnected) starter.focus();
   };
