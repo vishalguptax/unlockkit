@@ -1,5 +1,7 @@
 /* The landing page's colours and fonts. Everything else is Starlight's own design. */
 :root {
+  /* As high as on the home page, also on a phone, so the logo stays in place. */
+  --sl-nav-height: 4rem;
   --sl-font: var(--font-text);
   --sl-font-mono: var(--font-code);
   --sl-content-width: 48rem;
