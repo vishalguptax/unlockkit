@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "declaration": false,
+    "isolatedDeclarations": false,
+    // Angular's own type files do not pass "exactOptionalPropertyTypes". Its CLI sets this too.
+    "skipLibCheck": true
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": true,
+    "strictInjectionParameters": true
+  },
+  "include": ["examples", "src/demo", "src/site.ts", "*.config.ts"]
+}

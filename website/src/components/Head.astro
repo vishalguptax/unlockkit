@@ -1,0 +1,41 @@
+---
+import { Font } from "astro:assets";
+import Default from "@astrojs/starlight/components/Head.astro";
+import { AUTHOR } from "../site.ts";
+
+const { entry, siteTitle } = Astro.locals.starlightRoute;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const home = new URL(import.meta.env.BASE_URL.replace(/\/?$/, "/"), Astro.site).href;
+const facts = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      headline: entry.data.title,
+      description: entry.data.description,
+      url,
+      author: {
+        "@type": "Person",
+        name: AUTHOR.name,
+        url: AUTHOR.website,
+        sameAs: [AUTHOR.linkedin, AUTHOR.github],
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: siteTitle, item: home },
+        { "@type": "ListItem", position: 2, name: entry.data.title, item: url },
+      ],
+    },
+  ],
+};
+---
+
+<Default><slot /></Default>
+<Font cssVariable="--font-text" preload />
+<Font cssVariable="--font-code" />
+<meta name="author" content={AUTHOR.name} />
+<meta property="og:image" content={`${home}preview.png`} />
+<meta name="twitter:image" content={`${home}preview.png`} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(facts)} />

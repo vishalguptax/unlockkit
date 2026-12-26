@@ -1,0 +1,40 @@
+{
+  "name": "@unlockkit-internal/website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build:site": "astro build",
+    "preview": "astro preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:site": "vitest run && astro build && node scripts/check-site.mjs"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/compiler-cli": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@astrojs/starlight": "^0.43.4",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@unlockkit/angular": "workspace:*",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "astro": "^7.5.3",
+    "playwright": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rxjs": "^7.8.2",
+    "sharp": "^0.35.6",
+    "svelte": "^5.63.0",
+    "typescript": "~6.0.3",
+    "unlockkit": "workspace:*",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
+  }
+}

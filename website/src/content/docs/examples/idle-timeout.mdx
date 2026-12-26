@@ -1,0 +1,33 @@
+---
+title: Lock after inactivity
+description: Lock a React, Vue, Svelte or Angular app after a few idle minutes, in every open tab, without logging the user out.
+sidebar:
+  label: Idle timeout
+---
+
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+Hide private content when nobody has touched the page for a while. The user stays signed in and unlocks with a face, a fingerprint or the device PIN.
+
+<Demo name="idle-timeout" hint="Set it up, then keep your hands off for 8 seconds." />
+
+## Code
+
+`after` on `LockConfig` sets the time for every lock on the page.
+
+<Example name="idle-timeout" />
+
+## Good to know
+
+- Moving the mouse, typing, touching and scrolling all count as activity, in any open tab of your app.
+- Write the time as `"30s"`, `"5m"`, `"1h"` or a number of milliseconds. The shortest is 5 seconds, and the default is 5 minutes.
+- One lock can have its own time: `<Lock after="1m">`.
+- To lock after a fixed time, even while the user is active, add `maxAge="1h"`.
+- To turn idle locking off, use `after={false}`.
+- This does not end the login session. If people must sign in again after a while, your server still has to do that.
+
+## Related
+
+- [Lock when the tab is hidden](../tab-hidden/)
+- [Lock the whole app](../whole-app/)

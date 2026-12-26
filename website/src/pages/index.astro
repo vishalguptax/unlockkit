@@ -1,20 +1,66 @@
+---
+import "../landing/style.css";
+import { Font } from "astro:assets";
+import Credit from "../components/Credit.astro";
+import { AUTHOR, GITHUB } from "../site.ts";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const home = new URL(base, Astro.site).href;
+const title = "UnlockKit: a lock screen for React, Vue, Svelte and Angular apps";
+const description =
+  "Lock a number, a page, the whole app or a single function. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.";
+const facts = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "UnlockKit", url: home },
+    {
+      "@type": "SoftwareSourceCode",
+      name: "UnlockKit",
+      description,
+      url: home,
+      codeRepository: GITHUB,
+      programmingLanguage: "TypeScript",
+      license: "https://opensource.org/license/mit",
+      author: {
+        "@type": "Person",
+        name: AUTHOR.name,
+        url: AUTHOR.website,
+        sameAs: [AUTHOR.linkedin, AUTHOR.github],
+      },
+    },
+  ],
+};
+---
+
 <!doctype html>
 <html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UnlockKit: a lock screen for React, Vue, Svelte and Angular apps</title>
-<meta name="description" content="Lock a number, a page, the whole app or a single function. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.">
-<script>
-  try { document.documentElement.dataset.theme = localStorage.getItem("unlockkit-site:theme") ?? "dark"; } catch {}
-</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%234f7dff' stroke-width='2.6'/%3E%3Crect x='4' y='11' width='16' height='11' rx='2.5' fill='%234f7dff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..650&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/src/style.css">
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR.name} />
+    <link rel="canonical" href={home} />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={home} />
+    <meta property="og:image" content={`${home}preview.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-text" preload />
+    <Font cssVariable="--font-code" />
+    <script is:inline>
+      // Dark first. The documentation reads the same setting.
+      try {
+        localStorage["starlight-theme"] ||= "dark";
+        document.documentElement.dataset.theme = localStorage["starlight-theme"];
+      } catch {}
+    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(facts)} />
+  </head>
+  <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <a class="logo" href="#main">
@@ -23,8 +69,8 @@
   </a>
   <nav aria-label="Main">
     <a href="#examples">Examples</a>
-    <a href="#install">Install</a>
-    <a href="https://github.com/vishalguptax/unlockkit">GitHub</a>
+    <a href={`${base}get-started/`}>Docs</a>
+    <a href={GITHUB}>GitHub</a>
     <button type="button" id="theme" aria-label="Switch between dark and light">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg>
     </button>
@@ -113,9 +159,12 @@
 </main>
 <div class="wordmark" aria-hidden="true"><i></i></div>
 <footer>
+  <Credit />
   <span>MIT license</span>
   <span>Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft.</span>
 </footer>
-<script type="module" src="/src/main.jsx"></script>
-</body>
+<script>
+  import "../landing/main.jsx";
+</script>
+  </body>
 </html>

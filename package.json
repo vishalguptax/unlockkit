@@ -17,7 +17,8 @@
     "test:e2e": "pnpm --filter @unlockkit-internal/e2e test:e2e",
     "test:e2e:angular": "pnpm --filter @unlockkit-internal/e2e test:e2e:angular",
     "test:e2e:nuxt": "pnpm --filter @unlockkit-internal/e2e test:e2e:nuxt",
-    "test:e2e:sveltekit": "pnpm --filter @unlockkit-internal/e2e test:e2e:sveltekit"
+    "test:e2e:sveltekit": "pnpm --filter @unlockkit-internal/e2e test:e2e:sveltekit",
+    "check:site": "pnpm --filter @unlockkit-internal/website check:site"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

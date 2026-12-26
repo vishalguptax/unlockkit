@@ -1,0 +1,34 @@
+---
+import { Code, TabItem, Tabs } from "@astrojs/starlight/components";
+
+// The files shown here are the ones that `examples.test.ts` runs.
+interface Props {
+  /** A folder in `website/examples`. */
+  name: string;
+}
+
+const FILES = [
+  { label: "React", file: "react.tsx", lang: "tsx" },
+  { label: "Vue", file: "vue.vue", lang: "vue" },
+  { label: "Svelte", file: "svelte.svelte", lang: "svelte" },
+  { label: "Angular", file: "angular.ts", lang: "ts" },
+];
+const sources = import.meta.glob<string>("../../examples/*/*.{tsx,vue,svelte,ts}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const { name } = Astro.props;
+const samples = FILES.map(({ label, file, lang }) => {
+  const code = sources[`../../examples/${name}/${file}`];
+  if (!code) throw new Error(`examples/${name}/${file} is missing`);
+  return { label, lang, code: code.trim() };
+});
+---
+
+<Tabs syncKey="framework">
+  {samples.map(({ label, lang, code }) => (
+    <TabItem label={label}><Code code={code} lang={lang} /></TabItem>
+  ))}
+</Tabs>

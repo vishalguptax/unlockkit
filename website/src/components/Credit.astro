@@ -1,0 +1,18 @@
+---
+import { AUTHOR } from "../site.ts";
+---
+
+<p class="credit">
+  <span>Made by <a href={AUTHOR.website} rel="author">{AUTHOR.name}</a></span>
+  <a href={AUTHOR.linkedin} rel="me">LinkedIn</a>
+  <a href={AUTHOR.github} rel="me">GitHub</a>
+</p>
+
+<style>
+  .credit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+  }
+</style>

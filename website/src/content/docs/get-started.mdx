@@ -1,0 +1,67 @@
+---
+title: Get started
+description: Add a lock screen to a React, Vue, Svelte or Angular app. Install one package, wrap your private content, and unlock with Face ID, Touch ID, Windows Hello or a PIN.
+---
+
+import { Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+UnlockKit hides part of your app until the user unlocks it with their face, fingerprint or device PIN. It works in the browser alone, without a server.
+
+<Demo name="section" hint="Set it up, then press Lock now." />
+
+## Install
+
+<Tabs syncKey="framework">
+  <TabItem label="React">
+    ```sh
+    npm install unlockkit
+    ```
+  </TabItem>
+  <TabItem label="Vue">
+    ```sh
+    npm install unlockkit
+    ```
+  </TabItem>
+  <TabItem label="Svelte">
+    ```sh
+    npm install unlockkit
+    ```
+  </TabItem>
+  <TabItem label="Angular">
+    ```sh
+    npm install @unlockkit/angular unlockkit
+    ```
+  </TabItem>
+</Tabs>
+
+## Lock something
+
+Wrap what is private. Everything else stays as it is.
+
+<Example name="section" />
+
+## What the user sees
+
+<Steps>
+
+1. The first time, **Set up**. The device asks for a face, a fingerprint or the PIN, and saves a passkey for this site.
+
+2. The content, until nobody has touched the page for five minutes.
+
+3. **Unlock**. The device asks again, and the content comes back.
+
+</Steps>
+
+## Before you ship
+
+- **Give people a way back in.** Someone can lose their passkey. Set `onRecover` to send them to your normal login. See [Recovery](../recovery/).
+- **Separate the people who share a browser.** Set `accountId` to your own user ID. See [Accounts](../accounts/).
+- **Use HTTPS.** Browsers allow unlock only on HTTPS and on `localhost`.
+- **Keep your login.** UnlockKit guards the screen. Your server still has to check every request. See [What it protects](../security/).
+
+## Next
+
+- [React](../react/), [Vue](../vue/), [Svelte](../svelte/) or [Angular](../angular/)
+- [All examples](../examples/)

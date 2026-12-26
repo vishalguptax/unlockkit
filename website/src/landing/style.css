@@ -9,7 +9,7 @@
   --accent: light-dark(#1f4fe0, #7c9dff);
   --edge: max(24px, 5%, (100% - 1500px) / 2);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --uk-font: "Hanken Grotesk", system-ui, sans-serif;
+  --uk-font: var(--font-text), system-ui, sans-serif;
   --uk-bg: var(--raised);
   --uk-fg: var(--ink);
   --uk-muted: var(--soft);
@@ -30,7 +30,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    400 17px / 1.55 "Hanken Grotesk",
+    400 17px / 1.55 var(--font-text),
     system-ui,
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -74,7 +74,7 @@ button {
 }
 
 code {
-  font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  font-family: var(--font-code), ui-monospace, monospace;
   font-variant-ligatures: none;
 }
 
@@ -825,6 +825,7 @@ footer {
 }
 
 #letters {
+  font-family: var(--font-code), monospace;
   position: absolute;
   z-index: -1;
   inset: 0;

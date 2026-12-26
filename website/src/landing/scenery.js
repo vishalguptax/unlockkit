@@ -73,13 +73,14 @@ function drawLetters(now) {
   const { clientWidth: width, clientHeight: height } = canvas;
   shown += ((section.dataset.locked === "no" ? 1 : 0) - shown) * 0.07;
   context.clearRect(0, 0, width, height);
-  context.fillStyle = getComputedStyle(canvas).color;
+  const { color, fontFamily: font } = getComputedStyle(canvas);
+  context.fillStyle = color;
   for (const { text, x, y, size, phase } of letters) {
     const away = (1 - shown) * 90;
     const left = x * width + Math.sign(x - 0.5) * away;
     const top = y * height + Math.sin(now / 1800 + phase) * 9 - away;
     context.globalAlpha = shown * 0.26;
-    context.font = `${size}px "JetBrains Mono", monospace`;
+    context.font = `${size}px ${font}`;
     context.fillText(text, left, top);
   }
   if (isVisible) requestAnimationFrame(drawLetters);

@@ -1,6 +1,6 @@
 # Plan 003: website, documentation and search
 
-Status: waiting for the owner's approval, together with the landing page demo in `website/` (`pnpm build`, then `node website/preview.mjs`).
+Status: approved by the owner on 2026-12-27. The site is in `website/`; how to write for it is in `website/WRITING.md`. One change since: one static preview image instead of `astro-og-canvas`.
 
 ## Landing page
 
@@ -27,9 +27,9 @@ One website with a landing page and the documentation. A developer who searches 
 | Hosting | GitHub Pages, deployed by GitHub Actions | Free. Needs a public repository |
 | Demos | The real package. A labelled simulation where a device has no unlock | One live lock per page, because all locks on a page share one state |
 | Angular demo | Code, plus a runnable example in the repository | The only Astro integration is community-made |
-| Extra tools | `astro-og-canvas` for link preview images. No analytics | Fits a privacy tool |
+| Extra tools | No analytics | Fits a privacy tool |
 
-Fonts will be served from the site itself. The demo loads them from Google.
+Fonts are served from the site itself.
 
 ## Pages at launch
 

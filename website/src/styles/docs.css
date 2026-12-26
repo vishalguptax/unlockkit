@@ -1,0 +1,96 @@
+/* The landing page's colours and fonts. Everything else is Starlight's own design. */
+:root {
+  --sl-font: var(--font-text);
+  --sl-font-mono: var(--font-code);
+  --sl-content-width: 48rem;
+  --sl-text-h2: 1.625rem;
+  --sl-text-h3: 1.25rem;
+  --sl-color-accent-low: #1a2444;
+  --sl-color-accent: #5b83ff;
+  --sl-color-accent-high: #a9bfff;
+  --sl-color-white: #f4f4f2;
+  --sl-color-gray-1: #e6e6e4;
+  --sl-color-gray-2: #bcbdc3;
+  --sl-color-gray-3: #9c9ea6;
+  --sl-color-gray-4: #5a5d66;
+  --sl-color-gray-5: #2b2d32;
+  --sl-color-gray-6: #131416;
+  --sl-color-black: #08090a;
+  --sl-color-bg-nav: #08090a;
+  --sl-color-bg-sidebar: #08090a;
+  --sl-color-hairline: #1f2124;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #dfe6ff;
+  --sl-color-accent: #1f4fe0;
+  --sl-color-accent-high: #1a3da8;
+  --sl-color-white: #131416;
+  --sl-color-gray-1: #232428;
+  --sl-color-gray-2: #3a3c42;
+  --sl-color-gray-3: #5b5d64;
+  --sl-color-gray-4: #8a8c94;
+  --sl-color-gray-5: #c6c7cc;
+  --sl-color-gray-6: #ececef;
+  --sl-color-gray-7: #f6f6f7;
+  --sl-color-black: #fff;
+  --sl-color-bg-nav: #fff;
+  --sl-color-bg-sidebar: #fff;
+  --sl-color-hairline: #e3e3e6;
+}
+
+h1,
+.sl-markdown-content :is(h2, h3, h4) {
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  letter-spacing: -0.035em;
+}
+
+.site-title {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.site-title img {
+  width: auto;
+  height: 1.5rem;
+}
+
+.site-title {
+  gap: 0.6rem;
+  font-size: 1.125rem;
+}
+
+.sidebar-content a[aria-current="page"] {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+
+.expressive-code .frame pre {
+  border-radius: 12px;
+}
+
+.expressive-code .frame.is-terminal .header {
+  display: none;
+}
+
+.expressive-code .frame.is-terminal pre {
+  border-radius: 12px;
+  border-top: var(--ec-brdWd) solid var(--ec-brdCol);
+}
+
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+  border-radius: 5px;
+}
+
+/* A page's title and first sentence belong together. */
+.content-panel + .content-panel {
+  border-top: 0;
+}
+
+.content-panel:first-child {
+  padding-bottom: 0;
+}

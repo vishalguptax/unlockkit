@@ -80,7 +80,7 @@ show(tabs[0], samples[0].code);
 $("#theme").addEventListener("click", () => {
   const root = document.documentElement;
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-  localStorage.setItem("unlockkit-site:theme", root.dataset.theme);
+  localStorage.setItem("starlight-theme", root.dataset.theme);
   dispatchEvent(new Event("themechange"));
 });
 
