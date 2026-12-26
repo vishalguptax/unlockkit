@@ -4,13 +4,14 @@ Status: waiting for the owner's approval, together with the landing page demo in
 
 ## Landing page
 
-Two demos were rejected: the first as generic, the second as too much to look at. The third is short and plain, with one live demo.
+The owner named dockito.ai as the reference. What we take from it: one short sentence and one large picture of the product on each screen, a calm dark background, a wide layout, and scrolling that moves the story. Ours is about eight screens, theirs is over forty.
 
 1. What it is, the install command, and an example account that really locks after 12 seconds or on a click. Its button shows `confirm()`.
-2. Five things to lock (part of a page, a route, the whole app, a function, after a timeout), each with code for all four frameworks.
-3. Why it helps, six short facts, and one line on what it is not.
+2. One app window that stays while the lock moves: a number, a page, the whole app, a function, walking away. One line of code each.
+3. "Gone, not blurred": the screen and its source, locking together.
+4. Code for the four frameworks, four facts, and one line on what it is not.
 
-Everything else is in the documentation: custom screens, themes, options, recovery, testing and the longer examples. Light and dark follow the visitor's system. The colour is blue, on a wide layout. Motion and pattern always mean something: the line around the demo is the idle time left, the dots ripple when it locks, the logo's lock opens and closes with it, and a small sketch shows which part each example locks. All of it stops for people who ask for less motion.
+Everything else is in the documentation: custom screens, themes, options, recovery, testing and the longer examples. Dark first, with a light switch. Blue is only for the lock itself and what is active. Motion stops for people who ask for less of it. No animation library.
 
 ## Goal
 

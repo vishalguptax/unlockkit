@@ -16,12 +16,14 @@ function draw() {
   const y0 = card.top - box.top + card.height / 2;
   const front = progress * Math.hypot(width, height);
   context.clearRect(0, 0, width, height);
-  context.fillStyle = getComputedStyle(canvas).color;
+  const { color, caretColor } = getComputedStyle(canvas);
   for (let y = GAP / 2; y < height; y += GAP) {
     for (let x = GAP / 2; x < width; x += GAP) {
       const distance = Math.abs(Math.hypot(x - x0, y - y0) - front);
       const lift = progress < 1 ? Math.max(0, 1 - distance / 130) * (1 - progress * 0.6) : 0;
       context.globalAlpha = 0.24 + lift * 0.76;
+      // Grey at rest, blue only where the wave passes.
+      context.fillStyle = lift > 0 ? color : caretColor;
       context.beginPath();
       context.arc(x, y, 1.3 + lift * 3.2, 0, Math.PI * 2);
       context.fill();
@@ -39,7 +41,7 @@ function resize() {
   if (!isRunning) draw();
 }
 new ResizeObserver(resize).observe(canvas);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+addEventListener("themechange", draw);
 
 export function ripple() {
   if (calm.matches) return;

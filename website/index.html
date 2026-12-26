@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
 <title>UnlockKit: a lock screen for React, Vue, Svelte and Angular apps</title>
-<meta name="description" content="Lock part of a page, a route, the whole app or a single action. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%231746d1' stroke-width='2.6'/%3E%3Crect x='4' y='11' width='16' height='11' rx='2.5' fill='%231746d1'/%3E%3C/svg%3E">
+<meta name="description" content="Lock a number, a page, the whole app or a single function. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem("unlockkit-site:theme") ?? "dark"; } catch {}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%234f7dff' stroke-width='2.6'/%3E%3Crect x='4' y='11' width='16' height='11' rx='2.5' fill='%234f7dff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..650&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -16,22 +18,25 @@
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <a class="logo" href="#main">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg>
+    <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg>
     UnlockKit
   </a>
   <nav aria-label="Main">
     <a href="#examples">Examples</a>
+    <a href="#install">Install</a>
     <a href="https://github.com/vishalguptax/unlockkit">GitHub</a>
+    <button type="button" id="theme" aria-label="Switch between dark and light">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg>
+    </button>
   </nav>
 </header>
 <main id="main">
   <section class="hero">
     <canvas id="field" aria-hidden="true"></canvas>
     <div class="intro">
-      <h1>A lock screen for your web app</h1>
-      <p>Wrap anything private in <code>&lt;Lock&gt;</code>. It closes when people walk away, and opens with Face ID, Touch ID, Windows Hello or the device PIN.</p>
-      <button class="install" type="button" id="copy"><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
-      <p class="frameworks">For React, Vue, Svelte and Angular</p>
+      <h1>A lock screen for your web app.</h1>
+      <p>Opens with a face, a fingerprint or the device PIN.</p>
+      <button class="install" type="button" data-copy><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
     </div>
     <div class="demo">
       <div class="frame"><svg class="timer" id="timer" aria-hidden="true"><rect pathLength="1"/></svg><div class="card" id="app"></div></div>
@@ -39,36 +44,67 @@
     </div>
   </section>
 
-  <section class="examples" id="examples">
-    <h2>Lock what you need</h2>
-    <div class="picker" id="picker" data-case="0">
-      <fieldset class="cases" id="cases" aria-label="What to lock"></fieldset>
-      <div class="sketch" aria-hidden="true">
-        <div class="window">
-          <div class="side"><i></i><i></i><i></i><i></i></div>
-          <div class="body"><i></i><b></b><i></i><i></i><i></i><u></u></div>
-          <div class="cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg></div>
-        </div>
+  <section class="scenes" id="examples" data-step="0">
+    <div class="pin">
+      <div class="lines">
+        <article class="on"><h2>Lock a number.</h2><code>&lt;<b>Lock</b>&gt;&lt;Balance /&gt;&lt;/<b>Lock</b>&gt;</code></article>
+        <article><h2>Lock a page.</h2><code>&lt;<b>Lock</b>&gt;&lt;BillingPage /&gt;&lt;/<b>Lock</b>&gt;</code></article>
+        <article><h2>Lock the whole app.</h2><code>&lt;<b>Lock</b> page&gt;&lt;App /&gt;&lt;/<b>Lock</b>&gt;</code></article>
+        <article><h2>Lock a function.</h2><code>if (await <b>confirm</b>("Delete project?")) remove();</code></article>
+        <article><h2>Or just walk away.</h2><code>&lt;<b>LockConfig</b> after="2m" lockOnHide&gt;</code></article>
       </div>
-      <div class="code">
-        <fieldset class="frameworks-bar" id="frameworks" aria-label="Framework"></fieldset>
-        <pre><code id="sample"></code></pre>
+      <div class="window" id="window" aria-hidden="true">
+        <div class="side"><strong>Tidepool</strong><span>Home</span><span class="here">Billing</span><span>Team</span><span>Settings</span></div>
+        <div class="page" data-part="page">
+          <div class="total"><small>Balance</small><strong data-part="number">$48,210.77</strong></div>
+          <div class="rows">
+            <p><span>Dana Whitlock</span><span>Salary</span><span>$3,900.00</span></p>
+            <p><span>Imre Kovacs</span><span>Salary</span><span>$4,150.00</span></p>
+            <p><span>Lucía Ferrer</span><span>Contract</span><span>$2,780.00</span></p>
+            <p><span>Harbor Studio</span><span>Invoice</span><span>$1,260.00</span></p>
+          </div>
+          <em data-part="function">Delete project</em>
+        </div>
+        <div class="cover"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg><span>Unlock to continue</span></div>
+        <div class="ask"><strong>Delete project?</strong><span>Waiting for your device…</span></div>
+        <svg class="idle" aria-hidden="true"><rect pathLength="1"/></svg>
       </div>
     </div>
   </section>
 
-  <section class="why">
-    <h2>For the moment someone walks away</h2>
-    <p>People stay signed in, then leave the laptop open or hand over the phone. UnlockKit hides what is private until they are back, with no second login.</p>
-    <dl>
-      <div><dt>Removed, not blurred</dt><dd>Locked content leaves the page. There is nothing behind the lock screen to peek at.</dd></div>
-      <div><dt>Every tab at once</dt><dd>Lock one tab and the others follow.</dd></div>
-      <div><dt>No server</dt><dd>Unlocking happens on the device. Nothing is sent anywhere.</dd></div>
-      <div><dt>Small</dt><dd>9.4 kB with React, lock screen included. No dependencies.</dd></div>
-      <div><dt>Works with server rendering</dt><dd>Tested with Next.js, Nuxt and SvelteKit.</dd></div>
-      <div><dt>Stays shut on errors</dt><dd>If anything goes wrong, private content stays hidden.</dd></div>
-    </dl>
-    <p class="limit"><strong>It is not a login.</strong> UnlockKit guards the screen. Anyone who knows the device PIN can open it, and your server still has to check every request.</p>
+  <section class="gone" id="gone" data-locked="yes">
+    <h2>Gone, not blurred.</h2>
+    <p>Locked content leaves the page, so there is no blur to peek behind.</p>
+    <div class="pair" aria-hidden="true">
+      <div class="seen">
+        <div class="slip"><small>Balance</small><strong>$48,210.77</strong><small>Next payout, Friday</small></div>
+        <div class="shut"><svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg><span>Unlock to continue</span></div>
+      </div>
+      <div class="source">
+        <code>&lt;main&gt;</code>
+        <code class="secret">&nbsp;&nbsp;&lt;h2&gt;Balance&lt;/h2&gt;</code>
+        <code class="secret">&nbsp;&nbsp;&lt;p&gt;$48,210.77&lt;/p&gt;</code>
+        <code class="secret">&nbsp;&nbsp;&lt;p&gt;Next payout, Friday&lt;/p&gt;</code>
+        <code class="instead">&nbsp;&nbsp;&lt;h2&gt;Unlock to continue&lt;/h2&gt;</code>
+        <code>&lt;/main&gt;</code>
+      </div>
+    </div>
+  </section>
+
+  <section class="start" id="install">
+    <h2>That is all the code.</h2>
+    <div class="code">
+      <fieldset class="tabs" id="frameworks" aria-label="Framework"></fieldset>
+      <pre><code id="sample"></code></pre>
+    </div>
+    <ul>
+      <li><strong>9.4 kB</strong> with React</li>
+      <li><strong>0</strong> dependencies</li>
+      <li><strong>0</strong> servers</li>
+      <li><strong>Every tab</strong> locks together</li>
+    </ul>
+    <button class="install" type="button" data-copy><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
+    <p>UnlockKit guards the screen. It does not replace your login or your server's checks.</p>
   </section>
 </main>
 <footer>

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Lock, LockConfig, useConfirm, useLock } from "unlockkit/react";
 import { createFakeAuthenticator } from "unlockkit/testing";
-import "./examples.js";
+import "./page.js";
 import { ripple } from "./field.js";
 
 const SIMULATED = "unlockkit-site:simulated";
