@@ -1,0 +1,521 @@
+{
+  "schemaVersion": 2,
+  "kitVersion": "1.8.0",
+  "mode": "project",
+  "installedAt": "2026-12-26T16:17:32.030Z",
+  "updatedAt": "2026-12-26T16:22:50.857Z",
+  "components": [
+    "rules",
+    "instructions",
+    "review-policy",
+    "verifier",
+    "code-simplifier",
+    "security-reviewer",
+    "code-explorer",
+    "code-architect",
+    "silent-failure-hunter",
+    "test-analyzer",
+    "frontend-reviewer",
+    "feature",
+    "quick-fix",
+    "verify-change",
+    "ship-change",
+    "learn",
+    "project-conventions",
+    "format-hook",
+    "secret-guard",
+    "checks",
+    "anti-cheat",
+    "sense-hook",
+    "harness-setup",
+    "kickoff",
+    "new-project"
+  ],
+  "tools": [
+    "claude-code"
+  ],
+  "filesCreated": [
+    {
+      "path": ".agent-kit/RULES.md",
+      "componentIds": [
+        "rules"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "f942a87bfb91e8c56ce4e6123e145d26cd24fa7af1d211e29b4352c4b2b29ffe"
+    },
+    {
+      "path": ".agent-kit/plan-template.md",
+      "componentIds": [
+        "rules"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "480d0ff15bdca4ca2b3edad1a3acd8c38ff25829bd3d3422c1add06ce02a9e40"
+    },
+    {
+      "path": "AGENTS.md",
+      "componentIds": [
+        "instructions"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "2aa103b5efe37a9da99bb100474e310d2a557c98fa504b260b2ac062d6cb8196",
+      "block": "html",
+      "userContent": true
+    },
+    {
+      "path": "CLAUDE.md",
+      "componentIds": [
+        "instructions"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "8e38970c72ce971071e62bf3c258de5b6c06539545f5960ded79c2c0572068f3",
+      "block": "html"
+    },
+    {
+      "path": "REVIEW.md",
+      "componentIds": [
+        "review-policy"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "68717b186bbe8894655bb8caa95fe2ee2f710db8764f89f01d82f5c8510ce311",
+      "block": "html"
+    },
+    {
+      "path": ".agent-kit/agents/verifier.md",
+      "componentIds": [
+        "verifier"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "65a8b7704f41f31018aeec7723274e83b2d4e83683668fe2131d14e75f0758ff"
+    },
+    {
+      "path": ".claude/agents/verifier.md",
+      "componentIds": [
+        "verifier"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "1a1e7b8c69686f2b4ef92054b3e80a73dd170d337f771511c07daca60e644e18"
+    },
+    {
+      "path": ".agent-kit/agents/code-simplifier.md",
+      "componentIds": [
+        "code-simplifier"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "5d13953740f22dca4fb7c27e392239b7428280104fe352a595e92f955938502d"
+    },
+    {
+      "path": ".claude/agents/code-simplifier.md",
+      "componentIds": [
+        "code-simplifier"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "003d75c1f2faedebd2f3f78b78f821d94b9f51354cff0c05379c8495e16006f8"
+    },
+    {
+      "path": ".agent-kit/agents/security-reviewer.md",
+      "componentIds": [
+        "security-reviewer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "e290482ec96e4114b2610a7e863ce0fe64a99acf693ed830fdc1f943e8176ee8"
+    },
+    {
+      "path": ".claude/agents/security-reviewer.md",
+      "componentIds": [
+        "security-reviewer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "3560c0c36345a9da5366d9f56172d3766b9729c695c5ed666d0f92712c759049"
+    },
+    {
+      "path": ".agent-kit/agents/code-explorer.md",
+      "componentIds": [
+        "code-explorer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "bfd656f8332e864046d339a408317d048c014268b86b55555e6e96c2f319a333"
+    },
+    {
+      "path": ".claude/agents/code-explorer.md",
+      "componentIds": [
+        "code-explorer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "29a3e230dbcb609fdd7d12e4faf95754a9df8b076118e28292324c53ba0778ff"
+    },
+    {
+      "path": ".agent-kit/agents/code-architect.md",
+      "componentIds": [
+        "code-architect"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "6d1f07927bd3120ff15aeb395589b7680e1ea6f9c155acd3a48c69f6d5913d72"
+    },
+    {
+      "path": ".claude/agents/code-architect.md",
+      "componentIds": [
+        "code-architect"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "ccadc64f4c953851049cc732a46ad27b4eeffa8cbebaad6bfa808d8fd21a481c"
+    },
+    {
+      "path": ".agent-kit/agents/silent-failure-hunter.md",
+      "componentIds": [
+        "silent-failure-hunter"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "0461b68342513a952d330cda0554041917b40a622f1c28027ffc9c2165f7691c"
+    },
+    {
+      "path": ".claude/agents/silent-failure-hunter.md",
+      "componentIds": [
+        "silent-failure-hunter"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "b11355b63537ad5f6f4d0d0c5a6a1d73c4113592755e5b2490775b6dd09a53c1"
+    },
+    {
+      "path": ".agent-kit/agents/test-analyzer.md",
+      "componentIds": [
+        "test-analyzer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "e819f3604a81e852d58fbc128aba9e873bd54830f63ccebe1b90bcdf93cbff3f"
+    },
+    {
+      "path": ".claude/agents/test-analyzer.md",
+      "componentIds": [
+        "test-analyzer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "5a43f3066ac14cafc66c0fe99d8bf0d9159e5bfc62594973cb46ef5d7465bdaa"
+    },
+    {
+      "path": ".claude/skills/feature/SKILL.md",
+      "componentIds": [
+        "feature"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "904d5ca4e4881bd9a9233ebf40633065c77aff6b0d868605705d45aac5c61472"
+    },
+    {
+      "path": ".claude/skills/quick-fix/SKILL.md",
+      "componentIds": [
+        "quick-fix"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "e74c1d6d66dd75b550c1ef8fb6f81cd065b047aec2033544bbd960b7ef7dc544"
+    },
+    {
+      "path": ".claude/skills/verify-change/SKILL.md",
+      "componentIds": [
+        "verify-change"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "5ddf7721646ff811d4063d88588d007fe8ba0f06011a2c8e28146cec2af8e75b"
+    },
+    {
+      "path": ".claude/skills/ship-change/SKILL.md",
+      "componentIds": [
+        "ship-change"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "d6a0f611bab370d4247c7613c003e018e6075a5ba9d7c95de4498e023fc23cbf"
+    },
+    {
+      "path": ".claude/skills/learn/SKILL.md",
+      "componentIds": [
+        "learn"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "9f6211bc62ad78a8d465dbbae2485ddf0e343400784a26c96bd7f0dc069365d8"
+    },
+    {
+      "path": ".claude/skills/project-conventions/SKILL.md",
+      "componentIds": [
+        "project-conventions"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "3ffbf4f59573a212332924dc4ad5a2b3f0cb6c98008023721e9bdb6fad451ab9"
+    },
+    {
+      "path": ".agent-kit/format.mjs",
+      "componentIds": [
+        "format-hook"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "a230f3ef74199788d791b63aff25958d9b577551b5710be759bd62a5dfd776d7"
+    },
+    {
+      "path": ".claude/settings.json",
+      "componentIds": [
+        "secret-guard",
+        "sense-hook"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "7b82497936a6a7c447a3e6086278ed70c5144ca0af58de1d32fdf3885e448847",
+      "jsonAdded": {
+        "additions": [
+          {
+            "path": [
+              "permissions",
+              "deny"
+            ],
+            "items": [
+              "Read(./.env)",
+              "Read(./.env.*)",
+              "Read(./**/.env)",
+              "Read(./**/.env.*)",
+              "Read(./secrets/**)"
+            ]
+          },
+          {
+            "path": [
+              "hooks",
+              "PostToolUse"
+            ],
+            "items": [
+              {
+                "matcher": "Edit|MultiEdit|Write",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "node \"$CLAUDE_PROJECT_DIR/.agent-kit/sense.mjs\" --from claude --format",
+                    "timeout": 120
+                  }
+                ]
+              }
+            ],
+            "identity": "hooks.*.command"
+          }
+        ],
+        "createdKeys": [
+          "hooks",
+          "hooks.PostToolUse",
+          "permissions",
+          "permissions.deny"
+        ],
+        "coerced": []
+      }
+    },
+    {
+      "path": ".claude/skills/harness-setup/SKILL.md",
+      "componentIds": [
+        "harness-setup"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "99075d688f823f37331194a0dd6745dd67bce775e3e93c07961ba9557c9ca45d"
+    },
+    {
+      "path": ".claude/skills/kickoff/SKILL.md",
+      "componentIds": [
+        "kickoff"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "d09a20740ee0be2ef419ad17ff7fac4712e6b637347d36c9b7d9baf70e2603fc"
+    },
+    {
+      "path": ".claude/skills/new-project/SKILL.md",
+      "componentIds": [
+        "new-project"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "56c6b0d568e7c585324d4e9a43946cf1d07c5113b896aa0a5f607ebf4d5a72ef"
+    },
+    {
+      "path": ".agent-kit/.gitignore",
+      "componentIds": [
+        "rules",
+        "instructions",
+        "review-policy",
+        "verifier",
+        "code-simplifier",
+        "security-reviewer",
+        "code-explorer",
+        "code-architect",
+        "silent-failure-hunter",
+        "test-analyzer",
+        "frontend-reviewer",
+        "feature",
+        "quick-fix",
+        "verify-change",
+        "ship-change",
+        "learn",
+        "project-conventions",
+        "format-hook",
+        "secret-guard",
+        "checks",
+        "anti-cheat",
+        "sense-hook",
+        "harness-setup",
+        "kickoff",
+        "new-project"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "508edfcbccd0a31917ce5c69027c9b3a475639f7c145525a4737125029522d3d"
+    },
+    {
+      "path": ".agent-kit/agents/frontend-reviewer.md",
+      "componentIds": [
+        "frontend-reviewer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "1f7d6eabd2c56464cb4b0b6ef93f26f3c1fe226138b6a41bd4e232ca4206d741"
+    },
+    {
+      "path": ".claude/agents/frontend-reviewer.md",
+      "componentIds": [
+        "frontend-reviewer"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "7c994ff995bad1b254dfe79cd750f866b8465375e24496315903f05c8d190f6f"
+    },
+    {
+      "path": ".agent-kit/check.sh",
+      "componentIds": [
+        "checks"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "f21441fc5075f618923894a93ab7629be74f49d060cccab40572d45cff6ed2c4"
+    },
+    {
+      "path": ".agent-kit/checks.conf",
+      "componentIds": [
+        "checks"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "1d13da440be4fa4bba4a5ad44f565ec92a829bc02d89f6318bfb17d037380c52"
+    },
+    {
+      "path": ".agent-kit/protected",
+      "componentIds": [
+        "checks"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "d9e86a427a2a67aa25647dca572c71303d1679658a639768957aff068f6592a6"
+    },
+    {
+      "path": ".git/hooks/pre-commit",
+      "componentIds": [
+        "checks"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "46c5e121471be37cb40426bb2030a5655ebd148c7aaf65aef7dd6ac620d1fca2"
+    },
+    {
+      "path": ".agent-kit/anti-cheat.sh",
+      "componentIds": [
+        "anti-cheat"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "37678795af06999e4d0ce777bb106e9ed312b9373399f5add0876da81394ff58"
+    },
+    {
+      "path": ".agent-kit/sense.mjs",
+      "componentIds": [
+        "sense-hook"
+      ],
+      "toolIds": [
+        "claude-code"
+      ],
+      "installedHash": "c6410456a27b7e3f63be8e284b9365dbe460294f5127bed0db9d17b92668dffb"
+    }
+  ],
+  "filesModified": [],
+  "createdDirs": [
+    ".claude/skills/feature",
+    ".claude/skills/quick-fix",
+    ".claude/skills/verify-change",
+    ".claude/skills/ship-change",
+    ".claude/skills/learn",
+    ".claude/skills/project-conventions",
+    ".claude/skills/harness-setup",
+    ".claude/skills/kickoff",
+    ".claude/skills/new-project",
+    ".agent-kit/agents",
+    ".claude/agents",
+    ".claude/skills",
+    ".agent-kit",
+    ".claude"
+  ],
+  "backups": [
+    ".agent-kit/backup/2026-12-26T16-22-50Z"
+  ]
+}

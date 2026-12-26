@@ -1,0 +1,2 @@
+# Files agents must not change while building: one shell glob per line (* also matches /).
+# The feature skill adds a plan's acceptance tests here. Remove a line to allow changes again.
