@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "ignore": [".agent-kit/**"],
+  "workspaces": {
+    "e2e": {
+      "entry": ["specs/**/*.spec.ts"]
+    },
+    "e2e/fixtures/*": {
+      "entry": ["main.js"]
+    }
+  }
+}

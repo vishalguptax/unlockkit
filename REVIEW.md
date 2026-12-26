@@ -1,5 +1,7 @@
 ## UnlockKit review rules
+
 Section numbers refer to the project spec. Report as must-fix:
+
 - Any path that shows locked content without verification: a thrown error, unknown state, resumed activity, sleep, back/forward cache or another tab (sections 2, 5.2, 5.3).
 - A missing or weakened WebAuthn response check. All six in section 5.4 are required, each with a test that fails without it.
 - Locked children in the DOM, server HTML or hydration output, unless `keepMounted` is set (section 7).
@@ -17,6 +19,7 @@ Section numbers refer to the project spec. Report as must-fix:
 Use these when reviewing a change in this repository. The project's own instructions (`AGENTS.md`, `CLAUDE.md`) still apply.
 
 ### Report
+
 - Bugs: wrong logic, unhandled edge cases or error paths, race conditions, broken contracts with callers.
 - Errors that are swallowed or turned into wrong results: empty catch blocks, ignored return codes, fallbacks that hide a failure.
 - Tests weakened to pass: deleted, skipped or loosened tests, removed assertions, snapshots updated without a reason, values hard-coded to satisfy a test.
@@ -26,11 +29,13 @@ Use these when reviewing a change in this repository. The project's own instruct
 - Placeholders presented as finished: `TODO: implement`, stubs, mock data in production code paths.
 
 ### Don't report
+
 - What the project's automated checks already enforce, such as formatting, lint and type errors.
 - Style preferences that the surrounding code doesn't already establish.
 - Generated files, lockfiles and vendored code.
 
 ### Evidence and volume
+
 - Give each finding a `path:line` and say what goes wrong and when. A claim about behavior needs the code that shows it, not a guess from names.
 - Lead with the most serious findings, and report at most five minor ones.
 <!-- agent-engineering-kit:end -->

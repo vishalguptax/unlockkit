@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lint and types
+            run: pnpm lint && pnpm typecheck
+          - name: Unit tests
+            run: pnpm test
+          - name: Package
+            run: pnpm build && pnpm check:package
+          - name: End to end
+            run: pnpm --filter @unlockkit-internal/e2e exec playwright install --with-deps chromium && pnpm build && pnpm test:e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: ${{ matrix.run }}
+
+  agent-gate:
+    name: Agent gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The base branch's script runs, so a pull request cannot weaken its own gate.
+      - name: Check for weakened tests, suppressions and gate changes
+        env:
+          BASE: refs/remotes/origin/${{ github.base_ref }}
+          ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'gate-change-ok') && '--allow-gate-changes' || '' }}
+        run: |
+          git show "$BASE:.agent-kit/check.sh" > "$RUNNER_TEMP/check.sh"
+          sh "$RUNNER_TEMP/check.sh" --base "$BASE" --files-only $ALLOW

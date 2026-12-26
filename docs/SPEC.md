@@ -1,12 +1,12 @@
 # UnlockKit: Specification, Execution Plan and Audit Plan
 
-| | |
-|---|---|
-| Package | `unlockkit` (npm), `@unlockkit/angular` |
-| Tagline | Face ID, Touch ID and Windows Hello app lock for React, Vue, Svelte and Angular |
-| License | MIT |
-| Spec date | 2026-12-26 |
-| Status | In progress. Build order and log: `.agent-kit/plans/001-roadmap.md` |
+|           |                                                                                 |
+| --------- | ------------------------------------------------------------------------------- |
+| Package   | `unlockkit` (npm), `@unlockkit/angular`                                         |
+| Tagline   | Face ID, Touch ID and Windows Hello app lock for React, Vue, Svelte and Angular |
+| License   | MIT                                                                             |
+| Spec date | 2026-12-26                                                                      |
+| Status    | In progress. Build order and log: `.agent-kit/plans/001-roadmap.md`             |
 
 ## 0. How to use this document
 
@@ -88,7 +88,7 @@ UnlockKit is a **privacy lock**. It is not authentication, and it does not repla
 
 - UnlockKit never receives or stores fingerprints or face data. The device performs the check.
 - The browser and device choose the unlock method. An app cannot force "face only", and the device may accept its PIN or password.
-- Fetch sensitive data *after* unlock, inside the locked component.
+- Fetch sensitive data _after_ unlock, inside the locked component.
 - Do not use the words "military-grade", "unhackable", "bank-level security" or "enterprise-grade".
 
 ---
@@ -108,14 +108,14 @@ UnlockKit is a **privacy lock**. It is not authentication, and it does not repla
 
 ### Not in v1
 
-| Item | When |
-|---|---|
-| Server-verified unlock and confirm | v1.1, first priority |
-| Reusing the app's existing login passkeys | v1.1 |
-| Phone or security-key unlock when the device has no built-in option | v1.x |
-| Encrypted storage using WebAuthn PRF | v2 |
-| Devtools panel, more frameworks, React Native | On demand |
-| Webcam snapshots, sirens, blocking DevTools, raw biometric access | Never |
+| Item                                                                | When                 |
+| ------------------------------------------------------------------- | -------------------- |
+| Server-verified unlock and confirm                                  | v1.1, first priority |
+| Reusing the app's existing login passkeys                           | v1.1                 |
+| Phone or security-key unlock when the device has no built-in option | v1.x                 |
+| Encrypted storage using WebAuthn PRF                                | v2                   |
+| Devtools panel, more frameworks, React Native                       | On demand            |
+| Webcam snapshots, sirens, blocking DevTools, raw biometric access   | Never                |
 
 ---
 
@@ -189,14 +189,14 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 
 ### 4.5 `Lock` options
 
-| Option | Type | Default | Meaning |
-|---|---|---|---|
-| `after` | `Duration \| false` | `"5m"` | Lock after this much inactivity. `false` disables idle locking |
-| `maxAge` | `Duration \| false` | `false` | Lock this long after the last verification, even if active |
-| `setup` | `"required" \| "optional"` | `"required"` | `required`: hidden until the user sets up unlock. `optional`: visible until the user turns the lock on |
-| `keepMounted` | `boolean` | `false` | Keep content in the page but hidden and `inert`. Preserves form input; gives weaker privacy |
-| `page` | `boolean` | `false` | Built-in screen fills the viewport instead of the content area |
-| `screen` | Render prop, slot, snippet or template | Built-in | Custom lock screen |
+| Option        | Type                                   | Default      | Meaning                                                                                                |
+| ------------- | -------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------ |
+| `after`       | `Duration \| false`                    | `"5m"`       | Lock after this much inactivity. `false` disables idle locking                                         |
+| `maxAge`      | `Duration \| false`                    | `false`      | Lock this long after the last verification, even if active                                             |
+| `setup`       | `"required" \| "optional"`             | `"required"` | `required`: hidden until the user sets up unlock. `optional`: visible until the user turns the lock on |
+| `keepMounted` | `boolean`                              | `false`      | Keep content in the page but hidden and `inert`. Preserves form input; gives weaker privacy            |
+| `page`        | `boolean`                              | `false`      | Built-in screen fills the viewport instead of the content area                                         |
+| `screen`      | Render prop, slot, snippet or template | Built-in     | Custom lock screen                                                                                     |
 
 `Duration` is a number of milliseconds or a string such as `"30s"`, `"5m"` or `"1h"`. Minimum is 5 seconds. Invalid values throw a clear error in development and production.
 
@@ -204,17 +204,17 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 
 `after`, `maxAge` and `setup` from above as defaults, plus:
 
-| Option | Type | Default | Meaning |
-|---|---|---|---|
-| `appName` | `string` | `document.title`, then hostname | Name shown during setup |
-| `accountId` | `string` | `"default"` | Opaque ID that separates people sharing a browser. Do not use an email address |
-| `rpId` | `string` | Current hostname | WebAuthn relying party ID |
-| `lockOnHide` | `boolean` | `false` | Lock when the tab becomes hidden |
-| `persist` | `"local" \| "memory"` | `"local"` | `memory` requires unlock on every page load, separately in each tab |
-| `text` | `Partial<LockText>` | English | Override any visible text |
-| `onRecover` | `() => void \| Promise<void>` | none | Send the user to normal login |
-| `onLock`, `onUnlock` | `() => void` | none | Notifications |
-| `onError` | `(error: UnlockError) => void` | none | Failures, including cancelled prompts |
+| Option               | Type                           | Default                         | Meaning                                                                        |
+| -------------------- | ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------ |
+| `appName`            | `string`                       | `document.title`, then hostname | Name shown during setup                                                        |
+| `accountId`          | `string`                       | `"default"`                     | Opaque ID that separates people sharing a browser. Do not use an email address |
+| `rpId`               | `string`                       | Current hostname                | WebAuthn relying party ID                                                      |
+| `lockOnHide`         | `boolean`                      | `false`                         | Lock when the tab becomes hidden                                               |
+| `persist`            | `"local" \| "memory"`          | `"local"`                       | `memory` requires unlock on every page load, separately in each tab            |
+| `text`               | `Partial<LockText>`            | English                         | Override any visible text                                                      |
+| `onRecover`          | `() => void \| Promise<void>`  | none                            | Send the user to normal login                                                  |
+| `onLock`, `onUnlock` | `() => void`                   | none                            | Notifications                                                                  |
+| `onError`            | `(error: UnlockError) => void` | none                            | Failures, including cancelled prompts                                          |
 
 - A page has one active config. A second `LockConfig` logs a development warning and is ignored.
 - A missing `onRecover` logs one development warning.
@@ -222,14 +222,14 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 
 ### 4.7 `useLock()` result
 
-| Member | Meaning |
-|---|---|
-| `status` | See section 5.1 |
-| `isLocked` | `status !== "unlocked"` |
-| `lock()` | Lock everything now |
-| `setup()` | Start setup. Call from a click |
-| `unlock()` | Start verification. Call from a click |
-| `reset()` | Remove this account's setup and session. Call after the user logs in again |
+| Member     | Meaning                                                                    |
+| ---------- | -------------------------------------------------------------------------- |
+| `status`   | See section 5.1                                                            |
+| `isLocked` | `status !== "unlocked"`                                                    |
+| `lock()`   | Lock everything now                                                        |
+| `setup()`  | Start setup. Call from a click                                             |
+| `unlock()` | Start verification. Call from a click                                      |
+| `reset()`  | Remove this account's setup and session. Call after the user logs in again |
 
 `useLock()` uses the global defaults, not the settings of a surrounding `<Lock>`.
 
@@ -262,16 +262,16 @@ import { createFakeAuthenticator } from "unlockkit/testing";
 
 `UnlockError extends Error` with a stable `code`:
 
-| Code | Cause |
-|---|---|
-| `cancelled` | `NotAllowedError`. Browsers deliberately do not separate cancel, timeout and missing credential |
-| `unsupported` | No WebAuthn or no built-in authenticator |
-| `insecure-context` | Not HTTPS or localhost |
-| `invalid-domain` | `SecurityError`, such as a wrong `rpId` or an IP address |
-| `verification-failed` | Response failed the checks in section 5.4 |
-| `aborted` | Stopped by the app or replaced |
-| `storage` | Storage is blocked or full |
-| `unknown` | Anything else, with the original in `cause` |
+| Code                  | Cause                                                                                           |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| `cancelled`           | `NotAllowedError`. Browsers deliberately do not separate cancel, timeout and missing credential |
+| `unsupported`         | No WebAuthn or no built-in authenticator                                                        |
+| `insecure-context`    | Not HTTPS or localhost                                                                          |
+| `invalid-domain`      | `SecurityError`, such as a wrong `rpId` or an IP address                                        |
+| `verification-failed` | Response failed the checks in section 5.4                                                       |
+| `aborted`             | Stopped by the app or replaced                                                                  |
+| `storage`             | Storage is blocked or full                                                                      |
+| `unknown`             | Anything else, with the original in `cause`                                                     |
 
 ---
 
@@ -279,14 +279,14 @@ import { createFakeAuthenticator } from "unlockkit/testing";
 
 ### 5.1 Status
 
-| Status | Meaning | Content visible |
-|---|---|---|
-| `pending` | Server render, or browser state not read yet | No |
-| `setup` | Supported, but not set up | Only with `setup="optional"`, reported as `unlocked` |
-| `locked` | Verification needed | No |
-| `verifying` | System prompt open | No |
-| `unlocked` | Verified and within policy | Yes |
-| `unsupported` | Device or browser cannot do it | Only with `setup="optional"`, reported as `unlocked` |
+| Status        | Meaning                                      | Content visible                                      |
+| ------------- | -------------------------------------------- | ---------------------------------------------------- |
+| `pending`     | Server render, or browser state not read yet | No                                                   |
+| `setup`       | Supported, but not set up                    | Only with `setup="optional"`, reported as `unlocked` |
+| `locked`      | Verification needed                          | No                                                   |
+| `verifying`   | System prompt open                           | No                                                   |
+| `unlocked`    | Verified and within policy                   | Yes                                                  |
+| `unsupported` | Device or browser cannot do it               | Only with `setup="optional"`, reported as `unlocked` |
 
 Status is **derived** from stored records, policy and time. It MUST NOT be stored separately.
 
@@ -295,9 +295,17 @@ Status is **derived** from stored records, policy and time. It MUST NOT be store
 Several `<Lock>`s can have different `after` values and still share one verification. A timer per component is wrong: content idle past its limit could unlock itself when activity resumes. Record the longest inactive gap since verification instead.
 
 ```ts
-interface Session { verifiedAt: number | null }
-interface Activity { lastActivityAt: number; maxIdleGap: number }
-interface Policy { after: number | false; maxAge: number | false }
+interface Session {
+  verifiedAt: number | null;
+}
+interface Activity {
+  lastActivityAt: number;
+  maxIdleGap: number;
+}
+interface Policy {
+  after: number | false;
+  maxAge: number | false;
+}
 
 export function isVerified(s: Session, a: Activity, p: Policy, now: number): boolean {
   if (s.verifiedAt === null) return false;
@@ -322,7 +330,7 @@ export const onActivity = (a: Activity, now: number): Activity => ({
 - Activity events: `pointerdown`, `pointermove`, `keydown`, `wheel`, `touchstart`, `scroll`. Listeners are passive and on the capture phase.
 - Record activity at most once per second. Before recording, re-read storage.
 - Use one timer, set for the nearest expiry of any mounted policy. No polling.
-- Re-evaluate on `visibilitychange`, `focus` and `pageshow`, *before* recording activity. This covers sleep, throttled timers and the back/forward cache.
+- Re-evaluate on `visibilitychange`, `focus` and `pageshow`, _before_ recording activity. This covers sleep, throttled timers and the back/forward cache.
 - `lockOnHide` MUST ignore visibility changes while a system prompt is open.
 - Cross-tab sync uses `localStorage` and its `storage` event. No BroadcastChannel.
 
@@ -330,16 +338,16 @@ export const onActivity = (a: Activity, now: number): Activity => ({
 
 **Setup** calls `navigator.credentials.create()` with:
 
-| Field | Value |
-|---|---|
-| `challenge` | 32 random bytes, new each time |
-| `rp` | `{ id: rpId, name: appName }` |
-| `user.id` | 32 random bytes, **never** the app's user ID. Reusing the ID used by a login passkey could replace that passkey |
-| `user.name`, `displayName` | `"<appName> lock"` |
-| `pubKeyCredParams` | ES256 (`-7`), RS256 (`-257`) |
-| `authenticatorSelection` | `platform`, `residentKey: "discouraged"`, `userVerification: "required"` |
-| `attestation` | `"none"` |
-| `timeout` | 60 000 ms |
+| Field                      | Value                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `challenge`                | 32 random bytes, new each time                                                                                  |
+| `rp`                       | `{ id: rpId, name: appName }`                                                                                   |
+| `user.id`                  | 32 random bytes, **never** the app's user ID. Reusing the ID used by a login passkey could replace that passkey |
+| `user.name`, `displayName` | `"<appName> lock"`                                                                                              |
+| `pubKeyCredParams`         | ES256 (`-7`), RS256 (`-257`)                                                                                    |
+| `authenticatorSelection`   | `platform`, `residentKey: "discouraged"`, `userVerification: "required"`                                        |
+| `attestation`              | `"none"`                                                                                                        |
+| `timeout`                  | 60 000 ms                                                                                                       |
 
 **Unlock** calls `navigator.credentials.get()` with a new challenge, `rpId`, the stored credential in `allowCredentials` (transport `internal`), and `userVerification: "required"`.
 
@@ -371,11 +379,11 @@ Known platform constraints to document:
 
 ### 5.5 Storage
 
-| Key | Value |
-|---|---|
+| Key                                   | Value                     |
+| ------------------------------------- | ------------------------- |
 | `unlockkit:v1:<accountId>:credential` | `{ id, rpId, createdAt }` |
-| `unlockkit:v1:<accountId>:session` | `Session` |
-| `unlockkit:v1:<accountId>:activity` | `Activity` |
+| `unlockkit:v1:<accountId>:session`    | `Session`                 |
+| `unlockkit:v1:<accountId>:activity`   | `Activity`                |
 
 - Validate everything read. Treat a malformed session or activity record as absent, which means not verified.
 - A credential record that is present but malformed gives `locked` with recovery shown immediately, also with `setup="optional"`. Treating it as absent would reveal optional content. `reset()` clears it.
@@ -456,13 +464,13 @@ Design rules:
 
 ### Adapter requirements
 
-| | React | Vue | Svelte | Angular |
-|---|---|---|---|---|
-| Supported | 18, 19 | 3.4+ | 5 | Current and previous major |
-| State | `useSyncExternalStore` with server snapshot | `shallowRef` | `createSubscriber` or runes | Signals |
-| Content | `children` | Default slot | Snippet | Structural directive |
-| Server | Next.js App Router | Nuxt | SvelteKit | Angular SSR |
-| Specific | `"use client"`, StrictMode, React Compiler | `defineComponent`, no SFC build | Ship through `@sveltejs/package` | Standalone, zoneless, `ng-packagr` |
+|           | React                                       | Vue                             | Svelte                           | Angular                            |
+| --------- | ------------------------------------------- | ------------------------------- | -------------------------------- | ---------------------------------- |
+| Supported | 18, 19                                      | 3.4+                            | 5                                | Current and previous major         |
+| State     | `useSyncExternalStore` with server snapshot | `shallowRef`                    | `createSubscriber` or runes      | Signals                            |
+| Content   | `children`                                  | Default slot                    | Snippet                          | Structural directive               |
+| Server    | Next.js App Router                          | Nuxt                            | SvelteKit                        | Angular SSR                        |
+| Specific  | `"use client"`, StrictMode, React Compiler  | `defineComponent`, no SFC build | Ship through `@sveltejs/package` | Standalone, zoneless, `ng-packagr` |
 
 Why Angular is a separate package: its build format and TypeScript range differ from the others (section 8). This replaces the earlier idea of `unlockkit/angular`.
 
@@ -480,21 +488,21 @@ React Server Components need a prominent warning: server-rendered children passe
 
 Versions seen on npm on 2026-12-26. Use the newest compatible version at setup and commit the lockfile.
 
-| Purpose | Tool | Version seen |
-|---|---|---|
-| Package manager | pnpm workspaces | 12.31 |
-| Development runtime | Node.js 24 LTS, at least 24.22 | |
-| Language | TypeScript, strict | 7.1 |
-| Build | tsdown | 0.23 |
-| Svelte build | @sveltejs/package | 4.0 |
-| Angular build | ng-packagr | 22.3 |
-| Lint and format | Biome | 2.6 |
-| Unit tests | Vitest, with browser mode for DOM behaviour | 5.1 |
-| End-to-end tests | Playwright | 1.66 |
-| Accessibility tests | @axe-core/playwright | 4.14 |
-| Package checks | publint, @arethetypeswrong/cli, knip | 0.3, 0.18, 6.58 |
-| Bundle size | size-limit | 14.3 |
-| Releases | Changesets | 3.2 |
+| Purpose             | Tool                                        | Version seen    |
+| ------------------- | ------------------------------------------- | --------------- |
+| Package manager     | pnpm workspaces                             | 12.31           |
+| Development runtime | Node.js 24 LTS, at least 24.22              |                 |
+| Language            | TypeScript, strict                          | 7.1             |
+| Build               | tsdown                                      | 0.23            |
+| Svelte build        | @sveltejs/package                           | 4.0             |
+| Angular build       | ng-packagr                                  | 22.3            |
+| Lint and format     | Biome                                       | 2.6             |
+| Unit tests          | Vitest, with browser mode for DOM behaviour | 5.1             |
+| End-to-end tests    | Playwright                                  | 1.66            |
+| Accessibility tests | @axe-core/playwright                        | 4.14            |
+| Package checks      | publint, @arethetypeswrong/cli, knip        | 0.3, 0.18, 6.58 |
+| Bundle size         | size-limit                                  | 14.3            |
+| Releases            | Changesets                                  | 3.2             |
 
 **Known conflict:** ng-packagr 22.3 requires TypeScript `>=6.0 <6.1`. `packages/angular` MUST pin its own TypeScript version. Shared types must compile under both.
 
@@ -512,10 +520,10 @@ Browser targets: Chrome and Edge 111+, Safari 16.4+, Firefox 122+. Confirm these
 
 Size budgets, minified and gzipped, excluding the framework:
 
-| Entry | Limit |
-|---|---|
-| Core | 4 kB |
-| Any adapter including built-in UI | 8 kB |
+| Entry                             | Limit |
+| --------------------------------- | ----- |
+| Core                              | 4 kB  |
+| Any adapter including built-in UI | 8 kB  |
 
 Code: named exports, small modules, no commented-out code. Comments explain why. Conventional Commits, and one Changeset per user-visible change.
 
@@ -565,13 +573,13 @@ Coverage for `core`: at least 95% of branches. Coverage never justifies a test w
 
 Record date, versions and result in `docs/DEVICE-MATRIX.md`. Required before 1.0:
 
-| Device | Browsers |
-|---|---|
-| Windows 11 with Windows Hello | Chrome, Edge, Firefox |
-| Mac with Touch ID | Safari, Chrome, Firefox |
-| iPhone with Face ID | Safari, Chrome, installed web app |
-| Android with fingerprint | Chrome, installed web app |
-| Computer without an authenticator | Chrome: recovery path |
+| Device                            | Browsers                          |
+| --------------------------------- | --------------------------------- |
+| Windows 11 with Windows Hello     | Chrome, Edge, Firefox             |
+| Mac with Touch ID                 | Safari, Chrome, Firefox           |
+| iPhone with Face ID               | Safari, Chrome, installed web app |
+| Android with fingerprint          | Chrome, installed web app         |
+| Computer without an authenticator | Chrome: recovery path             |
 
 For each: setup, unlock, cancel, device PIN fallback, idle lock, sleep and wake, second tab, deleted passkey, and `confirm`.
 
@@ -681,12 +689,12 @@ State in the README that Face ID and Touch ID are Apple trademarks, Windows Hell
 
 Report each item as PASS, FAIL or NOT VERIFIED, with evidence.
 
-| Severity | Meaning |
-|---|---|
+| Severity | Meaning                                                                        |
+| -------- | ------------------------------------------------------------------------------ |
 | Critical | Content is revealed without verification, or a user's login passkey is damaged |
-| High | Permanent lockout, false security claim, data leak or supply-chain weakness |
-| Medium | Broken feature, accessibility failure or API mismatch |
-| Low | Polish or maintainability |
+| High     | Permanent lockout, false security claim, data leak or supply-chain weakness    |
+| Medium   | Broken feature, accessibility failure or API mismatch                          |
+| Low      | Polish or maintainability                                                      |
 
 **Security**
 
@@ -742,20 +750,20 @@ These need the owner's accounts, devices or judgement:
 
 ## 15. Decisions
 
-| # | Decision | Reason |
-|---|---|---|
-| 1 | One `<Lock>` for app, page, section and component | One idea to learn |
-| 2 | No custom PIN | The device already provides a fallback, and a second secret adds risk. `onRecover` covers the rest |
-| 3 | Hidden until setup by default | Showing content inside `<Lock>` would be surprising |
-| 4 | Derived status with a longest-idle-gap record | Prevents self-unlocking with different time limits |
-| 5 | `storage` events instead of BroadcastChannel | State is already in `localStorage`; one mechanism is enough |
-| 6 | No local signature check | It would suggest protection that does not exist |
-| 7 | Built-in UI written once in plain DOM | Avoids four drifting copies |
-| 8 | Angular in its own package | Different build format and TypeScript range |
-| 9 | All four frameworks in 1.0, React built first | Owner's decision on 2026-12-26. React goes first so API problems surface before the other adapters copy them |
-| 10 | ESM only | Simpler and smaller; supported by current toolchains |
-| 11 | A malformed credential record locks content | Treating it as absent would reveal content that uses optional setup |
-| 12 | `confirm()` does not unlock content | Approving one action should not reveal everything on the page |
+| #   | Decision                                          | Reason                                                                                                       |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1   | One `<Lock>` for app, page, section and component | One idea to learn                                                                                            |
+| 2   | No custom PIN                                     | The device already provides a fallback, and a second secret adds risk. `onRecover` covers the rest           |
+| 3   | Hidden until setup by default                     | Showing content inside `<Lock>` would be surprising                                                          |
+| 4   | Derived status with a longest-idle-gap record     | Prevents self-unlocking with different time limits                                                           |
+| 5   | `storage` events instead of BroadcastChannel      | State is already in `localStorage`; one mechanism is enough                                                  |
+| 6   | No local signature check                          | It would suggest protection that does not exist                                                              |
+| 7   | Built-in UI written once in plain DOM             | Avoids four drifting copies                                                                                  |
+| 8   | Angular in its own package                        | Different build format and TypeScript range                                                                  |
+| 9   | All four frameworks in 1.0, React built first     | Owner's decision on 2026-12-26. React goes first so API problems surface before the other adapters copy them |
+| 10  | ESM only                                          | Simpler and smaller; supported by current toolchains                                                         |
+| 11  | A malformed credential record locks content       | Treating it as absent would reveal content that uses optional setup                                          |
+| 12  | `confirm()` does not unlock content               | Approving one action should not reveal everything on the page                                                |
 
 ## 16. References
 

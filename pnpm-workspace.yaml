@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - e2e
+  - e2e/fixtures/*
+engineStrict: true
+permissions:
+  tsdown:
+    skills: false

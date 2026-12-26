@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "declaration": false,
+    "isolatedDeclarations": false,
+    "types": ["node"]
+  },
+  "include": ["specs", "*.config.ts"]
+}
