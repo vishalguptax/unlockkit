@@ -39,14 +39,14 @@
       <button class="install" type="button" data-copy><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
     </div>
     <div class="demo">
-      <div class="frame"><svg class="timer" id="timer" aria-hidden="true"><rect pathLength="1"/></svg><div class="card" id="app"></div></div>
+      <div class="frame"><svg class="touch" id="touch" viewBox="0 0 1200 1200" aria-hidden="true"></svg><svg class="timer" id="timer" aria-hidden="true"><rect pathLength="1"/></svg><div class="card" id="app"></div></div>
       <div class="caption" id="caption"></div>
     </div>
   </section>
 
   <section class="scenes" id="examples" data-step="0">
     <div class="pin">
-      <svg id="print" viewBox="0 0 1200 1200" aria-hidden="true"></svg>
+      <div class="backdrop"><svg id="print" viewBox="0 0 1200 1200" aria-hidden="true"></svg></div>
       <div class="lines">
         <article class="on"><h2>Lock a number.</h2><code>&lt;<b>Lock</b>&gt;&lt;Balance /&gt;&lt;/<b>Lock</b>&gt;</code></article>
         <article><h2>Lock a page.</h2><code>&lt;<b>Lock</b>&gt;&lt;BillingPage /&gt;&lt;/<b>Lock</b>&gt;</code></article>
@@ -95,7 +95,7 @@
   </section>
 
   <section class="start" id="install">
-    <svg id="keyhole" viewBox="0 0 1200 1200" aria-hidden="true"></svg>
+    <div class="backdrop"><svg id="keyhole" viewBox="0 0 1200 1200" aria-hidden="true"></svg></div>
     <h2>That is all the code.</h2>
     <div class="code">
       <fieldset class="tabs" id="frameworks" aria-label="Framework"></fieldset>
@@ -111,7 +111,7 @@
     <p>UnlockKit guards the screen. It does not replace your login or your server's checks.</p>
   </section>
 </main>
-<div class="wordmark" aria-hidden="true">unl<i></i>ckkit</div>
+<div class="wordmark" aria-hidden="true"><i></i></div>
 <footer>
   <span>MIT license</span>
   <span>Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft.</span>
