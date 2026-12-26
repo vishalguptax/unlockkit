@@ -7,6 +7,18 @@ updates:
     groups:
       dev-dependencies:
         update-types: [minor, patch]
+    ignore:
+      # Follows the Node.js version in .node-version.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Angular decides which TypeScript its packages can use.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # One fixture stays on React 18, to test the oldest supported version.
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -185,6 +185,15 @@ nav > *:hover {
   transition: transform 700ms var(--ease);
 }
 
+/* Phones paint a blue box over anything that is tapped. Dimming it says the same, more quietly. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(a, button):active {
+  opacity: 0.6;
+}
+
 /* The keyhole turns once each time the demo opens or closes. */
 [data-lock="open"] .logo svg {
   transform: rotate(360deg);
@@ -195,8 +204,8 @@ nav > *:hover {
   overflow-x: clip;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  gap: 6vw;
-  align-items: center;
+  column-gap: 6vw;
+  align-content: center;
   min-height: 100svh;
   padding: 110px var(--edge) 60px;
 }
@@ -218,8 +227,18 @@ nav > *:hover {
 }
 
 .intro,
-.demo {
+.demo,
+.act {
   position: relative;
+}
+
+.intro {
+  align-self: end;
+}
+
+.act {
+  align-self: start;
+  grid-column: 1;
 }
 
 .intro p {
@@ -244,7 +263,8 @@ nav > *:hover {
 }
 
 .demo {
-  justify-self: center;
+  grid-area: 1 / 2 / span 2;
+  place-self: center;
   width: min(100%, 540px);
 }
 
@@ -390,7 +410,7 @@ nav > *:hover {
 .caption {
   position: relative;
   width: fit-content;
-  min-height: 32px;
+  min-height: 34px;
   margin: 22px auto 0;
   padding: 5px 14px;
   border-radius: 16px;
@@ -398,6 +418,10 @@ nav > *:hover {
   color: var(--soft);
   font-size: 15px;
   text-align: center;
+}
+
+.caption:empty {
+  visibility: hidden;
 }
 
 .caption button {
@@ -409,7 +433,7 @@ nav > *:hover {
   text-underline-offset: 3px;
 }
 
-.intro .next {
+.act .next {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 28px;
@@ -442,6 +466,20 @@ nav > *:hover {
 
 .tries > h2 {
   font-size: clamp(36px, 4.4vw, 68px);
+}
+
+/* Both texts take up the same place, so nothing moves when one of them is chosen. */
+.ways {
+  display: grid;
+}
+
+.ways span {
+  grid-area: 1 / 1;
+}
+
+.tries[data-device="simulated"] .real,
+.tries:not([data-device="simulated"]) .simulated {
+  visibility: hidden;
 }
 
 .tries > p {
@@ -1130,7 +1168,15 @@ footer li a:hover {
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 52px;
+  }
+
+  .demo {
+    grid-area: auto;
+    margin-top: 36px;
+  }
+
+  .act .install {
+    margin-top: 28px;
   }
 
   #field {

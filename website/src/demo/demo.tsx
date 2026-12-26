@@ -1,7 +1,7 @@
 import { type ComponentType, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { useLock } from "unlockkit/react";
-import { createFakeAuthenticator } from "unlockkit/testing";
+import { forgetOpenWithoutSetup, hasDeviceUnlock, startDevice, switchTo } from "./device.ts";
 
 type Module = { App: ComponentType };
 // A folder has a `demo.tsx` only when its example takes too long to watch, such as a long timeout.
@@ -34,8 +34,18 @@ async function start(host: HTMLElement): Promise<void> {
   const controls = host.querySelector("[data-controls]");
   if (!load || !stage || !controls)
     throw new Error(`The demo ${host.dataset.example} is incomplete`);
-  // Documentation must never open a real device prompt or save a passkey.
-  createFakeAuthenticator();
+  const isAlwaysSimulated = host.dataset.device === "simulated";
+  const canUseDevice = !isAlwaysSimulated && (await hasDeviceUnlock());
+  const mode = await startDevice(isAlwaysSimulated);
+  host.dataset.device = mode;
+  forgetOpenWithoutSetup();
+  const change = document.querySelector<HTMLButtonElement>("[data-change-device]");
+  if (change && canUseDevice) {
+    const other = mode === "real" ? "simulated" : "real";
+    change.textContent = other === "real" ? "Use my device" : "Simulate it";
+    change.addEventListener("click", () => switchTo(other));
+    change.hidden = false;
+  }
   const { App } = await load();
   createRoot(stage).render(
     <StrictMode>

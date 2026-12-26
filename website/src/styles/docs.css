@@ -79,3 +79,12 @@ h1 {
 .content-panel:first-child {
   padding-bottom: 0;
 }
+
+/* Phones paint a blue box over anything that is tapped. Dimming it says the same, more quietly. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(a, button, summary):active {
+  opacity: 0.6;
+}
