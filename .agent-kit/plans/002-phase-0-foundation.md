@@ -1,6 +1,6 @@
 # Plan 002: Phase 0, foundation
 
-> Status: Building
+> Status: Built. Only item 13 (CI on GitHub) is open
 
 ## Problem
 The repository has a spec and agent rules, but no package, tests or CI. Later phases need a base where every check already runs and the package is tested the way users will install it.

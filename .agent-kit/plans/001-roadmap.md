@@ -124,3 +124,5 @@ Gate: no open critical or high findings. 1.0 is published only after the owner's
 
 ## Build log
 - 2026-12-26: scope set to all four frameworks in one run. Coverage checked against every spec section.
+- 2026-12-26: Phase 0 passes in a fresh local clone; GitHub CI not verified (no repository yet). Security review of CI: gate workflow split so labels start a new run. Still needed on GitHub: the `gate-change-ok` label and owner review for `.github` and `.agent-kit`.
+- 2026-12-26: Phase 1 durations, timing, storage, WebAuthn and engine built. Added beyond the spec: a session is ended when the clock moves back, so it cannot reopen later. Core size is at its 4 kB limit before the confirm queue.
