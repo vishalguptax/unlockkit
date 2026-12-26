@@ -178,6 +178,33 @@ describe("storage failures", () => {
     expect(onFailure).toHaveBeenCalledExactlyOnceWith(cause);
   });
 
+  test("records written before a failure are kept", () => {
+    const { store, storage } = setup();
+    store.writeCredential(credential);
+    store.writeSession({ verifiedAt: 5 });
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    store.writeActivity({ lastActivityAt: 6, maxIdleGap: 1 });
+
+    expect(store.readCredential()).toEqual(credential);
+    expect(store.readSession()).toEqual({ verifiedAt: 5 });
+    expect(store.readActivity()).toEqual({ lastActivityAt: 6, maxIdleGap: 1 });
+  });
+
+  test("locking and clearing do not report blocked storage again", () => {
+    const { store, onFailure } = setup({
+      storage: () => {
+        throw new DOMException("denied", "SecurityError");
+      },
+    });
+    store.writeSession({ verifiedAt: 5 });
+    store.writeSession({ verifiedAt: null });
+    store.clear();
+
+    expect(onFailure).toHaveBeenCalledOnce();
+  });
+
   test("after a failure, locking and clearing still reach storage", () => {
     const { store, storage, create } = setup();
     store.writeCredential(credential);
@@ -204,6 +231,67 @@ describe("storage failures", () => {
     store.clear();
 
     expect(store.readSession()).toEqual({ verifiedAt: null });
+  });
+});
+
+describe("a change from another tab, after storage failed", () => {
+  function failedStore() {
+    const { store, storage } = setup();
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    store.writeSession({ verifiedAt: 5 });
+    return store;
+  }
+
+  test.each([
+    ["a full clear", null],
+    ["the session", `${PREFIX}:session`],
+    ["the credential", `${PREFIX}:credential`],
+  ])("ends the session after %s changed", (_name, key) => {
+    const store = failedStore();
+    store.receiveChange(key);
+
+    expect(store.readSession()).toEqual({ verifiedAt: null });
+  });
+
+  test.each([
+    ["activity", `${PREFIX}:activity`],
+    ["another account", "unlockkit:v1:other:session"],
+  ])("keeps the session after a change of %s", (_name, key) => {
+    const store = failedStore();
+    store.receiveChange(key);
+
+    expect(store.readSession()).toEqual({ verifiedAt: 5 });
+  });
+});
+
+describe("storage that becomes unreadable", () => {
+  const block = (storage: Storage) =>
+    vi.spyOn(storage, "getItem").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+
+  test("keeps the credential that was read last", () => {
+    const { store, storage } = setup();
+    store.writeCredential(credential);
+    store.readCredential();
+    store.writeSession({ verifiedAt: 5 });
+    store.readSession();
+    block(storage);
+
+    expect(store.readCredential()).toEqual(credential);
+  });
+
+  test("does not bring back a credential that another tab removed", () => {
+    const { store, storage, create } = setup();
+    store.writeCredential(credential);
+    store.readCredential();
+    create().clear();
+    expect(store.readCredential()).toBeNull();
+    block(storage);
+
+    expect(store.readCredential()).toBeNull();
   });
 });
 

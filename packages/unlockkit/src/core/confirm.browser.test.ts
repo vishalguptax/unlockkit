@@ -80,6 +80,53 @@ describe("one confirmation", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  test("cancelling the dialog closes the system prompt", async () => {
+    await engine.setup();
+    const get = vi
+      .spyOn(navigator.credentials, "get")
+      .mockImplementation(() => new Promise(() => undefined));
+    const result = confirm.ask("Pay?");
+    const request = await dialog(1);
+    request.approve();
+    const signal = get.mock.calls[0]?.[0]?.signal;
+    expect(signal?.aborted).toBe(false);
+
+    request.cancel();
+
+    expect(signal?.aborted).toBe(true);
+    expect(await result).toBe(false);
+  });
+
+  test("clicks after the answer do nothing", async () => {
+    await engine.setup();
+    const get = vi.spyOn(navigator.credentials, "get");
+    const result = confirm.ask("Pay?");
+    const request = await dialog(1);
+    request.cancel();
+    request.cancel();
+    request.approve();
+
+    expect(await result).toBe(false);
+    expect(close).toHaveBeenCalledOnce();
+    // The next question ends after anything the late click could have started.
+    const next = confirm.ask("Again?");
+    (await dialog(2)).approve();
+    expect(await next).toBe(true);
+    expect(get).toHaveBeenCalledOnce();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  test("still asks when the device reports no support but was set up", async () => {
+    await engine.setup();
+    fake.behavior = "unsupported";
+    const result = confirm.ask("Pay?");
+    const request = await dialog(1);
+    expect(request.needsSetup).toBe(false);
+    request.cancel();
+
+    expect(await result).toBe(false);
+  });
+
   test("offers setup when it is missing, and setup counts", async () => {
     const result = confirm.ask("Pay?");
     const request = await dialog(1);
@@ -150,7 +197,13 @@ describe("several at once", () => {
     const first = confirm.ask("First");
     const second = confirm.ask("Second");
     const request = await dialog(1);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // Takes the same steps in a queue of its own and starts last, so once it has opened,
+    // the second question would have opened too if it did not wait.
+    const bystander = createConfirm(engine, (other) => {
+      other.cancel();
+      return () => undefined;
+    });
+    await bystander.ask("Elsewhere");
     expect(open.map(({ message }) => message)).toEqual(["First"]);
 
     request.cancel();
@@ -169,7 +222,12 @@ describe("several at once", () => {
       return close;
     });
 
-    await expect(fragile.ask("First")).rejects.toThrow("render failed");
+    const { signal } = new AbortController();
+    const added = vi.spyOn(signal, "addEventListener");
+    const removed = vi.spyOn(signal, "removeEventListener");
+    await expect(fragile.ask("First", { signal })).rejects.toThrow("render failed");
+    expect(added).toHaveBeenCalledOnce();
+    expect(removed).toHaveBeenCalledOnce();
     broken = false;
     expect(await fragile.ask("Second")).toBe(true);
   });
@@ -207,9 +265,55 @@ describe("stopping", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  test("an abort while support is being checked opens nothing", async () => {
+    let answer = (_supported: boolean) => {};
+    const check = vi
+      .spyOn(PublicKeyCredential, "isUserVerifyingPlatformAuthenticatorAvailable")
+      .mockReturnValue(
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+      );
+    const controller = new AbortController();
+    const result = confirm.ask("Pay?", { signal: controller.signal });
+    await vi.waitFor(() => expect(check).toHaveBeenCalled());
+    controller.abort();
+    answer(true);
+
+    // Whichever question opens a dialog first shows whether the aborted one was dropped.
+    const later = confirm.ask("Later");
+    (await dialog(1)).cancel();
+    expect(open.map(({ message }) => message)).toEqual(["Later"]);
+    expect(await Promise.all([result, later])).toEqual([false, false]);
+  });
+
+  test("a finished question leaves no listener on a long-lived signal", async () => {
+    await engine.setup();
+    const { signal } = new AbortController();
+    const added = vi.spyOn(signal, "addEventListener");
+    const removed = vi.spyOn(signal, "removeEventListener");
+    const approved = confirm.ask("First", { signal });
+    (await dialog(1)).approve();
+    await approved;
+    const cancelled = confirm.ask("Second", { signal });
+    (await dialog(2)).cancel();
+    await cancelled;
+
+    expect(added).toHaveBeenCalledTimes(2);
+    expect(removed.mock.calls.map(([, listener]) => listener)).toEqual(
+      added.mock.calls.map(([, listener]) => listener),
+    );
+  });
+
   test("an aborted signal opens nothing", async () => {
     expect(await confirm.ask("Pay?", { signal: AbortSignal.abort() })).toBe(false);
     expect(open).toEqual([]);
+  });
+
+  test("an aborted signal is refused even after a recent verification", async () => {
+    await engine.setup();
+
+    expect(await confirm.ask("Pay?", { within: "5m", signal: AbortSignal.abort() })).toBe(false);
   });
 
   test("destroy closes the open dialog and refuses the waiting ones", async () => {

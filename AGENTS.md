@@ -24,7 +24,7 @@ UnlockKit: a privacy lock for web apps. Wrap content in `<Lock>` and it stays hi
 - Dependency direction: `adapters -> ui -> core`. Core imports nothing else; adapters never import one another.
 - ESM only, named exports, small modules. Comments explain why.
 - No `any`, non-null assertions or `@ts-ignore` in source.
-- Conventional Commits, and one Changeset per user-visible change.
+- Conventional Commits, and one Changeset per user-visible change. No AI co-author or attribution lines in commits, pull requests or package metadata.
 
 ## Do / Don't (learned from past mistakes)
 

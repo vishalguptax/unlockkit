@@ -140,6 +140,15 @@ describe("response checks", () => {
     await expect(setup()).rejects.toMatchObject({ code: "verification-failed" });
   });
 
+  test("setup rejects a genuine unlock response, and unlock a genuine setup response", async () => {
+    const id = await setup();
+    tamper("create", changeClientData({ type: "webauthn.get" }));
+    tamper("get", changeClientData({ type: "webauthn.create" }));
+
+    await expect(setup()).rejects.toMatchObject({ code: "verification-failed" });
+    await expect(unlock(id)).rejects.toMatchObject({ code: "verification-failed" });
+  });
+
   test.each(cases)("unlock rejects %s", async (_name, change) => {
     vi.spyOn(crypto.subtle, "digest").mockResolvedValue(new Uint8Array(32).fill(7).buffer);
     const id = await setup();
@@ -212,10 +221,10 @@ describe("checkSupport", () => {
 });
 
 describe("stopping", () => {
-  function neverEnds() {
-    return vi.spyOn(navigator.credentials, "get").mockImplementation(
-      (options) =>
-        new Promise((_resolve, reject) => {
+  function neverEnds(method: "create" | "get" = "get") {
+    return vi.spyOn(navigator.credentials, method).mockImplementation(
+      (options?: { signal?: AbortSignal }) =>
+        new Promise<never>((_resolve, reject) => {
           options?.signal?.addEventListener("abort", () =>
             reject(new DOMException("aborted", "AbortError")),
           );
@@ -230,6 +239,28 @@ describe("stopping", () => {
 
     await expect(first).rejects.toMatchObject({ code: "aborted" });
     await expect(second).resolves.toEqual(expect.any(String));
+  });
+
+  test("the caller's signal aborts an open setup prompt", async () => {
+    neverEnds("create");
+    const controller = new AbortController();
+    const pending = setup(controller.signal);
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({ code: "aborted" });
+  });
+
+  test("a finished prompt leaves no listener on the caller's signal", async () => {
+    const { signal } = new AbortController();
+    const added = vi.spyOn(signal, "addEventListener");
+    const removed = vi.spyOn(signal, "removeEventListener");
+
+    await unlock(await setup(signal), signal);
+
+    expect(added).toHaveBeenCalledTimes(2);
+    expect(removed.mock.calls.map(([, listener]) => listener)).toEqual(
+      added.mock.calls.map(([, listener]) => listener),
+    );
   });
 
   test("the caller's signal aborts a prompt", async () => {

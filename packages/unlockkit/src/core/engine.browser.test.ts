@@ -58,6 +58,17 @@ function hide(state: "hidden" | "visible") {
   document.dispatchEvent(new Event("visibilitychange"));
 }
 
+/** A system prompt that stays open until it is aborted. */
+const keepPromptOpen = () =>
+  vi.spyOn(navigator.credentials, "get").mockImplementationOnce(
+    (options) =>
+      new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener("abort", () =>
+          reject(new DOMException("aborted", "AbortError")),
+        );
+      }),
+  );
+
 describe("status before setup", () => {
   test("is pending until support is known, then setup", async () => {
     const engine = start();
@@ -128,6 +139,16 @@ describe("setup and unlock", () => {
     expect(localStorage.getItem(`${KEY}:credential`)).toBe(before);
   });
 
+  test("unlock uses the domain from setup, not a newly configured one", async () => {
+    const { engine } = await startUnlocked({ rpId: "old.example" });
+    engine.lock();
+    engine.configure({ rpId: "new.example" });
+    const get = vi.spyOn(navigator.credentials, "get");
+
+    expect(await engine.unlock()).toBe(true);
+    expect(get.mock.calls[0]?.[0]?.publicKey?.rpId).toBe("old.example");
+  });
+
   test("unlock without a credential does nothing", async () => {
     expect(await start().unlock()).toBe(false);
   });
@@ -192,6 +213,33 @@ describe("inactivity", () => {
     expect(write).toHaveBeenCalledOnce();
   });
 
+  test("records activity again after exactly one second", async () => {
+    await startUnlocked();
+    const write = vi.spyOn(Storage.prototype, "setItem");
+
+    vi.advanceTimersByTime(999);
+    act();
+    expect(write).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    act();
+    expect(write).toHaveBeenCalledOnce();
+  });
+
+  test.each(["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"])(
+    "%s inside the page counts as activity, even when it does not bubble",
+    async (name) => {
+      const { engine } = await startUnlocked({ after: "1m" });
+      const child = document.body.appendChild(document.createElement("div"));
+
+      vi.advanceTimersByTime(40_000);
+      child.dispatchEvent(new Event(name, { bubbles: false }));
+      child.remove();
+      vi.advanceTimersByTime(40_000);
+
+      expect(engine.getStatus()).toBe("unlocked");
+    },
+  );
+
   test("a limit longer than the browser's longest timer does not lock early", async () => {
     const { engine } = await startUnlocked({ after: "1000h" });
 
@@ -229,6 +277,24 @@ describe("sleep, back/forward cache and clock changes", () => {
     expect(engine.getStatus()).toBe("locked");
   });
 });
+
+test.each([
+  ["focus", () => window.dispatchEvent(new Event("focus"))],
+  ["activity", act],
+])(
+  "a clock that moves behind the last activity locks for good, noticed on %s",
+  async (_name, notice) => {
+    const { engine } = await startUnlocked({ after: false });
+    vi.advanceTimersByTime(10 * MINUTE);
+    act();
+    vi.setSystemTime(START + 5 * MINUTE);
+    notice();
+    expect(engine.getStatus()).toBe("locked");
+
+    vi.setSystemTime(START + 11 * MINUTE);
+    expect(engine.getStatus()).toBe("locked");
+  },
+);
 
 describe("lockOnHide", () => {
   test("locks when the tab is hidden, only if asked", async () => {
@@ -275,6 +341,82 @@ describe("lockOnHide around prompts and routes", () => {
 
     expect(engine.getStatus()).toBe("locked");
   });
+
+  test("a tab that comes back within a second stays open", async () => {
+    const { engine } = await startUnlocked({ lockOnHide: true });
+    const pending = engine.verifyAction();
+    hide("hidden");
+    await pending;
+    vi.advanceTimersByTime(999);
+    hide("visible");
+    vi.advanceTimersByTime(MINUTE);
+
+    expect(engine.getStatus()).toBe("unlocked");
+  });
+
+  test("a prompt that ends in a visible tab does not lock", async () => {
+    const { engine } = await startUnlocked({ lockOnHide: true });
+    hide("visible");
+    await engine.verifyAction();
+    vi.advanceTimersByTime(MINUTE);
+
+    expect(engine.getStatus()).toBe("unlocked");
+  });
+
+  test("a new prompt in a hidden tab starts the wait again when it ends", async () => {
+    const { engine } = await startUnlocked({ lockOnHide: true });
+    const first = engine.verifyAction();
+    hide("hidden");
+    await first;
+    keepPromptOpen();
+    const controller = new AbortController();
+    const second = engine.verifyAction(controller.signal);
+    vi.advanceTimersByTime(5_000);
+    expect(engine.getStatus()).toBe("unlocked");
+
+    controller.abort();
+    await second;
+    vi.advanceTimersByTime(999);
+    expect(engine.getStatus()).toBe("unlocked");
+    vi.advanceTimersByTime(1);
+    expect(engine.getStatus()).toBe("locked");
+  });
+
+  test("turning it off cancels a lock that was about to happen", async () => {
+    const { engine } = await startUnlocked({ lockOnHide: true });
+    const pending = engine.verifyAction();
+    hide("hidden");
+    await pending;
+    engine.configure({});
+    vi.advanceTimersByTime(MINUTE);
+
+    expect(engine.getStatus()).toBe("unlocked");
+  });
+
+  test("destroy leaves nothing behind that could lock later", async () => {
+    const { engine } = await startUnlocked({ lockOnHide: true });
+    const pending = engine.verifyAction();
+    hide("hidden");
+    await pending;
+    engine.destroy();
+    expect(vi.getTimerCount()).toBe(0);
+    hide("hidden");
+
+    expect(localStorage.getItem(`${KEY}:session`)).not.toBeNull();
+  });
+
+  test.each(["from the start", "later"])(
+    "works when nothing was ever mounted and it is turned on %s",
+    async (when) => {
+      await startUnlocked();
+      const engine = start({ lockOnHide: when === "from the start" });
+      if (when === "later") engine.configure({ lockOnHide: true });
+      expect(engine.getStatus()).toBe("unlocked");
+      hide("hidden");
+
+      expect(engine.getStatus()).toBe("locked");
+    },
+  );
 
   test("works while nothing is mounted", async () => {
     const { engine, unsubscribe } = await startUnlocked({ lockOnHide: true });
@@ -360,6 +502,46 @@ describe("tabs and accounts", () => {
     expect(engine.getStatus()).toBe("unlocked");
   });
 
+  test("listeners hear about new settings that lock", async () => {
+    const { engine, listener } = await startUnlocked();
+    vi.advanceTimersByTime(2 * MINUTE);
+    expect(listener).not.toHaveBeenCalled();
+    engine.configure({ after: "1m" });
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect(engine.getStatus()).toBe("locked");
+  });
+
+  test("a changed `persist` applies at once", async () => {
+    const { engine } = await startUnlocked();
+    engine.configure({ persist: "memory" });
+    expect(engine.getStatus()).toBe("locked");
+    engine.lock();
+    localStorage.removeItem(`${KEY}:session`);
+
+    expect(await engine.unlock()).toBe(true);
+    expect(engine.getStatus()).toBe("unlocked");
+    expect(localStorage.getItem(`${KEY}:session`)).toBeNull();
+  });
+
+  test("an account change stops an open action", async () => {
+    const { engine } = await startUnlocked();
+    const pending = engine.verifyAction();
+    engine.configure({ accountId: "b" });
+
+    expect(await pending).toBe(false);
+    expect(engine.wasVerifiedWithin(MINUTE)).toBe(false);
+  });
+
+  test("setup from an action writes nothing after an account change", async () => {
+    const engine = start();
+    const pending = engine.verifyAction();
+    engine.configure({ accountId: "b" });
+
+    expect(await pending).toBe(false);
+    expect(localStorage.length).toBe(0);
+  });
+
   test("a prompt opened for one account cannot unlock another", async () => {
     const { engine } = await startUnlocked();
     engine.lock();
@@ -390,6 +572,60 @@ describe("recovery", () => {
     fake.behavior = "approve";
     await engine.unlock();
     expect(engine.getDetails()).toEqual({ attempts: 0, canRecover: false, error: null });
+  });
+
+  test("a prompt that was aborted is not a failed attempt", async () => {
+    const { engine } = await startUnlocked();
+    engine.lock();
+    vi.spyOn(navigator.credentials, "get").mockRejectedValueOnce(
+      new DOMException("replaced", "AbortError"),
+    );
+
+    expect(await engine.unlock()).toBe(false);
+    expect(engine.getDetails()).toMatchObject({ attempts: 0, error: { code: "aborted" } });
+  });
+
+  test.each<[string, (engine: Engine) => void]>([
+    ["reset", (engine) => engine.reset()],
+    ["an account change", (engine) => engine.configure({ accountId: "b" })],
+  ])("%s clears failed attempts and the error", async (_name, change) => {
+    const { engine } = await startUnlocked();
+    engine.lock();
+    fake.behavior = "cancel";
+    await engine.unlock();
+    await engine.unlock();
+    expect(engine.getDetails()).toMatchObject({ attempts: 2, error: { code: "cancelled" } });
+
+    change(engine);
+
+    expect(engine.getDetails()).toEqual({ attempts: 0, canRecover: false, error: null });
+  });
+
+  test.each<[string, (engine: Engine) => void]>([
+    ["reset", (engine) => engine.reset()],
+    ["an account change", (engine) => engine.configure({ accountId: "b" })],
+  ])("%s on an unsupported device still says why", async (_name, change) => {
+    fake.behavior = "unsupported";
+    const engine = start();
+    await engine.checkSupport();
+    change(engine);
+
+    expect(engine.getDetails()).toMatchObject({ canRecover: true, error: { code: "unsupported" } });
+  });
+
+  test("reset tells the browser that the credential is gone", async () => {
+    const signalUnknownCredential = vi.fn().mockResolvedValue(undefined);
+    Object.assign(PublicKeyCredential, { signalUnknownCredential });
+    const { engine } = await startUnlocked({ rpId: "old.example" });
+    const { id } = JSON.parse(localStorage.getItem(`${KEY}:credential`) ?? "{}");
+
+    engine.reset();
+
+    expect(id).toEqual(expect.any(String));
+    expect(signalUnknownCredential).toHaveBeenCalledExactlyOnceWith({
+      rpId: "old.example",
+      credentialId: id,
+    });
   });
 
   test("calls the app but never unlocks", async () => {
@@ -560,6 +796,53 @@ describe("verifying one action", () => {
     expect(engine.wasVerifiedWithin(2 * MINUTE)).toBe(false);
   });
 
+  test.each<[string, (engine: Engine) => void]>([
+    ["the account changes", (engine) => engine.configure({ accountId: "b" })],
+    ["a reset", (engine) => engine.reset()],
+  ])("is forgotten after %s, also when content was locked already", async (_name, change) => {
+    const { engine } = await startUnlocked();
+    engine.lock();
+    await engine.verifyAction();
+    expect(engine.wasVerifiedWithin(MINUTE)).toBe(true);
+
+    change(engine);
+
+    expect(engine.wasVerifiedWithin(MINUTE)).toBe(false);
+  });
+
+  test("does not count when the clock moved back", async () => {
+    const { engine } = await startUnlocked();
+    engine.lock();
+    await engine.verifyAction();
+    vi.setSystemTime(START - 1);
+
+    expect(engine.wasVerifiedWithin(MINUTE)).toBe(false);
+  });
+
+  test("is not forgotten when another tab only records activity", async () => {
+    const { engine } = await startUnlocked();
+    vi.advanceTimersByTime(2 * MINUTE);
+    await engine.verifyAction();
+    fromOtherTab(`${KEY}:activity`);
+
+    expect(engine.wasVerifiedWithin(MINUTE)).toBe(true);
+  });
+
+  test("a finished action leaves no listener on a long-lived signal", async () => {
+    const { engine } = await startUnlocked();
+    const { signal } = new AbortController();
+    const added = vi.spyOn(signal, "addEventListener");
+    const removed = vi.spyOn(signal, "removeEventListener");
+    await engine.verifyAction(signal);
+    fake.behavior = "cancel";
+    await engine.verifyAction(signal);
+
+    expect(added).toHaveBeenCalledTimes(2);
+    expect(removed.mock.calls.map(([, listener]) => listener)).toEqual(
+      added.mock.calls.map(([, listener]) => listener),
+    );
+  });
+
   test("is forgotten when content locks from inactivity or another tab", async () => {
     const { engine } = await startUnlocked();
     await engine.verifyAction();
@@ -648,6 +931,14 @@ describe("app callbacks that throw", () => {
     expect(engine.getStatus()).toBe("locked");
   });
 
+  test("onLock does not make lock() throw", async () => {
+    const { engine } = await startUnlocked({ onLock: explode });
+
+    expect(() => engine.lock()).not.toThrow();
+    expect(engine.getStatus()).toBe("locked");
+    expect(reported).toEqual([failure]);
+  });
+
   test("onError and listeners do not leave a prompt marked as open", async () => {
     const engine = start({ onError: explode });
     engine.subscribe(explode);
@@ -672,6 +963,14 @@ describe("invalid configuration", () => {
     engine.configure({ accountId: "b" });
     expect(engine.getStatus()).toBe("setup");
   });
+});
+
+test("an invalid `maxAge` is refused too, and the old settings stay", async () => {
+  const { engine } = await startUnlocked();
+
+  expect(() => engine.configure({ after: "1m", maxAge: 1 })).toThrow(/`maxAge`/);
+  vi.advanceTimersByTime(2 * MINUTE);
+  expect(engine.getStatus()).toBe("unlocked");
 });
 
 test("callbacks work without any subscriber", async () => {
@@ -724,6 +1023,20 @@ describe("cleanup", () => {
     expect(added.length).toBeGreaterThan(0);
     expect(removed.sort()).toEqual(added.sort());
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("a prompt that ends after destroy does not call the app", async () => {
+    const onLock = vi.fn();
+    const onError = vi.fn();
+    const { engine } = await startUnlocked({ onLock, onError });
+    keepPromptOpen();
+    const pending = engine.verifyAction();
+    vi.setSystemTime(START + 60 * MINUTE);
+    engine.destroy();
+
+    expect(await pending).toBe(false);
+    expect(onLock).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
   });
 
   test("destroy stops an open prompt and all notifications", async () => {

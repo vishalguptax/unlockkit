@@ -13,6 +13,9 @@
     },
     "e2e/fixtures/react-18": {
       "ignoreDependencies": ["react", "react-dom"]
+    },
+    "e2e/fixtures/nuxt": {
+      "entry": ["app/**/*.vue"]
     }
   }
 }
