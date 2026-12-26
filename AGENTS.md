@@ -1,8 +1,8 @@
 ## Project Overview
 UnlockKit: a privacy lock for web apps. Wrap content in `<Lock>` and it stays hidden until the user unlocks with Face ID, Touch ID, Windows Hello or the device PIN, through WebAuthn. It is not authentication and does not replace login.
-- Source of truth: `unlockkit-spec.md` (the spec asks for it to live at `docs/SPEC.md`; update this line when it moves). Read the relevant sections before any work.
+- Source of truth: `docs/SPEC.md`. Read the relevant sections before any work. Major decisions: `docs/adr/`.
 - Packages: `unlockkit` (core, React, Vue, Svelte, testing) and `@unlockkit/angular`.
-- Status: spec only, no code yet. Next is Phase 0 (spec section 12).
+- Status and next step: Build log in `.agent-kit/plans/001-roadmap.md`.
 - Planned tech stack (spec section 8): TypeScript strict, pnpm workspaces, Node.js 24 LTS, tsdown, Biome, Vitest, Playwright, Changesets.
 
 ## Commands

@@ -6,11 +6,11 @@
 | Tagline | Face ID, Touch ID and Windows Hello app lock for React, Vue, Svelte and Angular |
 | License | MIT |
 | Spec date | 2026-12-26 |
-| Status | Ready to execute, starting at Phase 0 |
+| Status | In progress. Build order and log: `.agent-kit/plans/001-roadmap.md` |
 
 ## 0. How to use this document
 
-This file is the source of truth for the project. Put it at `docs/SPEC.md` in the repository.
+This file is the source of truth for the project.
 
 Rules for the agent executing it:
 
@@ -25,9 +25,9 @@ Rules for the agent executing it:
 Kickoff prompt:
 
 ```text
-Read docs/SPEC.md fully. Execute Phase 0 only. Before coding, list any
-conflicts or open questions you found. When finished, run the phase's exit
-gate, show the results, and stop for review.
+Read docs/SPEC.md and .agent-kit/plans/001-roadmap.md fully. Continue from
+the Build log. Run each phase's exit gate before starting the next one, and
+record the results.
 ```
 
 Audit prompt (use a fresh session, so the reviewer is not anchored on the author's reasoning):
@@ -104,7 +104,7 @@ UnlockKit is a **privacy lock**. It is not authentication, and it does not repla
 - Built-in setup screen, lock screen and confirm dialog; each replaceable
 - Recovery hook, custom text, theming, accessibility
 - Fake authenticator for developers' own tests
-- React first, then Vue and Svelte, then Angular
+- React, Vue, Svelte and Angular, built in that order and all part of 1.0
 
 ### Not in v1
 
@@ -243,7 +243,9 @@ Returns `Promise<boolean>`.
 4. If setup is missing, the dialog offers setup; successful setup counts as verification.
 5. Only one dialog is open at a time. Later calls wait in order.
 
-Options: `actionLabel?: string`, `signal?: AbortSignal`, and `within?: Duration` (skip the prompt if verified this recently; default is always prompt).
+6. Confirming with an existing credential does not start or extend the session, so it never unlocks a `<Lock>`. Setup always starts a session, also from this dialog.
+
+Options: `actionLabel?: string`, `signal?: AbortSignal`, and `within?: Duration` (skip the prompt if verified this recently; default is always prompt). `within` counts from the last unlock or the last successful `confirm()` in this tab, whichever is later. The time of the last `confirm()` is kept in memory only.
 
 ### 4.9 Framework-free core and testing
 
@@ -375,7 +377,10 @@ Known platform constraints to document:
 | `unlockkit:v1:<accountId>:session` | `Session` |
 | `unlockkit:v1:<accountId>:activity` | `Activity` |
 
-- Validate everything read. Treat malformed data as absent.
+- Validate everything read. Treat a malformed session or activity record as absent, which means not verified.
+- A credential record that is present but malformed gives `locked` with recovery shown immediately, also with `setup="optional"`. Treating it as absent would reveal optional content. `reset()` clears it.
+- If storage cannot be read at all, content with `setup="optional"` stays visible, because no lock could have been turned on. Content with `setup="required"` stays hidden.
+- Clearing all site data also clears the lock. The page cannot detect this; document it.
 - Never store biometric data, challenges, names or email addresses.
 - If storage is blocked, keep state in memory, report `storage` once, and stay fail-closed.
 - With `persist: "memory"`, only the credential record uses `localStorage`.
@@ -383,7 +388,7 @@ Known platform constraints to document:
 ### 5.6 Recovery
 
 - After two failed or cancelled attempts, show "Can't unlock? Sign in again".
-- Show it immediately on unsupported devices.
+- Show it immediately on unsupported devices and when the credential record is malformed.
 - It calls `onRecover`. Without `onRecover`, explain that the app has no recovery set up.
 - After a successful login the app calls `reset()`, and the user sets up unlock again.
 - Recovery alone MUST NOT unlock content.
@@ -642,36 +647,33 @@ State in the README that Face ID and Touch ID are Apple trademarks, Windows Hell
 
 **Exit gate:** sections 9.2 and 9.3 pass for React with no hydration warnings and no serious axe violations.
 
-### Phase 3: Demo and demand check
-
-- [ ] Demo with four examples: app, section, action and custom screen
-- [ ] README and security model
-- [ ] Real-device testing by the owner
-- [ ] Publish `0.1.0` under `next`
-
-**Exit gate:** core flows pass on at least one Windows, Mac, iPhone and Android device.
-
-**Decision point for the owner:** share the demo and collect feedback before building more adapters. If developers misunderstand the basic example, fix the API first. If there is little interest, stop here.
-
-### Phase 4: Vue and Svelte
+### Phase 3: Vue and Svelte
 
 - [ ] Both adapters, with Nuxt and SvelteKit fixtures
 
 **Exit gate:** sections 9.2 and 9.3 pass for both without framework-specific changes to core.
 
-### Phase 5: Angular
+### Phase 4: Angular
 
 - [ ] `@unlockkit/angular` with its own TypeScript version and SSR fixture
 
 **Exit gate:** sections 9.2 and 9.3 pass, including zoneless mode.
 
+### Phase 5: Demo and documentation
+
+- [ ] Demo with four examples: app, section, action and custom screen
+- [ ] README, security model, framework guides and device test script
+- [ ] Release workflow
+
+**Exit gate:** every README example compiles and runs in a test.
+
 ### Phase 6: 1.0
 
 - [ ] Independent audit using section 13
-- [ ] Full device matrix
+- [ ] Full device matrix, tested by the owner
 - [ ] API review and final documentation
 
-**Exit gate:** no open critical or high findings, and every audit item is PASS or explicitly accepted by the owner.
+**Exit gate:** no open critical or high findings, and every audit item is PASS or explicitly accepted by the owner. 1.0 is not published before the device matrix passes.
 
 ---
 
@@ -730,12 +732,11 @@ Report each item as PASS, FAIL or NOT VERIFIED, with evidence.
 These need the owner's accounts, devices or judgement:
 
 - [ ] Create the GitHub repository and the npm organization `unlockkit`
-- [ ] Reserve `unlockkit` early with a small working version. On 2026-12-26 it was unregistered, but npm only confirms a name on publish
+- [ ] Approve the first npm publish. On 2026-12-26 `unlockkit` was unregistered, but it is not reserved until something is published
 - [ ] Optionally register `unlockkit.dev`, which appeared unregistered on the same date. `unlockkit.com` is taken
 - [ ] Consider a trademark check. Only a basic web search was done
 - [ ] Configure npm trusted publishing and two-factor authentication
 - [ ] Test on real devices
-- [ ] Make the Phase 3 continue-or-stop decision
 
 ---
 
@@ -751,8 +752,10 @@ These need the owner's accounts, devices or judgement:
 | 6 | No local signature check | It would suggest protection that does not exist |
 | 7 | Built-in UI written once in plain DOM | Avoids four drifting copies |
 | 8 | Angular in its own package | Different build format and TypeScript range |
-| 9 | React first, then a demand check | Demand is unproven |
+| 9 | All four frameworks in 1.0, React built first | Owner's decision on 2026-12-26. React goes first so API problems surface before the other adapters copy them |
 | 10 | ESM only | Simpler and smaller; supported by current toolchains |
+| 11 | A malformed credential record locks content | Treating it as absent would reveal content that uses optional setup |
+| 12 | `confirm()` does not unlock content | Approving one action should not reveal everything on the page |
 
 ## 16. References
 

@@ -15,7 +15,7 @@ One working session. If a tool fights back, cut or replace it instead of extendi
 - R4 (Must): lint, format, type, unit, package, unused-code, size and import-direction checks run locally and in CI.
 - R5 (Must): CI uses minimal permissions and actions pinned to a commit SHA, with no secrets for forks.
 - R6 (Must): spec moved to `docs/SPEC.md` with decisions D1 to D4 from plan 001 applied.
-- R7 (Must): one ADR for each of the ten decisions in spec section 15.
+- R7 (Must): one ADR for each of the twelve decisions in spec section 15.
 - R8 (Must): the kit's `checks.conf` holds the real commands.
 - R9 (Flexible): automated dependency updates through Dependabot.
 
@@ -49,7 +49,7 @@ Anything not used by the end of the phase is left out until it is needed.
 8. Playwright opens the fixture built from the tarball → the page shows the `code` of an `UnlockError`.
 9. `sh .agent-kit/check.sh` → "checks passed", not "nothing was checked".
 10. `docs/SPEC.md` exists with D1 to D4, `unlockkit-spec.md` is gone, and `AGENTS.md` points to the new path.
-11. `docs/adr/` → ten numbered records.
+11. `docs/adr/` → twelve numbered records.
 12. Every `uses:` in `.github/workflows/` → a 40-character commit SHA.
 13. The pull request on GitHub → all CI jobs green.
 
