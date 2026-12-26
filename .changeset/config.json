@@ -4,6 +4,7 @@
   "fixed": [["unlockkit", "@unlockkit/angular"]],
   "linked": [],
   "access": "public",
+  "format": false,
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": []
