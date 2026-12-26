@@ -37,6 +37,10 @@ The browser reports no built-in unlock. Check that a face, a fingerprint or a PI
 
 The error code is `cancelled`. It means that the user closed the prompt, that it timed out, or that the passkey is gone. Browsers do not say which, for privacy. The user can try again, and after two failed attempts the screen offers recovery if you set `onRecover`.
 
+### "Can't reach Google Password Manager"
+
+This message comes from Chrome, not from UnlockKit. Chrome tried to save the passkey in the user's Google account and could not reach it. They can choose **Save another way** and use Windows Hello, or try again later. Closing the message is a normal `cancelled`, and the content stays hidden.
+
 ### The passkey was deleted
 
 If someone removes the passkey from their device or password manager, unlocking fails with `cancelled`. Send them to your login with `onRecover`. After your server confirms it, call `reset()`, and the lock offers setup again. See [Recovery](../recovery/).
