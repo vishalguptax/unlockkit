@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!.agent-kit", "!.claude", "!**/pnpm-lock.yaml"]
+    "includes": [
+      "**",
+      "!.agent-kit",
+      "!.claude",
+      "!AGENTS.md",
+      "!CLAUDE.md",
+      "!REVIEW.md",
+      "!**/pnpm-lock.yaml"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
