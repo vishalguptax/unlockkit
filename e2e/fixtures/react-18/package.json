@@ -3,7 +3,7 @@
   "private": true,
   "description": "Only supplies React 18 to the adapter tests in packages/unlockkit",
   "devDependencies": {
-    "react": "^18.3.1",
+    "react": "^19.3.1",
     "react-dom": "^18.3.1"
   }
 }
