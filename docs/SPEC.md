@@ -608,7 +608,9 @@ Release:
 
 - Changesets opens a version pull request. A human merges it.
 - Publish from GitHub Actions through npm trusted publishing (OIDC) with provenance. No long-lived npm token.
-- Check npm's current trusted-publisher documentation before the first release. Sources disagree on whether a new package's first version can use it or must be published manually.
+- Checked on 2026-12-26: npm asks for an existing package before a trusted publisher can be set up, so the owner publishes the first version by hand. New trusted publishers allow only staged publishing by default, which Changesets does not support yet, so allow direct `npm publish` in the npm settings. A new trusted publisher must be used within 2 days.
+- npm adds provenance only when the GitHub repository is public.
+- The release workflow does nothing until the owner sets the repository variable `RELEASES_ENABLED` to `true`.
 - Pre-releases use the `next` tag.
 
 ---
