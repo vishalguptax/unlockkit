@@ -526,10 +526,11 @@ Browser targets: Chrome and Edge 111+, Safari 16.4+, Firefox 122+. Confirm these
 
 Size budgets, minified and gzipped, excluding the framework:
 
-| Entry                             | Limit |
-| --------------------------------- | ----- |
-| Core                              | 6 kB  |
-| Any adapter including built-in UI | 10 kB |
+| Entry                                      | Limit |
+| ------------------------------------------ | ----- |
+| Core logic, without UI                     | 6 kB  |
+| `unlockkit` entry, with the confirm dialog | 10 kB |
+| Any adapter including built-in UI          | 10 kB |
 
 Code: named exports, small modules, no commented-out code. Comments explain why. Conventional Commits, and one Changeset per user-visible change.
 

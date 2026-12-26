@@ -6,7 +6,7 @@ import { isVerified, nextExpiry, onActivity, type Policy } from "./timing.ts";
 
 export type LockStatus = "pending" | "setup" | "locked" | "verifying" | "unlocked" | "unsupported";
 
-interface LockPolicy {
+export interface LockPolicy {
   readonly after?: Duration | false | undefined;
   readonly maxAge?: Duration | false | undefined;
   readonly setup?: "required" | "optional" | undefined;

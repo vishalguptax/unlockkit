@@ -1,7 +1,7 @@
 import { type Duration, parseDuration } from "./duration.ts";
 import type { Engine } from "./engine.ts";
 
-interface ConfirmOptions {
+export interface ConfirmOptions {
   readonly actionLabel?: string | undefined;
   readonly signal?: AbortSignal | undefined;
   /** Skip the dialog if the user was verified this recently. */

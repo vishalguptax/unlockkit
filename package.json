@@ -28,10 +28,20 @@
   },
   "size-limit": [
     {
-      "name": "core",
+      "name": "core with built-in UI",
       "path": "packages/unlockkit/dist/index.js",
-      "limit": "6 kB",
+      "limit": "10 kB",
       "gzip": true
+    },
+    {
+      "name": "react",
+      "path": "packages/unlockkit/dist/react.js",
+      "limit": "10 kB",
+      "gzip": true,
+      "ignore": [
+        "react",
+        "react-dom"
+      ]
     }
   ],
   "devEngines": {

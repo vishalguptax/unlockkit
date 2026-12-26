@@ -1,7 +1,7 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-const browserTests = "src/**/*.browser.test.ts";
+const browserTests = "src/**/*.browser.test.{ts,tsx}";
 
 export default defineConfig({
   test: {
@@ -11,7 +11,7 @@ export default defineConfig({
       thresholds: { branches: 95 },
     },
     projects: [
-      { test: { name: "node", include: ["src/**/*.test.ts"], exclude: [browserTests] } },
+      { test: { name: "node", include: ["src/**/*.test.{ts,tsx}"], exclude: [browserTests] } },
       {
         test: {
           name: "browser",
