@@ -37,6 +37,7 @@
       "includes": [
         "**/*.config.ts",
         "**/*.config.js",
+        ".size-limit.js",
         "e2e/fixtures/next/app/**",
         "e2e/fixtures/angular/src/main.server.ts"
       ],
@@ -89,7 +90,7 @@
       }
     },
     {
-      "includes": ["packages/unlockkit/src/react/**"],
+      "includes": ["packages/unlockkit/src/react/**", "!**/*.test.tsx"],
       "linter": {
         "rules": {
           "style": {

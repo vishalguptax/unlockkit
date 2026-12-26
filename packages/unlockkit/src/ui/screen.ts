@@ -1,4 +1,4 @@
-import type { LockDetails, LockStatus } from "../core/engine.ts";
+import type { LockDetails, LockStatus } from "../core/types.ts";
 import { element, nextId, setText } from "./element.ts";
 import { addStyles } from "./styles.ts";
 import { defaultText, type LockText } from "./text.ts";

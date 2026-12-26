@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
-import { Lock, LockConfig, useLock } from "./index.tsx";
+import { Lock, LockConfig, useLock } from "./index.ts";
 
 test.each(["required", "optional"] as const)(
   "the server never renders content with %s setup",

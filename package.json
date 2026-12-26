@@ -29,51 +29,6 @@
     "size-limit": "^14.3.0",
     "typescript": "^7.1.2"
   },
-  "size-limit": [
-    {
-      "name": "core with built-in UI",
-      "path": "packages/unlockkit/dist/index.js",
-      "limit": "10 kB",
-      "gzip": true
-    },
-    {
-      "name": "react",
-      "path": "packages/unlockkit/dist/react.js",
-      "limit": "10 kB",
-      "gzip": true,
-      "ignore": [
-        "react",
-        "react-dom"
-      ]
-    },
-    {
-      "name": "vue",
-      "path": "packages/unlockkit/dist/vue.js",
-      "limit": "10 kB",
-      "gzip": true,
-      "ignore": [
-        "vue"
-      ]
-    },
-    {
-      "name": "svelte",
-      "path": "packages/unlockkit/node_modules/.svelte-size/index.js",
-      "limit": "10 kB",
-      "gzip": true,
-      "ignore": [
-        "svelte"
-      ]
-    },
-    {
-      "name": "angular",
-      "path": "packages/angular/dist/fesm2022/unlockkit-angular.mjs",
-      "limit": "10 kB",
-      "gzip": true,
-      "ignore": [
-        "@angular/core"
-      ]
-    }
-  ],
   "devEngines": {
     "runtime": {
       "name": "node",

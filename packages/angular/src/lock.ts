@@ -18,7 +18,7 @@ import {
   ViewContainerRef,
 } from "@angular/core";
 import type { Duration, LockPolicy, LockStatus, ScreenState } from "unlockkit";
-import { getRuntime } from "unlockkit/internal";
+import { getRuntime, setHidden } from "unlockkit/internal";
 import { DEFAULTS, type LockConfig } from "./config.ts";
 import { trackLock } from "./inject-lock.ts";
 import { KeptContent, LockScreen } from "./lock-views.ts";
@@ -71,7 +71,7 @@ export class Lock {
     getRuntime().getScreenState(this.#lock.status(), this.#lock.details()),
   );
   #content:
-    | { readonly view: View; readonly records: string; readonly kept?: HTMLElement }
+    | { readonly view: View; readonly generation: number; readonly kept?: HTMLElement }
     | undefined;
   #shown: { readonly view: View; readonly source: ScreenSource } | undefined;
 
@@ -99,12 +99,12 @@ export class Lock {
   #update(): void {
     try {
       const status = this.#lock.status();
-      const records = this.#defaults.records();
+      const generation = this.#lock.generation();
       const keepMounted = this.keepMounted();
       const custom = this.screen() ?? this.#defaults.screen() ?? LockScreen;
       const screen = status === "pending" ? LockScreen : custom;
       untracked(() => {
-        this.#updateContent(status, records, keepMounted);
+        this.#updateContent(status, generation, keepMounted);
         this.#updateScreen(status === "unlocked" ? undefined : screen);
       });
     } catch (cause) {
@@ -115,22 +115,20 @@ export class Lock {
     }
   }
 
-  #updateContent(status: LockStatus, records: string, keepMounted: boolean): void {
+  #updateContent(status: LockStatus, generation: number, keepMounted: boolean): void {
     const locked = status !== "unlocked";
     const old = this.#content;
     // After an account change or a reset, the next user must not find the last one's input.
     const isStale =
-      old?.records !== records || Boolean(old.kept) !== keepMounted || status === "setup";
+      old?.generation !== generation || Boolean(old.kept) !== keepMounted || status === "setup";
     if (old && (isStale || (locked && !keepMounted))) {
       old.view.destroy();
       this.#content = undefined;
     }
-    if (!locked) this.#content ??= { ...this.#createContent(keepMounted), records };
+    if (!locked) this.#content ??= { ...this.#createContent(keepMounted), generation };
     const kept = this.#content?.kept;
-    if (!kept) return;
     // Set here, because a host binding would wait for Angular's next update.
-    kept.inert = locked;
-    kept.style.display = locked ? "none" : "contents";
+    if (kept) setHidden(kept, locked);
   }
 
   #createContent(keepMounted: boolean): { view: View; kept?: HTMLElement } {

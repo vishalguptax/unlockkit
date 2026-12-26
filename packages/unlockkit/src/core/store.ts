@@ -122,8 +122,16 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
     },
     writeSession(session) {
       // Removing works even when storage is full.
-      if (session.verifiedAt === null) remove("session");
-      else write("session", session);
+      if (session.verifiedAt !== null) return write("session", session);
+      if (isMemoryOnly("session")) {
+        try {
+          // Other tabs hear about the lock only through a change in storage.
+          storage().setItem(keyOf("session"), "{}");
+        } catch {
+          // `remove` below reports blocked storage.
+        }
+      }
+      remove("session");
     },
     readActivity() {
       const { lastActivityAt, maxIdleGap } = parseObject(read("activity"));

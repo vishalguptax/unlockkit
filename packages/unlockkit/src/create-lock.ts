@@ -1,4 +1,4 @@
-import type { LockPolicy, LockStatus } from "./core/engine.ts";
+import type { LockPolicy, LockStatus } from "./core/types.ts";
 import { createRuntime, type Runtime, type RuntimeConfig } from "./ui/runtime.ts";
 
 export interface LockController {

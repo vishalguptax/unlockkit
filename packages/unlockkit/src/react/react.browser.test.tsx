@@ -1,9 +1,12 @@
-import { StrictMode, useEffect } from "react";
+import { lazy, type ReactNode, StrictMode, Suspense, useEffect, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { type AppSpec, describeAdapter, type MountApp } from "../../test/adapter-behaviour.ts";
-import type { LockStatus } from "../core/engine.ts";
-import { Lock, LockConfig, useConfirm, useLock } from "./index.tsx";
+import type { LockStatus } from "../core/types.ts";
+import { createFakeAuthenticator, type FakeAuthenticator } from "../testing/index.ts";
+import { getRuntime } from "../ui/runtime.ts";
+import { Lock, LockConfig, useConfirm, useLock } from "./index.ts";
 
 function Content({ index, onContent }: { index: number; onContent: AppSpec["onContent"] }) {
   useEffect(() => {
@@ -99,3 +102,112 @@ const mountReact =
 
 describeAdapter("React", mountReact(false));
 describeAdapter("React in StrictMode", mountReact(true));
+
+describe("React only", () => {
+  let fake: FakeAuthenticator;
+  let container: HTMLElement;
+  let root: Root;
+
+  beforeEach(() => {
+    localStorage.clear();
+    getRuntime().engine.reset();
+    fake = createFakeAuthenticator();
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    root.unmount();
+    container.remove();
+    fake.restore();
+    vi.restoreAllMocks();
+  });
+
+  const never = new Promise<never>(() => undefined);
+  const Lazy = lazy(() => never);
+  const isVisible = () => container.querySelector("input")?.checkVisibility() ?? false;
+  async function render(app: ReactNode) {
+    flushSync(() => root.render(app));
+    await getRuntime().engine.setup();
+    await vi.waitFor(() => expect(isVisible()).toBe(true));
+  }
+
+  test("a screen that never loads does not keep content visible", async () => {
+    await render(
+      <Lock screen={() => <Lazy />}>
+        <input />
+      </Lock>,
+    );
+    getRuntime().engine.lock();
+
+    await vi.waitFor(() => expect(container.querySelector("[aria-busy]")).not.toBeNull());
+    expect(isVisible()).toBe(false);
+  });
+
+  test("a sibling that suspends does not keep content visible", async () => {
+    const Sibling = () => useLock().isLocked && ready && <Lazy />;
+    let ready = false;
+    await render(
+      <Suspense fallback={null}>
+        <Sibling />
+        <Lock>
+          <input />
+        </Lock>
+      </Suspense>,
+    );
+    ready = true;
+    getRuntime().engine.lock();
+
+    expect(isVisible()).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(isVisible()).toBe(false);
+  });
+
+  test("a config that was hidden by Suspense never shows another account's content", async () => {
+    const effect = vi.fn();
+    const Secret = () => {
+      useEffect(effect, []);
+      return <input />;
+    };
+    const App = ({ suspended }: { suspended: boolean }) => (
+      <Suspense fallback={null}>
+        <LockConfig accountId="b">
+          <Lock>
+            <Secret />
+          </Lock>
+        </LockConfig>
+        {suspended && <Lazy />}
+      </Suspense>
+    );
+    // The account without a config has a session, and "b" does not.
+    await getRuntime().engine.setup();
+    flushSync(() => root.render(<App suspended={false} />));
+    flushSync(() => root.render(<App suspended={true} />));
+    flushSync(() => root.render(<App suspended={false} />));
+
+    await vi.waitFor(() => expect(container.textContent).toContain("Set up"));
+    expect(effect).not.toHaveBeenCalled();
+  });
+
+  test("a lock in a child's layout effect reaches the config's account", async () => {
+    const SignOut = () => {
+      const { lock } = useLock();
+      useLayoutEffect(lock, [lock]);
+      return null;
+    };
+    const App = ({ signOut }: { signOut: boolean }) => (
+      <LockConfig key={String(signOut)} accountId="b">
+        {signOut && <SignOut />}
+        <Lock>
+          <input />
+        </Lock>
+      </LockConfig>
+    );
+    await render(<App signOut={false} />);
+    flushSync(() => root.render(<App signOut={true} />));
+
+    await vi.waitFor(() => expect(container.textContent).toContain("Unlock"));
+    expect(isVisible()).toBe(false);
+  });
+});

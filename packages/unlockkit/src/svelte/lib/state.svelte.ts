@@ -15,6 +15,7 @@ const NO_DETAILS: LockDetails = { error: null, attempts: 0, canRecover: false };
 export function watchLock(getPolicy: () => LockPolicy): {
   readonly status: LockStatus;
   readonly details: LockDetails;
+  readonly generation: number;
 } {
   const defaults = getDefaults();
   // A new object for every change in the engine. Undefined until subscribed, which never happens
@@ -47,8 +48,13 @@ export function watchLock(getPolicy: () => LockPolicy): {
     }
   });
   const details = $derived(live ? getRuntime().engine.getDetails() : NO_DETAILS);
+  // Also read while pending, so that kept content stays the same.
+  const generation = $derived(change ? getRuntime().engine.getGeneration() : 0);
 
   return {
+    get generation() {
+      return generation;
+    },
     get status() {
       return status;
     },
@@ -63,6 +69,7 @@ export function watchLock(getPolicy: () => LockPolicy): {
  * Call it while a component is being created.
  */
 export function useLock(): UseLockResult {
+  const { lock, setup, unlock, reset, markVerified } = getDefaults().actions;
   const current = watchLock(() => ({}));
   return {
     get status() {
@@ -71,11 +78,11 @@ export function useLock(): UseLockResult {
     get isLocked() {
       return current.status !== "unlocked";
     },
-    lock: () => getRuntime().engine.lock(),
-    setup: () => getRuntime().engine.setup(),
-    unlock: () => getRuntime().engine.unlock(),
-    reset: () => getRuntime().engine.reset(),
-    markVerified: () => getRuntime().engine.markVerified(),
+    lock,
+    setup,
+    unlock,
+    reset,
+    markVerified,
   };
 }
 

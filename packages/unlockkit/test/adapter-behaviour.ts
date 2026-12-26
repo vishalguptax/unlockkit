@@ -1,7 +1,8 @@
 // The behaviour every framework adapter must have (spec section 9.2). Each adapter supplies
 // `mount`, which renders the described app with its own components.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { LockPolicy, LockStatus } from "../src/core/engine.ts";
+import type { LockPolicy, LockStatus } from "../src/core/types.ts";
+import { createLock } from "../src/create-lock.ts";
 import { createFakeAuthenticator, type FakeAuthenticator } from "../src/testing/index.ts";
 import { getRuntime, type RuntimeConfig } from "../src/ui/runtime.ts";
 
@@ -246,6 +247,41 @@ export function describeAdapter(name: string, mount: MountApp): void {
 
       await vi.waitFor(() => expect(button("Set up")).toBeDefined());
       expect(content()).toBeNull();
+    });
+
+    test("a reset and a new session in one step do not keep the last input", async () => {
+      await startUnlocked([{ keepMounted: true }], {});
+      const input = content() as HTMLInputElement;
+      input.value = "draft";
+      getRuntime().engine.reset();
+      getRuntime().engine.markVerified();
+
+      await vi.waitFor(() => expect(content()).not.toBe(input));
+      await vi.waitFor(() => expect(visible()).toBe(true));
+      expect(content()?.value).toBe("");
+      expect(input.isConnected).toBe(false);
+    });
+
+    test("an open modal dialog in kept content does not block the lock screen", async () => {
+      await startUnlocked([{ keepMounted: true }]);
+      const dialog = document.createElement("dialog");
+      content()?.parentElement?.append(dialog);
+      dialog.showModal();
+      lock();
+
+      await vi.waitFor(() => expect(button("Unlock")).toBeDefined());
+      button("Unlock")?.focus();
+      expect(document.activeElement).toBe(button("Unlock"));
+    });
+
+    test("a lock from code outside the framework hides content", async () => {
+      await startUnlocked([{}]);
+      const outside = createLock();
+      outside.lock();
+
+      await vi.waitFor(() => expect(content()).toBeNull());
+      await outside.unlock();
+      await vi.waitFor(() => expect(visible()).toBe(true));
     });
 
     test("removing the config cancels its open custom dialog", async () => {

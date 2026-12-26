@@ -315,7 +315,7 @@ describe("Angular only", () => {
     })
     class App {}
     await start(App);
-    await vi.waitFor(() => expect(container.querySelector("[data-page]")).not.toBeNull());
+    await vi.waitFor(() => expect(container.querySelector(".uk-page")).not.toBeNull());
     await getRuntime().engine.setup();
     await shows("secret");
     getRuntime().engine.lock();

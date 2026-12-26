@@ -14,3 +14,7 @@ Raise the limits to 6 kB and 10 kB, and keep failing the build above them.
 ## Consequences
 
 The package stays small without removing safety checks. Raising the limits again needs another decision.
+
+## Update, 2026-12-26
+
+The owner raised the limit for `@unlockkit/angular` to 11 kB. A security audit led to fixes in the shared code, and Angular measured 10.65 kB with them. Its package also carries Angular's own component descriptions, which the other adapters do not need. The other limits stay.

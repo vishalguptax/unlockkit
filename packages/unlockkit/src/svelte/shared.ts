@@ -3,8 +3,17 @@
 // everything in the package then uses the same runtime.
 export type { ConfirmOptions, ConfirmRequest } from "../core/confirm.ts";
 export type { Duration } from "../core/duration.ts";
-export type { LockDetails, LockPolicy, LockStatus } from "../core/engine.ts";
 export { UnlockError, type UnlockErrorCode } from "../core/errors.ts";
-export { claimConfig, getRuntime, type RuntimeConfig, releaseConfig } from "../ui/runtime.ts";
+export type { LockDetails, LockPolicy, LockStatus } from "../core/types.ts";
+export { guardContent } from "../ui/guard.ts";
+export {
+  applyConfig,
+  claimConfig,
+  createActions,
+  getRuntime,
+  type LockActions,
+  type RuntimeConfig,
+  releaseConfig,
+} from "../ui/runtime.ts";
 export { mountScreen, type ScreenState } from "../ui/screen.ts";
 export type { LockText } from "../ui/text.ts";

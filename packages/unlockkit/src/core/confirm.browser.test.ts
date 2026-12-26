@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createFakeAuthenticator, type FakeAuthenticator } from "../testing/index.ts";
 import { type ConfirmRequest, createConfirm } from "./confirm.ts";
-import { createEngine, type Engine } from "./engine.ts";
+import { createEngine } from "./engine.ts";
+import type { Engine } from "./types.ts";
 
 let fake: FakeAuthenticator;
 let engine: Engine;

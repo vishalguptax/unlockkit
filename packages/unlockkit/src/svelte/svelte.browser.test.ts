@@ -1,12 +1,15 @@
 import { flushSync, mount, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { type AppSpec, describeAdapter, type MountApp } from "../../test/adapter-behaviour.ts";
+import { createLock } from "../create-lock.ts";
 import { createFakeAuthenticator, type FakeAuthenticator } from "../testing/index.ts";
 import { getRuntime } from "../ui/runtime.ts";
 import { confirm, type LockStatus } from "./lib/index.ts";
 import Account from "./test/Account.svelte";
 import App from "./test/App.svelte";
+import Broken from "./test/Broken.svelte";
 import { createProps } from "./test/props.svelte.ts";
+import SignOut from "./test/SignOut.svelte";
 
 function mountApp(target: HTMLElement, initial: AppSpec) {
   let getStatus: () => LockStatus = () => "pending";
@@ -101,6 +104,33 @@ describe("Svelte only", () => {
     update({ accountId: "a" });
     await vi.waitFor(() => expect(container.textContent).toContain("Unlock"));
     expect(onContent).not.toHaveBeenCalledWith("created", 0);
+  });
+
+  test("an error in another component does not keep content visible", async () => {
+    // Svelte reports the error as an uncaught one.
+    const ignore = (event: Event) => event.preventDefault();
+    app = mount(Broken, { target: container });
+    await setUp();
+    window.addEventListener("error", ignore);
+    getRuntime().engine.lock();
+    expect(input()?.checkVisibility() ?? false).toBe(false);
+    try {
+      flushSync();
+    } catch (cause) {
+      expect(cause).toMatchObject({ message: expect.stringContaining("broken") });
+    }
+    window.removeEventListener("error", ignore);
+
+    expect(input()?.checkVisibility() ?? false).toBe(false);
+  });
+
+  test("a lock in a child's onMount reaches the config's account", async () => {
+    const outside = createLock({ accountId: "b" });
+    await outside.setup();
+    app = mount(SignOut, { target: container });
+
+    await vi.waitFor(() => expect(container.textContent).toContain("Unlock"));
+    expect(input()).toBeNull();
   });
 
   test("options that are undefined keep the defaults of the config", async () => {

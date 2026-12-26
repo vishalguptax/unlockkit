@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 import { getAllContexts, mount, unmount, untrack } from "svelte";
-import { claimConfig, getRuntime, releaseConfig } from "../shared.ts";
+import { applyConfig, claimConfig, createActions, getRuntime, releaseConfig } from "../shared.ts";
 import ConfirmScreen from "./ConfirmScreen.svelte";
 import { getDefaults, setDefaults } from "./config.ts";
 import type { LockConfigProps } from "./types.ts";
@@ -23,9 +23,7 @@ setDefaults({
   get ready() {
     return ready;
   },
-  get records() {
-    return `${outer.records}/${records}`;
-  },
+  actions: createActions(claimant),
   get screen() {
     return screen;
   },
@@ -36,7 +34,8 @@ setDefaults({
 const context = getAllContexts();
 
 // `untrack` below keeps the app's callbacks from becoming dependencies of these effects.
-$effect(() =>
+// Before the children exist, so an action in a child's `onMount` reaches the right account.
+$effect.pre(() =>
   untrack(() => {
     active = claimConfig(claimant, () => {
       active = true;
@@ -49,14 +48,13 @@ $effect(() =>
     };
   }),
 );
-$effect(() => {
+$effect.pre(() => {
   const next = { ...config };
   const name = records;
   if (!active) return;
   untrack(() => {
     try {
-      getRuntime().configure(next);
-      applied = name;
+      applied = applyConfig(claimant, next) ? name : undefined;
       failure = undefined;
     } catch (cause) {
       applied = undefined;

@@ -532,6 +532,7 @@ Size budgets, minified and gzipped, excluding the framework:
 | Core logic, without UI                     | 6 kB  |
 | `unlockkit` entry, with the confirm dialog | 10 kB |
 | Any adapter including built-in UI          | 10 kB |
+| `@unlockkit/angular`                       | 11 kB |
 
 Code: named exports, small modules, no commented-out code. Comments explain why. Conventional Commits, and one Changeset per user-visible change.
 
@@ -775,7 +776,7 @@ These need the owner's accounts, devices or judgement:
 | 11  | A malformed credential record locks content            | Treating it as absent would reveal content that uses optional setup                                                                 |
 | 12  | `confirm()` does not unlock content                    | Approving one action should not reveal everything on the page                                                                       |
 | 13  | `markVerified()` instead of a built-in PIN or password | Any login method works, and no second secret is stored. Without it, devices with no authenticator could never open required content |
-| 14  | Size limits of 6 kB and 10 kB                          | The engine alone measured 4.1 kB. Cutting checks to save about 1 kB is not worth it                                                 |
+| 14  | Size limits of 6 kB and 10 kB, 11 kB for Angular       | The engine alone measured 4.1 kB. Cutting checks to save about 1 kB is not worth it                                                 |
 
 ## 16. References
 

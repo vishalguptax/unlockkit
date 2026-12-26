@@ -19,7 +19,7 @@ const NO_DETAILS: LockDetails = { error: null, attempts: 0, canRecover: false };
 export function trackLock(
   policy: () => LockPolicy,
   onChange?: () => void,
-): { status: Signal<LockStatus>; details: Signal<LockDetails> } {
+): { status: Signal<LockStatus>; details: Signal<LockDetails>; generation: Signal<number> } {
   const { ready } = inject(DEFAULTS);
   const zone = inject(NgZone);
   const isBrowser = injectIsBrowser();
@@ -57,33 +57,37 @@ export function trackLock(
       changes();
       return isReady() ? getRuntime().engine.getDetails() : NO_DETAILS;
     }),
+    generation: computed(() => {
+      changes();
+      return isBrowser ? getRuntime().engine.getGeneration() : 0;
+    }),
   };
 }
 
 /** Status and actions for the page's lock, using the defaults of `provideLock`. */
 export function injectLock(): InjectLockResult {
-  const { apply } = inject(DEFAULTS);
+  const { apply, actions } = inject(DEFAULTS);
   const { status } = trackLock(() => ({}));
-  const engine = () => {
+  const current = () => {
     apply();
-    return getRuntime().engine;
+    return actions;
   };
   return {
     status,
     isLocked: computed(() => status() !== "unlocked"),
-    lock: () => engine().lock(),
-    setup: () => engine().setup(),
-    unlock: () => engine().unlock(),
-    reset: () => engine().reset(),
-    markVerified: () => engine().markVerified(),
+    lock: () => current().lock(),
+    setup: () => current().setup(),
+    unlock: () => current().unlock(),
+    reset: () => current().reset(),
+    markVerified: () => current().markVerified(),
   };
 }
 
 /** Returns a function that asks the user to verify before an action. */
 export function injectConfirm(): (message: string, options?: ConfirmOptions) => Promise<boolean> {
-  const { apply } = inject(DEFAULTS);
+  const { apply, actions } = inject(DEFAULTS);
   return async (message, options) => {
     apply();
-    return getRuntime().confirm(message, options);
+    return actions.confirm(message, options);
   };
 }

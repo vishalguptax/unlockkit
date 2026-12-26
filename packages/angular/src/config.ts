@@ -21,7 +21,14 @@ import {
   untracked,
 } from "@angular/core";
 import type { ConfirmRequest, LockOptions, LockText, ScreenState } from "unlockkit";
-import { claimConfig, getRuntime, releaseConfig } from "unlockkit/internal";
+import {
+  applyConfig,
+  claimConfig,
+  createActions,
+  getRuntime,
+  type LockActions,
+  releaseConfig,
+} from "unlockkit/internal";
 
 export interface LockConfig extends LockOptions {
   /** App-wide lock screen: a component with a `state` signal input. */
@@ -35,8 +42,7 @@ export interface LockConfig extends LockOptions {
 export interface Defaults {
   /** False until the provided config is applied. Until then, content for another account could show. */
   readonly ready: Signal<boolean>;
-  /** Whose records are used. Content must not outlive a change. */
-  readonly records: Signal<string>;
+  readonly actions: LockActions;
   readonly screen: Signal<LockConfig["screen"]>;
   readonly text: Signal<Partial<LockText> | undefined>;
   /** Applies a changed config now, so an action never runs for the account before the change. */
@@ -47,7 +53,7 @@ export const DEFAULTS: InjectionToken<Defaults> = new InjectionToken("unlockkit"
   providedIn: "root",
   factory: () => ({
     ready: signal(true),
-    records: signal(""),
+    actions: createActions(),
     screen: signal(undefined),
     text: signal(undefined),
     apply: () => undefined,
@@ -68,6 +74,7 @@ function createDefaults(source: LockConfig | (() => LockConfig)): Defaults {
   const records = computed(
     () => `${config().persist ?? "local"}:${config().accountId ?? "default"}`,
   );
+  const claimant = {};
   const isActive = signal(false);
   const appliedRecords = signal<string | undefined>(undefined);
   let applied: LockConfig | undefined;
@@ -100,7 +107,7 @@ function createDefaults(source: LockConfig | (() => LockConfig)): Defaults {
       const { screen: _, confirmScreen, onRecover, onLock, onUnlock, onError, ...options } = next;
       const runtime = getRuntime();
       zone.runOutsideAngular(() =>
-        runtime.configure({
+        applyConfig(claimant, {
           ...options,
           onRecover: inZone(onRecover),
           onLock: inZone(onLock),
@@ -115,7 +122,6 @@ function createDefaults(source: LockConfig | (() => LockConfig)): Defaults {
   };
 
   if (injectIsBrowser()) {
-    const claimant = {};
     isActive.set(claimConfig(claimant, () => isActive.set(true)));
     // Counts activity on pages without a lock, so locks elsewhere do not expire too early.
     // Outside the zone, because the engine's timers would keep the app from becoming stable.
@@ -139,7 +145,7 @@ function createDefaults(source: LockConfig | (() => LockConfig)): Defaults {
 
   return {
     ready: computed(() => isActive() && appliedRecords() === records()),
-    records,
+    actions: createActions(claimant),
     screen: computed(() => config().screen),
     text: computed(() => config().text),
     apply,

@@ -12,7 +12,7 @@ test.each(["required", "optional"] as const)(
     const { body } = render(App, { props: { setup, onContent } });
 
     const html = body.replace(/<!--.*?-->/g, "").replace(/\s+</g, "<");
-    const placeholder = '<div inert=""></div><div aria-busy="true"></div>';
+    const placeholder = '<div aria-busy="true"></div>';
     expect(html).toBe(`<i>pending</i>${placeholder}${placeholder}`);
     expect(onContent).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();

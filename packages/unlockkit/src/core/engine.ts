@@ -1,66 +1,24 @@
 import { createAuthenticator } from "./authenticator.ts";
-import { type Duration, parseDuration } from "./duration.ts";
+import { parseDuration } from "./duration.ts";
 import { UnlockError } from "./errors.ts";
+import { createPageEvents, type PeerMessage } from "./page-events.ts";
 import { createStore, type Store } from "./store.ts";
 import { isVerified, nextExpiry, onActivity, type Policy } from "./timing.ts";
-
-export type LockStatus = "pending" | "setup" | "locked" | "verifying" | "unlocked" | "unsupported";
-
-export interface LockPolicy {
-  readonly after?: Duration | false | undefined;
-  readonly maxAge?: Duration | false | undefined;
-  readonly setup?: "required" | "optional" | undefined;
-}
-
-export interface EngineConfig extends LockPolicy {
-  readonly appName?: string | undefined;
-  readonly accountId?: string | undefined;
-  readonly rpId?: string | undefined;
-  readonly lockOnHide?: boolean | undefined;
-  readonly persist?: "local" | "memory" | undefined;
-  readonly onRecover?: (() => void | Promise<void>) | undefined;
-  readonly onLock?: (() => void) | undefined;
-  readonly onUnlock?: (() => void) | undefined;
-  readonly onError?: ((error: UnlockError) => void) | undefined;
-}
-
-export interface LockDetails {
-  readonly error: UnlockError | null;
-  readonly attempts: number;
-  readonly canRecover: boolean;
-}
-
-export interface Engine {
-  getStatus(policy?: LockPolicy): LockStatus;
-  /** The same object until something in it changes. */
-  getDetails(): LockDetails;
-  /** Calls `listener` when the status for `policy` or the details change. */
-  subscribe(listener: () => void, policy?: LockPolicy): () => void;
-  configure(config: EngineConfig): void;
-  setup(): Promise<boolean>;
-  unlock(): Promise<boolean>;
-  /** Verifies the user for one action, without unlocking content. */
-  verifyAction(signal?: AbortSignal): Promise<boolean>;
-  wasVerifiedWithin(ms: number): boolean;
-  getSetupState(): SetupState;
-  /** Aborts when open and waiting confirmations no longer apply, such as after an account change. */
-  getPromptSignal(): AbortSignal;
-  checkSupport(): Promise<UnlockError | null>;
-  /** Starts a session without the device, after the app's server confirmed a fresh login. */
-  markVerified(): void;
-  lock(): void;
-  reset(): void;
-  recover(): Promise<void>;
-  destroy(): void;
-}
-
-type SetupState = "none" | "ready" | "damaged";
+import type {
+  Engine,
+  EngineConfig,
+  LockDetails,
+  LockPolicy,
+  LockStatus,
+  SetupState,
+} from "./types.ts";
 
 interface Subscriber {
   readonly listener: () => void;
   readonly policy: LockPolicy;
   status: LockStatus;
   details: LockDetails;
+  generation: number;
 }
 
 const DEFAULT_AFTER = "5m";
@@ -70,26 +28,25 @@ const ATTEMPTS_BEFORE_RECOVERY = 2;
 const HIDDEN_GRACE_MS = 1_000;
 /** Browsers run a timer with a longer delay immediately. */
 const LONGEST_TIMER_MS = 2 ** 31 - 1;
-const ACTIVITY_EVENTS = [
-  "pointerdown",
-  "pointermove",
-  "keydown",
-  "wheel",
-  "touchstart",
-  "scroll",
-] as const;
-const PASSIVE_CAPTURE = { capture: true, passive: true } as const;
-
 export function createEngine(window: Window & typeof globalThis, initial: EngineConfig): Engine {
   const { document } = window;
   const authenticator = createAuthenticator(window);
   const subscribers = new Set<Subscriber>();
+  const page = createPageEvents(window, {
+    onActivity: handleActivity,
+    onReturn: refresh,
+    onStorage: handleStorage,
+    onVisibility: handleVisibility,
+    onPeer: handlePeer,
+  });
 
   let config = initial;
   let store = openStore();
   /** `undefined` until the browser has answered. */
   let supportError: UnlockError | null | undefined;
   let details: LockDetails = { error: null, attempts: 0, canRecover: false };
+  let generation = 0;
+  const self = {};
   let prompts = new AbortController();
   let openPrompts = 0;
   let confirmedAt: number | null = null;
@@ -97,16 +54,19 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   let hiddenTimer: number | undefined;
   /** When a prompt ended while the tab was hidden. */
   let hiddenSince: number | null = null;
-  let listening = false;
   let destroyed = false;
 
   let defaultStatus = getStatus();
   updateListening();
 
+  function getAccountId(): string {
+    return config.accountId ?? "default";
+  }
+
   function openStore(): Store {
     return createStore({
       storage: () => window.localStorage,
-      accountId: config.accountId ?? "default",
+      accountId: getAccountId(),
       persist: config.persist ?? "local",
       onFailure: (cause) => {
         const error = new UnlockError("storage", "Storage is blocked or full.", { cause });
@@ -206,9 +166,12 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     const changed: Subscriber[] = [];
     for (const subscriber of subscribers) {
       const status = getStatus(subscriber.policy);
-      if (status === subscriber.status && details === subscriber.details) continue;
-      subscriber.status = status;
-      subscriber.details = details;
+      const isSame =
+        status === subscriber.status &&
+        details === subscriber.details &&
+        generation === subscriber.generation;
+      if (isSame) continue;
+      Object.assign(subscriber, { status, details, generation });
       changed.push(subscriber);
     }
     schedule();
@@ -226,7 +189,10 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
 
   function handleActivity(): void {
     const activity = store.readActivity();
-    if (activity === null || store.readSession().verifiedAt === null) return;
+    if (activity === null || store.readSession().verifiedAt === null) {
+      if (defaultStatus === "unlocked") refresh();
+      return;
+    }
     const now = window.Date.now();
     const sinceLast = now - activity.lastActivityAt;
     if (sinceLast >= 0 && sinceLast < ACTIVITY_INTERVAL_MS) return;
@@ -265,24 +231,25 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   function handleStorage(event: StorageEvent): void {
     if (!store.receiveChange(event.key)) return;
     if (store.readSession().verifiedAt === null) confirmedAt = null;
+    const isReset = event.key?.endsWith(":credential") && event.newValue === null;
+    if (event.key === null || isReset) generation += 1;
     refresh();
   }
 
-  function setListening(method: "addEventListener" | "removeEventListener"): void {
-    for (const name of ACTIVITY_EVENTS) window[method](name, handleActivity, PASSIVE_CAPTURE);
-    window[method]("focus", refresh);
-    window[method]("pageshow", refresh);
-    window[method]("storage", handleStorage as EventListener);
-    document[method]("visibilitychange", handleVisibility);
+  function handlePeer({ sender, accountId, change }: PeerMessage): void {
+    if (sender === self || accountId !== getAccountId()) return;
+    if (change === "reset") generation += 1;
+    if (change === "unlock") refresh();
+    else endSession();
+  }
+
+  function tellPeers(change: PeerMessage["change"]): void {
+    page.tellPeers({ sender: self, accountId: getAccountId(), change });
   }
 
   /** `lockOnHide` needs events even on pages that show no lock. */
   function updateListening(): void {
-    const needed = !destroyed && (subscribers.size > 0 || Boolean(config.lockOnHide));
-    if (needed !== listening) {
-      listening = needed;
-      setListening(needed ? "addEventListener" : "removeEventListener");
-    }
+    page.listen(!destroyed && (subscribers.size > 0 || Boolean(config.lockOnHide)));
     schedule();
   }
 
@@ -300,6 +267,7 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     const now = window.Date.now();
     target.writeActivity({ lastActivityAt: now, maxIdleGap: 0 });
     target.writeSession({ verifiedAt: now });
+    tellPeers("unlock");
   }
 
   function stopPrompts(): void {
@@ -392,16 +360,23 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   }
 
   function wasVerifiedWithin(ms: number): boolean {
+    // After sleep, timers may not have run yet, and a lock that is due forgets the last action.
+    refresh();
     const unlockedAt = isSessionValid(toPolicy({})) ? store.readSession().verifiedAt : null;
     const latest = Math.max(unlockedAt ?? 0, confirmedAt ?? 0);
     const elapsed = window.Date.now() - latest;
     return latest > 0 && elapsed >= 0 && elapsed < ms;
   }
 
-  function lock(): void {
+  function endSession(): void {
     stopPrompts();
     store.writeSession({ verifiedAt: null });
     refresh();
+  }
+
+  function lock(): void {
+    endSession();
+    tellPeers("lock");
   }
 
   function markVerified(): void {
@@ -418,15 +393,24 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
       authenticator.forget({ rpId: credential.rpId, credentialId: credential.id });
     }
     store.clear();
+    generation += 1;
     setDetails(supportError ?? null, 0);
     refresh();
+    tellPeers("reset");
   }
 
   return {
     getStatus,
     getDetails: () => details,
+    getGeneration: () => generation,
     subscribe(listener, policy = {}) {
-      const subscriber: Subscriber = { listener, policy, status: getStatus(policy), details };
+      const subscriber: Subscriber = {
+        listener,
+        policy,
+        status: getStatus(policy),
+        details,
+        generation,
+      };
       subscribers.add(subscriber);
       setDetails(details.error, details.attempts);
       subscriber.details = details;
@@ -446,6 +430,7 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
       if (!sameRecords) {
         stopPrompts();
         store = openStore();
+        generation += 1;
         setDetails(supportError ?? null, 0);
       }
       updateListening();

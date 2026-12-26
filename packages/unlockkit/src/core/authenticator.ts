@@ -102,7 +102,11 @@ export function createAuthenticator(window: Window & typeof globalThis): Authent
     const abort = () => controller.abort();
     signal?.addEventListener("abort", abort, { once: true });
     try {
-      const raw = await open(controller.signal);
+      // Some browsers and password managers never settle an aborted prompt.
+      const stopped = new Promise<never>((_, reject) => {
+        controller.signal.addEventListener("abort", () => reject(controller.signal.reason));
+      });
+      const raw = await Promise.race([open(controller.signal), stopped]);
       const result = await check(raw).catch((cause: unknown) => {
         throw new UnlockError("verification-failed", "The device's response was not valid.", {
           cause,

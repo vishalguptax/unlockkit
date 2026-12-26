@@ -1,11 +1,6 @@
 import { type ConfirmOptions, type ConfirmRequest, createConfirm } from "../core/confirm.ts";
-import {
-  createEngine,
-  type Engine,
-  type EngineConfig,
-  type LockDetails,
-  type LockStatus,
-} from "../core/engine.ts";
+import { createEngine } from "../core/engine.ts";
+import type { Engine, EngineConfig, LockDetails, LockStatus } from "../core/types.ts";
 import { showDialog } from "./dialog.ts";
 import type { ScreenState } from "./screen.ts";
 import type { LockText } from "./text.ts";
@@ -105,7 +100,10 @@ export function createRuntime(
 
 let shared: Runtime | undefined;
 let owner: object | undefined;
+let isApplied = false;
 const waiting = new Map<object, () => void>();
+/** Actions that were called before their config was applied. */
+const queued = new WeakMap<object, (() => void)[]>();
 
 /** The page's one runtime. Browser only: on a server it would be shared between users. */
 export function getRuntime(): Runtime {
@@ -128,9 +126,57 @@ export function claimConfig(claimant: object, takeOver: () => void): boolean {
   return true;
 }
 
+/** Applies settings if `claimant` is the active config. Throws for invalid ones, and locks then wait. */
+export function applyConfig(claimant: object, config: RuntimeConfig): boolean {
+  if (owner !== claimant) return false;
+  isApplied = false;
+  getRuntime().configure(config);
+  isApplied = true;
+  const actions = queued.get(claimant);
+  queued.delete(claimant);
+  for (const action of actions ?? []) action();
+  return true;
+}
+
+/** Whether the runtime uses this config's settings now. Until then, another account could show. */
+export function isConfigActive(claimant: object): boolean {
+  return owner === claimant && isApplied;
+}
+
+export interface LockActions {
+  readonly lock: () => void;
+  readonly reset: () => void;
+  readonly setup: () => Promise<boolean>;
+  readonly unlock: () => Promise<boolean>;
+  readonly markVerified: () => void;
+  readonly confirm: (message: string, options?: ConfirmOptions) => Promise<boolean>;
+}
+
+/** What components can do with the lock. Without a `claimant`, they are outside any config. */
+export function createActions(claimant?: object): LockActions {
+  const isActive = () => claimant === undefined || isConfigActive(claimant);
+  /** An early call waits for its config, because until then it would reach another account. */
+  const run = (action: () => void) => {
+    if (claimant === undefined || isActive()) action();
+    else queued.set(claimant, [...(queued.get(claimant) ?? []), action]);
+  };
+  return {
+    lock: () => run(() => getRuntime().engine.lock()),
+    reset: () => run(() => getRuntime().engine.reset()),
+    // The rest does not wait: a late prompt would surprise, and a late session would be unsafe.
+    setup: async () => isActive() && getRuntime().engine.setup(),
+    unlock: async () => isActive() && getRuntime().engine.unlock(),
+    markVerified: () => {
+      if (isActive()) getRuntime().engine.markVerified();
+    },
+    confirm: async (message, options) => isActive() && getRuntime().confirm(message, options),
+  };
+}
+
 export function releaseConfig(claimant: object): void {
   waiting.delete(claimant);
   if (owner !== claimant) return;
+  isApplied = false;
   getRuntime().setDialogContent(undefined);
   getRuntime().configure({});
   const [next] = waiting;

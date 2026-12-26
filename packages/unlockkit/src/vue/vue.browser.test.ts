@@ -7,6 +7,7 @@ import {
   h,
   isReactive,
   isRef,
+  KeepAlive,
   nextTick,
   onMounted,
   onUnmounted,
@@ -16,7 +17,7 @@ import {
 } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { type AppSpec, describeAdapter, type MountApp } from "../../test/adapter-behaviour.ts";
-import type { LockPolicy, LockStatus } from "../core/engine.ts";
+import type { LockPolicy, LockStatus } from "../core/types.ts";
 import { createFakeAuthenticator, type FakeAuthenticator } from "../testing/index.ts";
 import { getRuntime } from "../ui/runtime.ts";
 import {
@@ -132,6 +133,43 @@ describe("Vue only", () => {
     app.mount(container);
     return errors;
   }
+
+  test("a page cached by KeepAlive hands the lock to the next page and gets it back", async () => {
+    const current = shallowRef("a");
+    const page = (accountId: string) =>
+      defineComponent({
+        name: accountId,
+        render: () =>
+          h(LockConfig, { accountId }, { default: () => h(Lock, null, { default: secret }) }),
+      });
+    const pages: Record<string, ReturnType<typeof page>> = { a: page("a"), b: page("b") };
+    mount(() => h(KeepAlive, null, { default: () => h(pages[current.value] ?? "p") }));
+    await getRuntime().engine.setup();
+    await vi.waitFor(() => expect(container.textContent).toBe("secret"));
+
+    current.value = "b";
+    await vi.waitFor(() => expect(container.textContent).toContain("Set up"));
+    current.value = "a";
+    await vi.waitFor(() => expect(container.textContent).toBe("secret"));
+  });
+
+  test("an error in another component does not keep content visible", async () => {
+    const Broken = defineComponent(() => {
+      const { isLocked } = useLock();
+      let wasOpen = false;
+      return () => {
+        wasOpen ||= !isLocked.value;
+        if (wasOpen && isLocked.value) throw new Error("broken");
+        return null;
+      };
+    });
+    mount(() => [h(Broken), h(Lock, null, { default: secret })]);
+    await getRuntime().engine.setup();
+    await vi.waitFor(() => expect(container.querySelector("p")?.checkVisibility()).toBe(true));
+    getRuntime().engine.lock();
+
+    expect(container.querySelector("p")?.checkVisibility()).toBe(false);
+  });
 
   test("a config that turns invalid hides content instead of keeping old settings", async () => {
     const accountId = shallowRef("a");

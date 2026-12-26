@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "ignore": [".agent-kit/**"],
+  "ignore": [".agent-kit/**", "website/**"],
   "workspaces": {
     "e2e": {
       "entry": ["specs/**/*.spec.ts"]

@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 import { getDefaults } from "./config.ts";
+import LockContent from "./LockContent.svelte";
 import LockScreen from "./LockScreen.svelte";
 import { watchLock } from "./state.svelte.ts";
 import type { LockProps } from "./types.ts";
@@ -19,35 +20,29 @@ const {
 }: LockProps = $props();
 
 const defaults = getDefaults();
-const current = watchLock(() => ({ after, maxAge, setup }));
+const policy = $derived({ after, maxAge, setup });
+const current = watchLock(() => policy);
 const locked = $derived(current.status !== "unlocked");
 
-// The records that were unlocked while this content existed. After an account change or a reset,
-// the next user must not find the last one's input.
-let unlockedRecords = $state<string>();
+// The records that this content was created for. After an account change or a reset, the next user
+// must not find the last one's input.
+let unlockedFor = $state<number>();
 $effect(() => {
-  if (!locked) unlockedRecords = defaults.records;
-  else if (current.status === "setup" || unlockedRecords !== defaults.records) {
-    unlockedRecords = undefined;
-  }
+  if (!locked) unlockedFor = current.generation;
+  else if (current.status === "setup") unlockedFor = undefined;
 });
-
-// Left out on the server, where a strict Content Security Policy blocks style attributes.
-const display = $derived(typeof window === "undefined" ? undefined : locked ? "none" : "contents");
+const isKept = $derived(
+  keepMounted &&
+    unlockedFor !== undefined &&
+    (current.status === "pending" || unlockedFor === current.generation),
+);
 </script>
 
-<!--
-  Svelte keeps removed content on the page until its global transitions end, so the wrapper hides it
-  at once. The key block does the same for local transitions, and stops an ending transition from
-  being reversed for another account.
--->
-<div inert={locked} style:display>
-  {#if !locked || (keepMounted && unlockedRecords === defaults.records)}
-    {#key defaults.records}
-      {@render children?.()}
-    {/key}
-  {/if}
-</div>
+{#if !locked || isKept}
+  {#key current.generation}
+    <LockContent {policy} generation={current.generation} {children} />
+  {/key}
+{/if}
 {#if current.status === "pending"}
   <div aria-busy="true"></div>
 {:else if locked}
