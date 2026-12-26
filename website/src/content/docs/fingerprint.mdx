@@ -1,0 +1,54 @@
+---
+title: Use the fingerprint or face sensor in a web app
+description: Add fingerprint or face unlock to a React, Vue, Svelte or Angular web app. What a website can do with Touch ID, Face ID and Windows Hello, with code.
+sidebar:
+  label: Fingerprint and face
+---
+
+import Demo from "../../components/Demo.astro";
+import Example from "../../components/Example.astro";
+
+Yes, a website can ask for a fingerprint or a face. It does not read the sensor itself. It asks the browser, the device checks the person, and your code learns only whether it worked.
+
+<Demo name="section" hint="Set it up, press Lock now, then unlock it with your finger, face or PIN." />
+
+The browser feature behind it is called WebAuthn. UnlockKit wraps it in one component, so you need no sensor code, no native app and no server.
+
+## Hide something until the user unlocks
+
+<Example name="section" />
+
+## Ask before a function runs
+
+`confirm()` asks for the fingerprint, face or PIN, and answers `true` or `false`.
+
+<Example name="action" />
+
+## Which sensor is used?
+
+The device decides, and your code stays the same:
+
+| Device | What the user sees |
+| --- | --- |
+| iPhone and iPad | Face ID or Touch ID |
+| Mac | Touch ID or the password |
+| Android | Fingerprint or screen lock, and face unlock on some phones |
+| Windows | Windows Hello: face, fingerprint or PIN |
+
+Without a working sensor, the device normally offers its PIN or password. [Browser support](../browser-support/) lists what you need and what has been tested.
+
+## What a website cannot do
+
+- **Get the fingerprint or the picture of the face.** They never leave the device.
+- **Ask for a fingerprint only.** The user may choose the PIN.
+- **Know which finger or whose face it was.** Everyone who can unlock the device can pass.
+
+## Is this a login?
+
+Not with UnlockKit. It hides the screen of someone who is already signed in. To sign people in with a fingerprint or a face, you need passkeys and a server. [Login or lock?](../lock-or-login/) helps you choose.
+
+## Related
+
+- [React](../react/), [Vue](../vue/), [Svelte](../svelte/) or [Angular](../angular/)
+- [Lock after inactivity](../examples/idle-timeout/)
+- [Test Face ID and passkey unlock](../testing/)
