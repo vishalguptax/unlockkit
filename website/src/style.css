@@ -726,3 +726,10 @@ footer {
       border-radius 250ms;
   }
 }
+/* No sideways scrolling: a keyboard could not reach it. */
+@media (max-width: 640px) {
+  .editor pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
