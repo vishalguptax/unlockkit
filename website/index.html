@@ -3,187 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffd21f">
-<title>UnlockKit: lock screen and app lock for React, Vue, Svelte and Angular</title>
-<meta name="description" content="A lock screen for web apps. Lock a number, a page, the whole app or a single action, and open it with Face ID, Touch ID, Windows Hello or a device PIN.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2316130f'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23fff'/%3E%3Ccircle cx='19' cy='17' r='6' fill='%2316130f'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="light dark">
+<title>UnlockKit: a lock screen for React, Vue, Svelte and Angular apps</title>
+<meta name="description" content="Lock part of a page, a route, the whole app or a single action. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%23e2562b' stroke-width='2.6'/%3E%3Crect x='4' y='11' width='16' height='11' rx='2.5' fill='%23e2562b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..650&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="logo" href="#main">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg>
+    UnlockKit
+  </a>
+  <nav aria-label="Main">
+    <a href="#examples">Examples</a>
+    <a href="https://github.com/vishalguptax/unlockkit">GitHub</a>
+  </nav>
+</header>
 <main id="main">
-
-<section class="hero" id="top">
-  <header class="nav">
-    <a class="logo" href="#top">Unl<i class="eye"></i>ckKit</a>
-    <nav aria-label="Main">
-      <a href="#anything">Examples</a>
-      <a class="wide-only" href="#install">Install</a>
-      <a href="https://github.com/vishalguptax/unlockkit">GitHub</a>
-    </nav>
-  </header>
-  <div class="opening">
-    <div class="pitch">
-      <h1>
-        <span class="sr">Nosy people hate this component</span>
-        <span aria-hidden="true">N<i class="eye"></i>sy<br>pe<i class="eye"></i>ple<br>hate this<br>c<i class="eye"></i>mp<i class="eye"></i>nent</span>
-      </h1>
-      <p>UnlockKit is a lock screen for web apps. Wrap something private in <code>&lt;Lock&gt;</code>. When you walk away, it shuts. Your face, fingerprint or device PIN opens it.</p>
-      <button class="install" type="button" data-copy="npm install unlockkit"><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
+  <section class="hero">
+    <div>
+      <h1>A lock screen for your web app</h1>
+      <p>Wrap anything private in <code>&lt;Lock&gt;</code>. It closes when people walk away, and opens with Face ID, Touch ID, Windows Hello or the device PIN.</p>
+      <button class="install" type="button" id="copy"><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
+      <p class="frameworks">For React, Vue, Svelte and Angular</p>
     </div>
-    <div class="scene">
-      <div class="snoops" aria-hidden="true">
-        <div class="snoop tall"><i class="eye"></i><i class="eye"></i></div>
-        <div class="snoop round"><i class="eye"></i></div>
-        <div class="snoop wide"><i class="eye"></i><i class="eye"></i></div>
-      </div>
+    <div class="demo">
       <div class="card" id="app"></div>
-      <div id="controls"></div>
+      <div class="caption" id="caption"></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="anything" id="anything">
-  <div class="steps" id="steps">
-    <h2>Put it around anything</h2>
-  </div>
-  <div class="stage">
-    <div class="lurkers" aria-hidden="true">
-      <div class="snoop tall"><i class="eye"></i><i class="eye"></i></div>
-      <div class="snoop round"><i class="eye"></i></div>
-      <div class="snoop wide"><i class="eye"></i><i class="eye"></i></div>
-    </div>
-    <div class="mock" id="mock" data-step="0" aria-hidden="true">
-      <div class="mock-nav" data-part="nav"><b>Tidepool</b><span>Home</span><span class="on">Billing</span><span>Team</span><span>Settings</span></div>
-      <div class="mock-page" data-part="page">
-        <div class="mock-top"><h4>Billing</h4><span class="clock"><i></i><em>2:00</em></span></div>
-        <div class="mock-balance"><small>Balance</small><strong data-part="number">$48,210.77</strong></div>
-        <div class="mock-table" data-part="section">
-          <small>Payouts</small>
-          <p><span>Dana Whitlock</span><b>$3,900.00</b></p>
-          <p><span>Imre Kovacs</span><b>$4,150.00</b></p>
-          <p><span>Lucía Ferrer</span><b>$2,780.00</b></p>
-        </div>
-        <button type="button" tabindex="-1" data-part="action">Delete project</button>
+  <section class="examples" id="examples">
+    <h2>Lock what you need</h2>
+    <div class="picker">
+      <fieldset class="cases" id="cases" aria-label="What to lock"></fieldset>
+      <div class="code">
+        <fieldset class="frameworks-bar" id="frameworks" aria-label="Framework"></fieldset>
+        <pre><code id="sample"></code></pre>
       </div>
-      <div class="frame"><i class="eye"></i><i class="eye"></i></div>
-      <div class="ask"><b>Delete Tidepool?</b><span>Look at your device to confirm.</span><i class="face"></i></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="wall" id="wall">
-  <div class="wall-copy">
-    <h2>Go on. Catch a secret.</h2>
-    <p>You are the nosy one now. Everything is open until you get close.</p>
-    <p class="score"><b id="score">0</b> secrets caught</p>
-  </div>
-  <div class="secrets" id="secrets" aria-hidden="true"></div>
-  <div class="gaze" id="gaze" aria-hidden="true"><i class="eye"></i></div>
-</section>
-
-<section class="keys">
-  <h2>The key is already on them</h2>
-  <p>No new password to forget. UnlockKit asks the device, the device asks its owner, and only a yes or a no comes back.</p>
-  <div class="ways">
-    <figure>
-      <svg viewBox="0 0 240 240" aria-hidden="true">
-        <path class="fill" d="M120 34c50 0 74 34 74 82 0 56-34 92-74 92s-74-36-74-92c0-48 24-82 74-82z"/>
-        <path d="M22 62V22h40M178 22h40v40M218 178v40h-40M62 218H22v-40"/>
-        <path d="M92 96v14M148 96v14M121 98v32h-9M90 158c18 17 42 17 60 0"/>
-        <path class="scan" d="M18 120h204"/>
-      </svg>
-      <figcaption>A face</figcaption>
-    </figure>
-    <figure>
-      <svg viewBox="0 0 240 240" aria-hidden="true">
-        <circle class="fill" cx="120" cy="120" r="104"/>
-        <g class="print">
-          <path pathLength="1" d="M58 150c-10-54 14-96 62-96 44 0 68 32 66 82"/>
-          <path pathLength="1" d="M80 172c-14-48-2-92 40-92 32 0 44 26 42 60-1 16-5 30-10 40"/>
-          <path pathLength="1" d="M104 190c-12-30-20-84 16-84 24 0 20 34 16 52-3 14-7 26-12 36"/>
-          <path pathLength="1" d="M120 132c0 18-1 32-4 44"/>
-        </g>
-      </svg>
-      <figcaption>A finger</figcaption>
-    </figure>
-    <figure>
-      <svg viewBox="0 0 240 240" aria-hidden="true">
-        <rect class="fill" x="20" y="62" width="200" height="116"/>
-        <g class="pin"><circle cx="58" cy="120" r="14"/><circle cx="99" cy="120" r="14"/><circle cx="141" cy="120" r="14"/><circle cx="182" cy="120" r="14"/></g>
-      </svg>
-      <figcaption>Or the device PIN</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="install-band" id="install">
-  <div>
-    <svg class="sandwich" viewBox="0 0 520 330" role="img" aria-label="A sandwich. The bread is the Lock component and the filling is your app.">
-      <path class="stick" d="M262 8v170"/>
-      <g class="bun">
-        <path fill="#e59a45" d="M44 142C44 72 128 44 260 44s216 28 216 98z"/>
-        <path fill="#f4b765" d="M72 118c14-38 84-56 188-56 46 0 86 4 116 12-70-4-226-2-304 44z"/>
-        <text x="260" y="118">&lt;Lock&gt;</text>
-      </g>
-      <g class="filling">
-        <path fill="#ffd21f" d="M48 158h424l-58 44h-92l-60 30-60-30h-96z"/>
-        <path fill="#ff4f2e" d="M62 184h396c12 0 18 7 18 17s-6 17-18 17H62c-12 0-18-7-18-17s6-17 18-17z"/>
-        <path fill="#ffb7d5" d="M36 218c18-10 34 10 54 0s34 10 54 0 34 10 54 0 34 10 54 0 34 10 54 0 34 10 54 0 34 10 54 0 32 8 48 0v24c-18 12-36-6-54 4s-36-8-54 2-36-8-54 2-36-8-54 2-36-8-54 2-36-8-54 2-34-8-52 2-34-6-50-4z"/>
-        <text x="260" y="208">your app</text>
-      </g>
-      <g class="base">
-        <path fill="#e59a45" d="M44 252h432v22c0 28-22 42-52 42H96c-30 0-52-14-52-42z"/>
-        <text x="260" y="296">&lt;/Lock&gt;</text>
-      </g>
-    </svg>
-    <h2>Three lines, then lunch</h2>
-    <p>Same component, same behaviour, in all four frameworks. Server rendering included.</p>
-    <ul>
-      <li><b>9.4 kB</b> for React, with every screen</li>
-      <li><b>0</b> dependencies</li>
-      <li><b>0</b> servers. Nothing leaves the device</li>
-    </ul>
-  </div>
-  <div class="code">
-    <div class="tabs" role="tablist" aria-label="Framework" id="tabs"></div>
-    <pre><code id="sample"></code></pre>
-  </div>
-</section>
-
-<section class="honest">
-  <div class="devices" aria-hidden="true">
-    <div class="device laptop"><div><i></i><i></i><i></i><b></b></div></div>
-    <div class="device phone"><div><i></i><i></i><i></i><b></b></div></div>
-    <div class="device tablet"><div><i></i><i></i><i></i><b></b></div></div>
-  </div>
-  <h2>It stops eyes, not hackers</h2>
-  <div>
-    <p>UnlockKit is for the open laptop, the borrowed phone, the shared tablet at the front desk. It takes private things off the screen until the right person is back.</p>
-    <p>It is not a login. Someone who knows the device PIN gets in, and your server still has to check every request.</p>
-  </div>
-</section>
-
-<section class="bye">
-  <h2>Give them nothing to l<i class="eye"></i><i class="eye"></i>k at<span class="sr">look at</span></h2>
-  <button class="install" type="button" data-copy="npm install unlockkit"><code>npm install unlockkit</code><span aria-live="polite">Copy</span></button>
-  <div class="crowd" aria-hidden="true">
-    <div class="snoop tall"><i class="eye"></i><i class="eye"></i></div>
-    <div class="snoop wide"><i class="eye"></i><i class="eye"></i></div>
-    <div class="snoop round"><i class="eye"></i></div>
-    <div class="snoop tall pink"><i class="eye"></i><i class="eye"></i></div>
-    <div class="snoop wide blue"><i class="eye"></i><i class="eye"></i><i class="eye"></i></div>
-  </div>
-</section>
+  <section class="why">
+    <h2>For the moment someone walks away</h2>
+    <p>People stay signed in, then leave the laptop open or hand over the phone. UnlockKit hides what is private until they are back, with no second login.</p>
+    <dl>
+      <div><dt>Removed, not blurred</dt><dd>Locked content leaves the page. There is nothing behind the lock screen to peek at.</dd></div>
+      <div><dt>Every tab at once</dt><dd>Lock one tab and the others follow.</dd></div>
+      <div><dt>No server</dt><dd>Unlocking happens on the device. Nothing is sent anywhere.</dd></div>
+      <div><dt>Small</dt><dd>9.4 kB with React, lock screen included. No dependencies.</dd></div>
+      <div><dt>Works with server rendering</dt><dd>Tested with Next.js, Nuxt and SvelteKit.</dd></div>
+      <div><dt>Stays shut on errors</dt><dd>If anything goes wrong, private content stays hidden.</dd></div>
+    </dl>
+    <p class="limit"><strong>It is not a login.</strong> UnlockKit guards the screen. Anyone who knows the device PIN can open it, and your server still has to check every request.</p>
+  </section>
 </main>
 <footer>
-  <p>MIT license. Built in the open.</p>
-  <p>Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft. UnlockKit is not affiliated with either.</p>
+  <span>MIT license</span>
+  <span>Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft.</span>
 </footer>
-<div class="note" id="note" role="status"></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

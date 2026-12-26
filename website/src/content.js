@@ -1,96 +1,174 @@
-export const samples = [
-  {
-    name: "React",
-    code: `import { Lock } from "unlockkit/react";
+export const frameworks = ["React", "Vue", "Svelte", "Angular"];
 
-<Lock after="5m">
-  <Payslip />
-</Lock>`,
-  },
+/** One code sample per framework, in the order of `frameworks`. */
+export const cases = [
   {
-    name: "Vue",
-    code: `<script setup>
+    title: "Part of a page",
+    text: "A balance, a salary, an API key.",
+    code: [
+      `import { Lock } from "unlockkit/react";
+
+<Lock>
+  <Balance />
+</Lock>`,
+      `<script setup>
 import { Lock } from "unlockkit/vue";
 </script>
 
 <template>
-  <Lock after="5m">
-    <Payslip />
-  </Lock>
+  <Lock><Balance /></Lock>
 </template>`,
-  },
-  {
-    name: "Svelte",
-    code: `<script>
+      `<script>
   import { Lock } from "unlockkit/svelte";
 </script>
 
-<Lock after="5m">
-  <Payslip />
-</Lock>`,
-  },
-  {
-    name: "Angular",
-    code: `import { Lock } from "@unlockkit/angular";
+<Lock><Balance /></Lock>`,
+      `import { Lock } from "@unlockkit/angular";
 
 @Component({
-  imports: [Lock],
-  template: \`<app-payslip *lock="'5m'" />\`,
+  imports: [Lock, Balance],
+  template: \`<app-balance *lock />\`,
 })`,
+    ],
   },
-];
+  {
+    title: "A route",
+    text: "Billing asks first. The rest stays open.",
+    code: [
+      `// app/billing/layout.tsx
+import { Lock } from "unlockkit/react";
 
-/** `part` is the piece of the mock app that the lock moves to. */
-export const steps = [
-  {
-    part: "number",
-    title: "One number",
-    text: "Share your screen in a meeting without sharing your balance.",
-    code: `<Lock>\n  <Balance />\n</Lock>`,
+export default function Layout({ children }) {
+  return <Lock>{children}</Lock>;
+}`,
+      `<!-- pages/billing.vue -->
+<script setup>
+import { Lock } from "unlockkit/vue";
+</script>
+
+<template>
+  <Lock><Billing /></Lock>
+</template>`,
+      `<!-- routes/billing/+layout.svelte -->
+<script>
+  import { Lock } from "unlockkit/svelte";
+  let { children } = $props();
+</script>
+
+<Lock>{@render children()}</Lock>`,
+      `// billing.page.ts
+import { Lock } from "@unlockkit/angular";
+
+@Component({
+  imports: [Lock, Billing],
+  template: \`<app-billing *lock />\`,
+})`,
+    ],
   },
   {
-    part: "section",
-    title: "One section",
-    text: "Salaries, patient notes, API keys. The rest of the page stays usable.",
-    code: `<Lock>\n  <Payouts />\n</Lock>`,
-  },
-  {
-    part: "page",
-    title: "One route",
-    text: "Put it inside any route, with any router. Everyone can open Home. Billing asks first.",
-    code: `// app/billing/layout.tsx\n<Lock>{children}</Lock>`,
-  },
-  {
-    part: "app",
     title: "The whole app",
-    text: "A real lock screen, like the one on a phone. For the tablet at reception, or the laptop at home.",
-    code: `<Lock page>\n  <App />\n</Lock>`,
-  },
-  {
-    part: "action",
-    title: "One function",
-    text: "Nothing is hidden. The function just refuses to run until the right person says yes.",
-    code: `if (await confirm("Delete Tidepool?")) {\n  deleteProject();\n}`,
-  },
-  {
-    part: "page",
-    title: "Or just wait",
-    text: "Two minutes without a touch and it shuts, in every open tab. Or the second they switch tabs. You pick.",
-    code: `<LockConfig after="2m" lockOnHide>`,
-  },
-];
+    text: "A full lock screen, like on a phone.",
+    code: [
+      `import { Lock } from "unlockkit/react";
 
-export const secrets = [
-  ["Offer letter", "$184,000 and a start date"],
-  ["Message from Mum", "Don't tell your sister yet"],
-  ["API key", "sk_live_9fQ2…x81"],
-  ["Lab results", "Iron is low again"],
-  ["Diary, Tuesday", "I think I want to quit"],
-  ["Surprise party", "Saturday at 7, act normal"],
-  ["Bank balance", "$12.40 until Friday"],
-  ["Search history", "is it normal to talk to plants"],
-  ["Performance review", "Needs to reply faster"],
-  ["Shopping list", "Ring, size 6. Champagne"],
-  ["Wi-Fi password", "correcthorse99"],
-  ["Draft email", "Dear landlord, about the wall"],
+<Lock page>
+  <App />
+</Lock>`,
+      `<script setup>
+import { Lock } from "unlockkit/vue";
+</script>
+
+<template>
+  <Lock page><Dashboard /></Lock>
+</template>`,
+      `<script>
+  import { Lock } from "unlockkit/svelte";
+</script>
+
+<Lock page><Dashboard /></Lock>`,
+      `import { Lock } from "@unlockkit/angular";
+
+@Component({
+  imports: [Lock, Dashboard],
+  template: \`
+    <app-dashboard *lock="undefined; page: true" />
+  \`,
+})`,
+    ],
+  },
+  {
+    title: "A function",
+    text: "Runs only after the user confirms it is them.",
+    code: [
+      `import { useConfirm } from "unlockkit/react";
+
+const confirm = useConfirm();
+
+async function onDelete() {
+  if (await confirm("Delete this project?")) {
+    deleteProject();
+  }
+}`,
+      `import { useConfirm } from "unlockkit/vue";
+
+const confirm = useConfirm();
+
+async function onDelete() {
+  if (await confirm("Delete this project?")) {
+    deleteProject();
+  }
+}`,
+      `import { confirm } from "unlockkit/svelte";
+
+async function onDelete() {
+  if (await confirm("Delete this project?")) {
+    deleteProject();
+  }
+}`,
+      `import { injectConfirm } from "@unlockkit/angular";
+
+confirm = injectConfirm();
+
+async onDelete() {
+  if (await this.confirm("Delete this project?")) {
+    this.deleteProject();
+  }
+}`,
+    ],
+  },
+  {
+    title: "After a timeout",
+    text: "After two idle minutes, or when the tab is hidden.",
+    code: [
+      `import { LockConfig } from "unlockkit/react";
+
+<LockConfig after="2m" lockOnHide>
+  <App />
+</LockConfig>`,
+      `<script setup>
+import { LockConfig } from "unlockkit/vue";
+</script>
+
+<template>
+  <LockConfig after="2m" lock-on-hide>
+    <Dashboard />
+  </LockConfig>
+</template>`,
+      `<script>
+  import { LockConfig } from "unlockkit/svelte";
+</script>
+
+<LockConfig after="2m" lockOnHide>
+  <Dashboard />
+</LockConfig>`,
+      `// app.config.ts
+import { provideLock } from "@unlockkit/angular";
+
+export const appConfig = {
+  providers: [
+    provideLock({ after: "2m", lockOnHide: true }),
+  ],
+};`,
+    ],
+  },
 ];
