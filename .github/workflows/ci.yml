@@ -24,7 +24,7 @@ jobs:
           - name: Lint and types
             run: pnpm lint && pnpm typecheck
           - name: Unit tests
-            run: pnpm test
+            run: pnpm --filter unlockkit exec playwright install --with-deps chromium && pnpm test
           - name: Package
             run: pnpm build && pnpm check:package
           - name: End to end, React and Next.js
