@@ -364,6 +364,52 @@ describe("recovery", () => {
   });
 });
 
+describe("markVerified", () => {
+  test("opens content on a device that cannot unlock, until it is idle", async () => {
+    fake.behavior = "unsupported";
+    const onUnlock = vi.fn();
+    const engine = start({ onUnlock });
+    engine.subscribe(() => undefined);
+    await vi.waitFor(() => expect(engine.getStatus()).toBe("unsupported"));
+
+    engine.markVerified();
+    expect(engine.getStatus()).toBe("unlocked");
+    expect(engine.wasVerifiedWithin(MINUTE)).toBe(true);
+    expect(onUnlock).toHaveBeenCalledOnce();
+
+    vi.advanceTimersByTime(5 * MINUTE);
+    expect(engine.getStatus()).toBe("unsupported");
+    expect(engine.getDetails().canRecover).toBe(true);
+  });
+
+  test("replaces an open prompt and clears failed attempts", async () => {
+    const { engine } = await startUnlocked();
+    engine.lock();
+    fake.behavior = "cancel";
+    await engine.unlock();
+    const pending = engine.unlock();
+
+    engine.markVerified();
+
+    expect(await pending).toBe(false);
+    expect(engine.getStatus()).toBe("unlocked");
+    expect(engine.getDetails()).toEqual({ attempts: 0, canRecover: false, error: null });
+  });
+
+  test("setup on an unsupported device reports the reason and opens no prompt", async () => {
+    fake.behavior = "unsupported";
+    const onError = vi.fn();
+    const engine = start({ onError });
+    engine.subscribe(() => undefined);
+    await vi.waitFor(() => expect(engine.getStatus()).toBe("unsupported"));
+    const create = vi.spyOn(navigator.credentials, "create");
+
+    expect(await engine.setup()).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported" }));
+  });
+});
+
 describe("blocked storage", () => {
   test("still works in memory and reports once", async () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {

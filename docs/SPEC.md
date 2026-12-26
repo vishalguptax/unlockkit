@@ -204,17 +204,19 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 
 `after`, `maxAge` and `setup` from above as defaults, plus:
 
-| Option               | Type                           | Default                         | Meaning                                                                        |
-| -------------------- | ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------ |
-| `appName`            | `string`                       | `document.title`, then hostname | Name shown during setup                                                        |
-| `accountId`          | `string`                       | `"default"`                     | Opaque ID that separates people sharing a browser. Do not use an email address |
-| `rpId`               | `string`                       | Current hostname                | WebAuthn relying party ID                                                      |
-| `lockOnHide`         | `boolean`                      | `false`                         | Lock when the tab becomes hidden                                               |
-| `persist`            | `"local" \| "memory"`          | `"local"`                       | `memory` requires unlock on every page load, separately in each tab            |
-| `text`               | `Partial<LockText>`            | English                         | Override any visible text                                                      |
-| `onRecover`          | `() => void \| Promise<void>`  | none                            | Send the user to normal login                                                  |
-| `onLock`, `onUnlock` | `() => void`                   | none                            | Notifications                                                                  |
-| `onError`            | `(error: UnlockError) => void` | none                            | Failures, including cancelled prompts                                          |
+| Option               | Type                                   | Default                         | Meaning                                                                                                     |
+| -------------------- | -------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `appName`            | `string`                               | `document.title`, then hostname | Name shown during setup                                                                                     |
+| `accountId`          | `string`                               | `"default"`                     | Opaque ID that separates people sharing a browser. Do not use an email address                              |
+| `rpId`               | `string`                               | Current hostname                | WebAuthn relying party ID                                                                                   |
+| `lockOnHide`         | `boolean`                              | `false`                         | Lock when the tab becomes hidden                                                                            |
+| `persist`            | `"local" \| "memory"`                  | `"local"`                       | `memory` requires unlock on every page load, separately in each tab                                         |
+| `text`               | `Partial<LockText>`                    | English                         | Override any visible text                                                                                   |
+| `screen`             | Same as on `Lock`                      | Built-in                        | Default lock screen for every `Lock`                                                                        |
+| `confirmScreen`      | Render prop, slot, snippet or template | Built-in                        | Custom content for the `confirm()` dialog. Receives `{ message, actionLabel, needsSetup, approve, cancel }` |
+| `onRecover`          | `() => void \| Promise<void>`          | none                            | Send the user to normal login                                                                               |
+| `onLock`, `onUnlock` | `() => void`                           | none                            | Notifications                                                                                               |
+| `onError`            | `(error: UnlockError) => void`         | none                            | Failures, including cancelled prompts                                                                       |
 
 - A page has one active config. A second `LockConfig` logs a development warning and is ignored.
 - A missing `onRecover` logs one development warning.
@@ -222,14 +224,15 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 
 ### 4.7 `useLock()` result
 
-| Member     | Meaning                                                                    |
-| ---------- | -------------------------------------------------------------------------- |
-| `status`   | See section 5.1                                                            |
-| `isLocked` | `status !== "unlocked"`                                                    |
-| `lock()`   | Lock everything now                                                        |
-| `setup()`  | Start setup. Call from a click                                             |
-| `unlock()` | Start verification. Call from a click                                      |
-| `reset()`  | Remove this account's setup and session. Call after the user logs in again |
+| Member           | Meaning                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `status`         | See section 5.1                                                                                                                   |
+| `isLocked`       | `status !== "unlocked"`                                                                                                           |
+| `lock()`         | Lock everything now                                                                                                               |
+| `setup()`        | Start setup. Call from a click                                                                                                    |
+| `unlock()`       | Start verification. Call from a click                                                                                             |
+| `reset()`        | Remove this account's setup and session. Call after the user logs in again                                                        |
+| `markVerified()` | Start a session without the device. Call only after the server confirmed a fresh login, never because an old token is still valid |
 
 `useLock()` uses the global defaults, not the settings of a surrounding `<Lock>`.
 
@@ -399,6 +402,7 @@ Known platform constraints to document:
 - Show it immediately on unsupported devices and when the credential record is malformed.
 - It calls `onRecover`. Without `onRecover`, explain that the app has no recovery set up.
 - After a successful login the app calls `reset()`, and the user sets up unlock again.
+- On a device that cannot unlock, setting up again is impossible. The app calls `markVerified()` after its server confirms the login. Content opens and then follows the same time limits.
 - Recovery alone MUST NOT unlock content.
 - Apps SHOULD call `lock()` at logout.
 
@@ -522,8 +526,8 @@ Size budgets, minified and gzipped, excluding the framework:
 
 | Entry                             | Limit |
 | --------------------------------- | ----- |
-| Core                              | 4 kB  |
-| Any adapter including built-in UI | 8 kB  |
+| Core                              | 6 kB  |
+| Any adapter including built-in UI | 10 kB |
 
 Code: named exports, small modules, no commented-out code. Comments explain why. Conventional Commits, and one Changeset per user-visible change.
 
@@ -750,20 +754,22 @@ These need the owner's accounts, devices or judgement:
 
 ## 15. Decisions
 
-| #   | Decision                                          | Reason                                                                                                       |
-| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 1   | One `<Lock>` for app, page, section and component | One idea to learn                                                                                            |
-| 2   | No custom PIN                                     | The device already provides a fallback, and a second secret adds risk. `onRecover` covers the rest           |
-| 3   | Hidden until setup by default                     | Showing content inside `<Lock>` would be surprising                                                          |
-| 4   | Derived status with a longest-idle-gap record     | Prevents self-unlocking with different time limits                                                           |
-| 5   | `storage` events instead of BroadcastChannel      | State is already in `localStorage`; one mechanism is enough                                                  |
-| 6   | No local signature check                          | It would suggest protection that does not exist                                                              |
-| 7   | Built-in UI written once in plain DOM             | Avoids four drifting copies                                                                                  |
-| 8   | Angular in its own package                        | Different build format and TypeScript range                                                                  |
-| 9   | All four frameworks in 1.0, React built first     | Owner's decision on 2026-12-26. React goes first so API problems surface before the other adapters copy them |
-| 10  | ESM only                                          | Simpler and smaller; supported by current toolchains                                                         |
-| 11  | A malformed credential record locks content       | Treating it as absent would reveal content that uses optional setup                                          |
-| 12  | `confirm()` does not unlock content               | Approving one action should not reveal everything on the page                                                |
+| #   | Decision                                               | Reason                                                                                                                              |
+| --- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | One `<Lock>` for app, page, section and component      | One idea to learn                                                                                                                   |
+| 2   | No custom PIN                                          | The device already provides a fallback, and a second secret adds risk. `onRecover` covers the rest                                  |
+| 3   | Hidden until setup by default                          | Showing content inside `<Lock>` would be surprising                                                                                 |
+| 4   | Derived status with a longest-idle-gap record          | Prevents self-unlocking with different time limits                                                                                  |
+| 5   | `storage` events instead of BroadcastChannel           | State is already in `localStorage`; one mechanism is enough                                                                         |
+| 6   | No local signature check                               | It would suggest protection that does not exist                                                                                     |
+| 7   | Built-in UI written once in plain DOM                  | Avoids four drifting copies                                                                                                         |
+| 8   | Angular in its own package                             | Different build format and TypeScript range                                                                                         |
+| 9   | All four frameworks in 1.0, React built first          | Owner's decision on 2026-12-26. React goes first so API problems surface before the other adapters copy them                        |
+| 10  | ESM only                                               | Simpler and smaller; supported by current toolchains                                                                                |
+| 11  | A malformed credential record locks content            | Treating it as absent would reveal content that uses optional setup                                                                 |
+| 12  | `confirm()` does not unlock content                    | Approving one action should not reveal everything on the page                                                                       |
+| 13  | `markVerified()` instead of a built-in PIN or password | Any login method works, and no second secret is stored. Without it, devices with no authenticator could never open required content |
+| 14  | Size limits of 6 kB and 10 kB                          | The engine alone measured 4.1 kB. Cutting checks to save about 1 kB is not worth it                                                 |
 
 ## 16. References
 

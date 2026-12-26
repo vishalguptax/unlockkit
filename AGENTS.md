@@ -44,7 +44,7 @@ UnlockKit: a privacy lock for web apps. Wrap content in `<Lock>` and it stays hi
 
 - Ask policy: kickoff only, non-trivial work
 - Default mode: Standard. Use Strict for spec Phase 1 (core), because a bug there can reveal locked content
-- Execution: single session; offer sub-agents when slices are independent
+- Execution: single session; parallel sub-agents approved for the Vue, Svelte and Angular adapters; offer them for other independent slices
 - Verification: final gate
 - Always ask before: destructive commands, deleting files, dependency changes, public API changes, pushing
 

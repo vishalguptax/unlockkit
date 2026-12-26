@@ -44,6 +44,8 @@ export interface Engine {
   wasVerifiedWithin(ms: number): boolean;
   hasCredential(): boolean;
   checkSupport(): Promise<UnlockError | null>;
+  /** Starts a session without the device, after the app's server confirmed a fresh login. */
+  markVerified(): void;
   lock(): void;
   reset(): void;
   recover(): Promise<void>;
@@ -122,10 +124,8 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   function getStatus(policy: LockPolicy = {}): LockStatus {
     // Parsed first, so an invalid duration throws in every state.
     const limits = toPolicy(policy);
-    if (store.readCredential() !== null) {
-      if (hasCredential() && isSessionValid(limits)) return "unlocked";
-      return openPrompts > 0 ? "verifying" : "locked";
-    }
+    if (isSessionValid(limits)) return "unlocked";
+    if (store.readCredential() !== null) return openPrompts > 0 ? "verifying" : "locked";
     if ((policy.setup ?? config.setup) === "optional") return "unlocked";
     if (openPrompts > 0) return "verifying";
     if (supportError === undefined) return "pending";
@@ -280,6 +280,7 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   }
 
   async function createCredential(signal: AbortSignal): Promise<void> {
+    if (supportError) throw supportError;
     const rpId = config.rpId ?? window.location.hostname;
     const appName = config.appName || document.title || window.location.hostname;
     const id = await authenticator.create({ rpId, appName, signal });
@@ -326,7 +327,6 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   }
 
   function wasVerifiedWithin(ms: number): boolean {
-    if (!hasCredential()) return false;
     const unlockedAt = isSessionValid(toPolicy({})) ? store.readSession().verifiedAt : null;
     const latest = Math.max(unlockedAt ?? 0, confirmedAt ?? 0);
     const elapsed = window.Date.now() - latest;
@@ -336,6 +336,13 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   function lock(): void {
     confirmedAt = null;
     store.writeSession({ verifiedAt: null });
+    refresh();
+  }
+
+  function markVerified(): void {
+    stopPrompts();
+    startSession();
+    setDetails(supportError ?? null, 0);
     refresh();
   }
 
@@ -389,6 +396,7 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     wasVerifiedWithin,
     hasCredential,
     checkSupport,
+    markVerified,
     lock,
     reset,
     async recover() {

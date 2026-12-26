@@ -27,22 +27,22 @@ Plan 002. Its last item (green CI on GitHub) waits for the repository; the same 
 5. WebAuthn: support detection, setup and unlock options, six response checks, prompt replacement, `signalUnknownCredential`.
 6. Errors: every browser error to its code.
 7. `createLock`: derived status, stable snapshots, setup, unlock, lock, reset, destroy, attempts and recovery.
-8. Confirm queue: order, `within`, `signal`, setup inside confirm.
+8. `markVerified()`, then the confirm queue: order, `within`, `signal`, setup inside confirm. The public `createLock` ships with the dialog in Phase 2.
 9. `unlockkit/testing`: approve, cancel, fail, unsupported.
 10. Virtual authenticator run, browser target check, size and coverage.
 
-Gate: section 9.1 complete, at least 95% branch coverage in core, at most 4 kB.
+Gate: section 9.1 complete, at least 95% branch coverage in core, at most 6 kB.
 
 ### Phase 2: UI and React
 1. CSP experiment in three engines; its result decides how styles ship.
 2. Setup, lock and unsupported screens; theming, light and dark, reduced motion, right-to-left, `text` overrides.
 3. Confirm dialog: native modal, focus return, Escape.
 4. `Lock`: `after`, `maxAge`, `setup`, `keepMounted`, `page`, `screen`.
-5. `LockConfig`, `useLock`, `useConfirm`, development warnings.
+5. `LockConfig` with app-wide `screen` and `confirmScreen`, `useLock`, `useConfirm`, development warnings.
 6. React 18, 19, StrictMode and React Compiler.
 7. Next.js App Router fixture: no locked content in HTML, clean hydration.
 
-Gate: sections 9.2 and 9.3 for React, no serious axe findings, at most 8 kB.
+Gate: sections 9.2 and 9.3 for React, no serious axe findings, at most 10 kB.
 
 ### Phase 3: Vue and Svelte
 1. Vue adapter and Nuxt fixture.
@@ -107,7 +107,10 @@ Gate: no open critical or high findings. 1.0 is published only after the owner's
 
 **D4. Order and scope of 1.0.** All four frameworks ship in 1.0. The Phase 3 demand check and the stop for review after each phase are removed. Phases are renumbered as above.
 
+**D5. Additions approved on 2026-12-26.** `markVerified()` (Phase 1), app-wide `screen` and `confirmScreen` (Phase 2, then every adapter), size limits of 6 kB and 10 kB, and parallel agents for Vue, Svelte and Angular once React passes its gate. A built-in PIN or password was rejected.
+
 ## No-Gos
+- A PIN or password screen, stored or checked by this package.
 - Anything in the spec's "Not in v1" list, including server-verified unlock, which stays first for v1.1.
 - Claiming device support without a recorded result.
 
@@ -115,7 +118,7 @@ Gate: no open critical or high findings. 1.0 is published only after the owner's
 
 | Risk | Decision |
 |---|---|
-| Core over 4 kB, or adapter over 8 kB | Bound: checked from Phase 0. Cut code before asking to change the budget |
+| Core over 6 kB, or adapter over 10 kB | Bound: checked from Phase 0. Cut code before asking to change the budget |
 | Constructable stylesheet blocked by strict CSP | Spike: first slice of Phase 2. Fallback is `unlockkit/styles.css` |
 | API problem found late, after four adapters | Patch: shared behaviour list, and React finished before the others start |
 | Virtual authenticator passes but real devices fail | Bound: no 1.0 before device results |
@@ -126,3 +129,4 @@ Gate: no open critical or high findings. 1.0 is published only after the owner's
 - 2026-12-26: scope set to all four frameworks in one run. Coverage checked against every spec section.
 - 2026-12-26: Phase 0 passes in a fresh local clone; GitHub CI not verified (no repository yet). Security review of CI: gate workflow split so labels start a new run. Still needed on GitHub: the `gate-change-ok` label and owner review for `.github` and `.agent-kit`.
 - 2026-12-26: Phase 1 durations, timing, storage, WebAuthn and engine built. Added beyond the spec: a session is ended when the clock moves back, so it cannot reopen later. Core size is at its 4 kB limit before the confirm queue.
+- 2026-12-26: `markVerified()` and the confirm queue built. Setup, unlock, confirm, unrecognised user, deleted passkey and wrong domain verified with Chromium's virtual authenticator. Core measures 4.4 kB of 6 kB. Not verified: real devices; browser targets in Firefox and WebKit.
