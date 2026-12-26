@@ -11,7 +11,7 @@ A lock screen for web apps. Hide private content until the user unlocks it with 
 
 [Try it live](https://unlockkit.vishalg.in/) · [Documentation](https://unlockkit.vishalg.in/get-started/) · [Examples](https://unlockkit.vishalg.in/examples/)
 
-- **Small.** 9.4 kB with React, 9.5 with Vue, 9.8 with Svelte, 10.7 with Angular, compressed. No dependencies.
+- **Small.** Under 10 kB with React, Vue or Svelte, and under 11 kB with Angular, compressed. No dependencies.
 - **No server.** It uses the browser's WebAuthn. Fingerprints and faces never leave the device, and no app can read them.
 - **Really hidden.** Locked content is taken off the page, not blurred.
 - **Every tab.** All open tabs of your app lock and unlock together.
