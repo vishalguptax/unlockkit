@@ -7,7 +7,7 @@
 
 A lock screen for web apps. Hide private content until the user unlocks it with Face ID, Touch ID, Windows Hello or the device PIN. For React, Vue, Svelte and Angular.
 
-![An account balance locks after a few idle seconds and opens again with Unlock](https://raw.githubusercontent.com/vishalguptax/unlockkit/main/.github/demo.webp)
+![An account balance is locked with one click, and opens again with Unlock](https://raw.githubusercontent.com/vishalguptax/unlockkit/main/.github/demo.webp)
 
 [Try it live](https://unlockkit.vishalg.in/) · [Documentation](https://unlockkit.vishalg.in/get-started/) · [Examples](https://unlockkit.vishalg.in/examples/)
 
