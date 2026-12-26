@@ -5,43 +5,15 @@ sidebar:
   label: AI agents
 ---
 
-import { TabItem, Tabs } from "@astrojs/starlight/components";
-
 Coding agents often guess at a new package. Give yours the facts first, in one of two ways.
 
 ## Install the skill
 
-The skill is one short file with the API, the rules and the common mistakes. Run this in your project's folder:
+The skill is one short file with the API, the rules and the common mistakes. You can use it with Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and other agents that support skills. Run this in your project's folder, and choose your agent:
 
-<Tabs>
-  <TabItem label="Claude Code">
-    ```sh
-    npx skills add vishalguptax/unlockkit --skill unlockkit --agent claude-code
-    ```
-  </TabItem>
-  <TabItem label="Codex">
-    ```sh
-    npx skills add vishalguptax/unlockkit --skill unlockkit --agent codex
-    ```
-  </TabItem>
-  <TabItem label="Cursor">
-    ```sh
-    npx skills add vishalguptax/unlockkit --skill unlockkit --agent cursor
-    ```
-  </TabItem>
-  <TabItem label="GitHub Copilot">
-    ```sh
-    npx skills add vishalguptax/unlockkit --skill unlockkit --agent github-copilot
-    ```
-  </TabItem>
-  <TabItem label="Gemini CLI">
-    ```sh
-    npx skills add vishalguptax/unlockkit --skill unlockkit --agent gemini-cli
-    ```
-  </TabItem>
-</Tabs>
-
-For another agent, leave out `--agent` and choose from the list.
+```sh
+npx skills add vishalguptax/unlockkit --skill unlockkit
+```
 
 Then ask for what you want, in your own words:
 
