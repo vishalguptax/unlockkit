@@ -28,8 +28,18 @@ export function showDialog(
     clean = fill(dialog);
   } else {
     const id = nextId();
-    const title = element(document, "h2", { class: "uk-title", id });
-    const hint = element(document, "p", { class: "uk-hint", id: `${id}-hint` });
+    const title = element(document, "h2", {
+      class: "uk-title",
+      id,
+      // Focus starts here, so a long message opens at its beginning.
+      tabindex: "-1",
+      autofocus: "",
+    });
+    const hint = element(document, "p", {
+      class: "uk-hint",
+      id: `${id}-hint`,
+      role: "status",
+    });
     const cancel = element(document, "button", {
       class: "uk-button",
       type: "button",
@@ -43,6 +53,7 @@ export function showDialog(
     cancel.addEventListener("click", request.cancel);
     approve.addEventListener("click", () => {
       approve.setAttribute("aria-disabled", "true");
+      hint.textContent = text.verifying;
       request.approve();
     });
     dialog.setAttribute("aria-labelledby", id);

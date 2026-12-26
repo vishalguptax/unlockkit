@@ -1,6 +1,9 @@
+/**
+ * Class selectors, so resets such as Tailwind's do not flatten the screens. No `color-scheme` here:
+ * the screens must follow the page, which can differ from the system.
+ */
 export const css = `
-:where(.uk-screen, .uk-dialog) {
-  color-scheme: light dark;
+.uk-screen, .uk-dialog {
   --_bg: var(--uk-bg, light-dark(#fff, #17181c));
   --_fg: var(--uk-fg, light-dark(#17181c, #f4f4f6));
   --_muted: var(--uk-muted, light-dark(#5b5e68, #a9acb8));
@@ -11,47 +14,59 @@ export const css = `
   background: var(--_bg);
   color: var(--_fg);
   font: 400 1rem/1.5 var(--uk-font, system-ui, sans-serif);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
 }
 @supports not (color: light-dark(#000, #fff)) {
-  :where(.uk-screen, .uk-dialog) {
+  .uk-screen, .uk-dialog {
     --_bg: var(--uk-bg, #fff);
     --_fg: var(--uk-fg, #17181c);
     --_muted: var(--uk-muted, #5b5e68);
     --_accent: var(--uk-accent, #17181c);
     --_accent-fg: var(--uk-accent-fg, #fff);
   }
-  @media (prefers-color-scheme: dark) {
-    :where(.uk-screen, .uk-dialog) {
-      --_bg: var(--uk-bg, #17181c);
-      --_fg: var(--uk-fg, #f4f4f6);
-      --_muted: var(--uk-muted, #a9acb8);
-      --_accent: var(--uk-accent, #f4f4f6);
-      --_accent-fg: var(--uk-accent-fg, #17181c);
-    }
+}
+@supports (color: color(from red xyz-d65 x y z)) {
+  .uk-screen, .uk-dialog {
+    --_light: clamp(0, (0.179 - y) * 1000, 1);
+    --_accent-fg: var(--uk-accent-fg, color(from var(--_accent) xyz-d65
+      calc(var(--_light) * 0.9505) var(--_light) calc(var(--_light) * 1.089)));
   }
 }
-:where(.uk-screen) {
+.uk-screen {
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-items: start;
   min-block-size: 14rem;
   padding: 1.5rem;
   border-radius: var(--_radius);
   text-align: center;
 }
-:where(.uk-screen[data-page]) {
+.uk-page {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   overflow: auto;
-  border-radius: 0;
 }
-:where(.uk-panel) { max-inline-size: 22rem; }
-:where(.uk-title) { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
-:where(.uk-title:focus) { outline: none; }
-:where(.uk-hint) { margin: 0.5rem 0 1.25rem; color: var(--_muted); }
-:where(.uk-status) { margin: 0.75rem 0 0; min-block-size: 1.5em; color: var(--_muted); }
-:where(.uk-button) {
+.uk-page > .uk-screen { min-block-size: 100%; padding-block-start: max(1.5rem, 30vh); border-radius: 0; }
+.uk-panel { max-inline-size: 22rem; }
+.uk-title, .uk-hint, .uk-status { letter-spacing: inherit; text-transform: inherit; }
+.uk-title { margin: 0; color: inherit; font: inherit; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.uk-title:focus { outline: none; }
+.uk-hint { margin: 0.5rem 0 1.25rem; color: var(--_muted); font: inherit; }
+.uk-status { margin: 0.75rem 0 0; min-block-size: 1.5em; color: var(--_muted); font: inherit; }
+.uk-button[hidden] + .uk-status:empty { margin: 0; min-block-size: 0; }
+.uk-button {
+  inline-size: auto;
   min-block-size: 2.75rem;
+  margin: 0;
   padding: 0.5rem 1.25rem;
   border: 1px solid var(--_accent);
   border-radius: calc(var(--_radius) * 0.75);
@@ -59,27 +74,31 @@ export const css = `
   color: var(--_accent-fg);
   font: inherit;
   font-weight: 600;
+  letter-spacing: inherit;
+  text-transform: inherit;
   cursor: pointer;
 }
-:where(.uk-button[data-quiet]) { border-color: transparent; background: transparent; color: var(--_fg); }
-:where(.uk-button[data-quiet]:hover) { text-decoration: underline; }
-:where(.uk-button:focus-visible) { outline: 3px solid var(--_accent); outline-offset: 3px; }
-:where(.uk-button[aria-disabled="true"]) { opacity: 0.6; cursor: default; }
-:where(.uk-button[hidden]) { display: none; }
-:where(.uk-dialog) {
+.uk-button:hover { box-shadow: 0 0 0 1px var(--_accent); }
+.uk-button[data-quiet] { border-color: transparent; background: transparent; color: var(--_fg); }
+.uk-button[data-quiet]:hover { box-shadow: none; text-decoration: underline; }
+.uk-button:focus-visible { outline: 3px solid var(--_fg); outline-offset: 3px; }
+.uk-button[aria-disabled="true"] { opacity: 0.6; box-shadow: none; cursor: default; }
+.uk-button[hidden], .uk-hint:empty { display: none; }
+.uk-dialog {
   max-inline-size: min(24rem, calc(100vw - 2rem));
+  margin: auto;
   padding: 1.5rem;
   border: 0;
   border-radius: var(--_radius);
   box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.3);
 }
-:where(.uk-dialog)::backdrop { background: rgb(0 0 0 / 0.5); }
-:where(.uk-actions) { display: flex; flex-wrap: wrap; justify-content: end; gap: 0.5rem; }
+.uk-dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+.uk-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 0.75rem; }
 @media (prefers-reduced-motion: no-preference) {
-  :where(.uk-button) { transition: opacity 120ms ease-out; }
+  .uk-button { transition: opacity 120ms ease-out, box-shadow 120ms ease-out; }
 }
 @media (forced-colors: active) {
-  :where(.uk-dialog, .uk-button) { border: 1px solid; }
+  .uk-dialog, .uk-button { border: 1px solid; }
 }
 `;
 
@@ -92,6 +111,6 @@ export function addStyles(document: Document): void {
   styled.add(document);
   const sheet = new defaultView.CSSStyleSheet();
   sheet.replaceSync(css);
-  // First in the list, so the app's own sheets win.
+  // First in the list, so the app's own adopted sheets win.
   document.adoptedStyleSheets = [sheet, ...document.adoptedStyleSheets];
 }

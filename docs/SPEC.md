@@ -195,7 +195,7 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 | `maxAge`      | `Duration \| false`                    | `false`      | Lock this long after the last verification, even if active                                             |
 | `setup`       | `"required" \| "optional"`             | `"required"` | `required`: hidden until the user sets up unlock. `optional`: visible until the user turns the lock on |
 | `keepMounted` | `boolean`                              | `false`      | Keep content in the page but hidden and `inert`. Preserves form input; gives weaker privacy            |
-| `page`        | `boolean`                              | `false`      | Built-in screen fills the viewport instead of the content area                                         |
+| `page`        | `boolean`                              | `false`      | Built-in screen fills the viewport as a modal dialog, so the page behind it cannot be reached          |
 | `screen`      | Render prop, slot, snippet or template | Built-in     | Custom lock screen                                                                                     |
 
 `Duration` is a number of milliseconds or a string such as `"30s"`, `"5m"` or `"1h"`. Minimum is 5 seconds. Invalid values throw a clear error in development and production.
@@ -417,7 +417,8 @@ Known platform constraints to document:
 - Method-neutral default text: "Unlock to continue", "Set up unlock", "Use your device's face, fingerprint or PIN".
 - Build DOM with `textContent`, never `innerHTML`.
 - Theme through CSS custom properties: `--uk-bg`, `--uk-fg`, `--uk-muted`, `--uk-accent`, `--uk-accent-fg`, `--uk-radius`, `--uk-font`.
-- Follow light and dark mode and reduced motion. Support right-to-left layout.
+- Follow the page's `color-scheme` (light when it declares none) and reduced motion. Support right-to-left layout.
+- Host page resets such as Tailwind's must not break the screens. With `--uk-accent` alone, button text stays readable.
 - Styles work without a separate CSS import, using a constructable stylesheet. Tested under a strict `style-src 'self'` policy in Chromium, Firefox and WebKit. `unlockkit/styles.css` holds the same rules for apps that prefer an import.
 - Server output is a small neutral placeholder that remains usable without styles.
 

@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { UnlockError } from "../core/errors.ts";
 import { mountScreen, type Screen, type ScreenState } from "./screen.ts";
 
 let container: HTMLElement;
@@ -88,6 +90,23 @@ describe("recovery", () => {
 
     expect(button("Unlock")).toBeUndefined();
     expect(status()).toMatch(/no other way to sign in/);
+    expect(container.querySelector(".uk-hint")?.textContent).toBe("");
+  });
+
+  test("a failed recovery is announced", () => {
+    const error = new UnlockError("unknown", "Recovery failed.");
+    screen.update(state({ status: "unsupported", canRecover: true, error }), { page: false });
+
+    expect(status()).toBe("That didn't work. Try again.");
+  });
+
+  test("a damaged setup offers only recovery, also after a failure", () => {
+    screen.update(state({ canRecover: true }), { page: false });
+    expect(button("Unlock")).toBeUndefined();
+    screen.update(state({ canRecover: true, attempts: 1 }), { page: false });
+
+    expect(button("Unlock")).toBeUndefined();
+    expect(button("Can't unlock? Sign in again")).toBeDefined();
   });
 });
 
@@ -110,6 +129,45 @@ test("a page lock moves focus to its heading once, a section lock never does", (
 
   const { width, height } = container.querySelector(".uk-screen")?.getBoundingClientRect() ?? {};
   expect([width, height]).toEqual([document.documentElement.clientWidth, window.innerHeight]);
+});
+
+test("a page lock keeps the keyboard inside and stays on Escape", async () => {
+  const outside = document.createElement("button");
+  document.body.append(outside);
+  screen.update(state({}), { page: true });
+  await userEvent.keyboard("{Escape}{Escape}");
+  await vi.waitFor(() => expect(container.querySelector("dialog:modal")).not.toBeNull());
+
+  outside.focus();
+  expect(document.activeElement).not.toBe(outside);
+  screen.update(state({}), { page: false });
+  outside.focus();
+  expect(document.activeElement).toBe(outside);
+  outside.remove();
+});
+
+test("a page lock that is not visible does not block the page", async () => {
+  const outside = document.createElement("button");
+  document.body.append(outside);
+  screen.update(state({}), { page: true });
+  container.style.display = "none";
+  await vi.waitFor(() => {
+    outside.focus();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  container.style.display = "";
+  await vi.waitFor(() => expect(container.querySelector("dialog:modal")).not.toBeNull());
+  outside.remove();
+});
+
+test("a page lock fills the viewport inside a transformed parent", () => {
+  container.style.cssText = "transform: scale(1); width: 200px";
+  screen.update(state({}), { page: true });
+
+  expect(container.querySelector(".uk-screen")?.getBoundingClientRect().height).toBe(
+    window.innerHeight,
+  );
 });
 
 test("theme variables apply", () => {

@@ -44,6 +44,15 @@ test("Escape and the cancel button cancel", async () => {
   expect(request.cancel).toHaveBeenCalledTimes(2);
 });
 
+test("starts at the message and announces that it waits", () => {
+  const { dialog, button } = open({ message: "Long message. ".repeat(300) });
+  expect(document.activeElement).toBe(dialog.querySelector("h2"));
+  expect(dialog.scrollTop).toBeLessThan(40);
+
+  button("Confirm")?.click();
+  expect(dialog.querySelector('[role="status"]')?.textContent).toBe("Waiting for your device…");
+});
+
 test("offers setup when it is missing", () => {
   expect(open({ needsSetup: true, actionLabel: "Delete" }).button("Set up")).toBeDefined();
 });
