@@ -21,11 +21,11 @@ import { Lock } from "@unlockkit/angular";
 export class App {}
 ```
 
-UnlockKit is a privacy lock. It is not authentication, and it does not replace your login: anyone with developer tools can get past it, and your server must still check every request. [What it protects](https://vishalguptax.github.io/unlockkit/security/)
+UnlockKit is a privacy lock. It is not authentication, and it does not replace your login: anyone with developer tools can get past it, and your server must still check every request. [What it protects](https://unlockkit.vishalg.in/security/)
 
-- [Angular guide](https://vishalguptax.github.io/unlockkit/angular/)
-- [Examples](https://vishalguptax.github.io/unlockkit/examples/)
-- [All options](https://vishalguptax.github.io/unlockkit/reference/)
+- [Angular guide](https://unlockkit.vishalg.in/angular/)
+- [Examples](https://unlockkit.vishalg.in/examples/)
+- [All options](https://unlockkit.vishalg.in/reference/)
 
 Made by [Vishal Gupta](https://vishalg.in) · [LinkedIn](https://www.linkedin.com/in/vishalgupta26/) · [GitHub](https://github.com/vishalguptax)
 

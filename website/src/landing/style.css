@@ -163,20 +163,16 @@ nav > *:hover {
 }
 
 .logo {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  font-size: 18px;
-  font-weight: 600;
+  position: relative;
 }
 
 .logo svg {
-  width: 22px;
+  transition: transform 700ms var(--ease);
 }
 
-/* The logo opens and closes together with the demo. */
-[data-lock="open"] .logo path {
-  transform: translateY(-3px) rotate(14deg);
+/* The keyhole turns once each time the demo opens or closes. */
+[data-lock="open"] .logo svg {
+  transform: rotate(360deg);
 }
 
 .hero {
@@ -196,7 +192,13 @@ nav > *:hover {
   width: 66%;
   height: 100%;
   color: var(--accent);
-  caret-color: var(--soft);
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--soft) 24%, transparent) 1.2px,
+      transparent 1.7px
+    )
+    0 0 / 22px 22px;
   mask: radial-gradient(ellipse 42% 50% at 58% 50%, #000 25%, transparent);
 }
 
@@ -235,7 +237,8 @@ nav > *:hover {
 .demo::before {
   content: "";
   position: absolute;
-  inset: -30% -26%;
+  inset: -130px -26% -140px;
+  pointer-events: none;
   background:
     radial-gradient(
       closest-side at 62% 38%,
@@ -370,6 +373,7 @@ nav > *:hover {
 }
 
 .caption {
+  position: relative;
   width: fit-content;
   min-height: 32px;
   margin: 22px auto 0;
@@ -770,6 +774,24 @@ footer {
   font-size: 14px;
 }
 
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px 24px;
+  margin-bottom: 14px;
+}
+
+footer nav a {
+  padding: 4px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+footer nav a:hover {
+  text-decoration: underline;
+}
+
 /* Drawings behind the screens. The fade ends exactly at the edges, so nothing looks cut off. */
 .backdrop {
   position: absolute;
@@ -914,6 +936,10 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .timer {
     display: none;
+  }
+
+  .logo svg {
+    transition: none;
   }
 
   .lines article,
@@ -1099,6 +1125,16 @@ footer {
 }
 
 @media (max-width: 860px) {
+  /* The examples are the next thing on the page anyway. */
+  header a[href="#examples"] {
+    display: none;
+  }
+
+  /* The caption needs two lines on a phone in some states. */
+  .demo {
+    min-height: 462px;
+  }
+
   #letters {
     mask: linear-gradient(transparent, #000 5%, transparent 13% 88%, #000 95%, transparent);
   }

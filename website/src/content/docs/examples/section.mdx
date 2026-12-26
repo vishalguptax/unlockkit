@@ -50,6 +50,16 @@ In React, do not put a lock inside a `<p>` either, because it renders a `<div>`.
 - Each lock can close at its own time. After an idle minute the card number is hidden, and a lock with the default time stays open until five minutes.
 - A lock removes its content, so a half-filled form inside it is lost. `keepMounted` keeps the form, but the hidden content then stays in the page.
 
+## Keep the page still
+
+The lock screen and your content usually have different heights, so what is below them moves when the lock opens or closes. Give the place around the lock enough room for both:
+
+```css
+.private {
+  min-height: 16rem; /* the built-in screen needs 14rem */
+}
+```
+
 ## Related
 
 - [Lock one page or route](../route/)

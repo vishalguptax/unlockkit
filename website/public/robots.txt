@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://unlockkit.vishalg.in/sitemap-index.xml

@@ -87,6 +87,6 @@ No one can promise a position in Google. The framework phrases have weak competi
 ## Owner decisions
 
 1. Approve the design and this plan
-2. Address: `vishalguptax.github.io/unlockkit` is free. An own domain costs money, but Google then shows the site's name, and moving later breaks links. Recommended: decide before launch
+2. Address: decided on 2026-12-27, `unlockkit.vishalg.in`, on GitHub Pages
 3. Make the repository public at launch. Free GitHub Pages needs it
 4. Extra npm keywords beyond the spec: `screen-lock`, `lockscreen`, `idle-timeout`, `inactivity`, `fingerprint`, `privacy`, `pwa`, `angular`

@@ -14,4 +14,4 @@ UnlockKit hides content on a device that was left open. These are security probl
 - `confirm()` returns `true` without a verified user
 - one account's unlock opens another account's content
 
-These are known limits, not vulnerabilities: someone with developer tools, a browser extension or a script on the page can get past the lock, and so can someone who knows the device's PIN. [What UnlockKit protects](https://vishalguptax.github.io/unlockkit/security/) explains why.
+These are known limits, not vulnerabilities: someone with developer tools, a browser extension or a script on the page can get past the lock, and so can someone who knows the device's PIN. [What UnlockKit protects](https://unlockkit.vishalg.in/security/) explains why.

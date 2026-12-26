@@ -4,7 +4,7 @@ A lock screen for web apps. Hide private content until the user unlocks it with 
 
 ![An account balance locks after a few idle seconds and opens again with Unlock](https://raw.githubusercontent.com/vishalguptax/unlockkit/main/.github/demo.webp)
 
-[Try it live](https://vishalguptax.github.io/unlockkit/) · [Documentation](https://vishalguptax.github.io/unlockkit/get-started/) · [Examples](https://vishalguptax.github.io/unlockkit/examples/)
+[Try it live](https://unlockkit.vishalg.in/) · [Documentation](https://unlockkit.vishalg.in/get-started/) · [Examples](https://unlockkit.vishalg.in/examples/)
 
 - **Small.** 9.4 kB with React, 9.5 with Vue, 9.8 with Svelte, 10.7 with Angular, compressed. No dependencies.
 - **No server.** It uses the browser's WebAuthn. Fingerprints and faces never leave the device, and no app can read them.
@@ -81,23 +81,23 @@ It does not stop:
 - someone who knows the device's PIN or password
 - reading data that the browser already has. Load sensitive data inside the locked component, after unlocking
 
-The browser and the device choose how to unlock. An app cannot ask for a face only, and the device may accept its PIN instead. [More about security](https://vishalguptax.github.io/unlockkit/security/)
+The browser and the device choose how to unlock. An app cannot ask for a face only, and the device may accept its PIN instead. [More about security](https://unlockkit.vishalg.in/security/)
 
 ## Your framework
 
-|                                  | Import from          | Guide                                                        |
-| -------------------------------- | -------------------- | ------------------------------------------------------------ |
-| React 18 and newer, Next.js      | `unlockkit/react`    | [React](https://vishalguptax.github.io/unlockkit/react/)     |
-| Vue 3.4 and newer, Nuxt          | `unlockkit/vue`      | [Vue](https://vishalguptax.github.io/unlockkit/vue/)         |
-| Svelte 5.15 and newer, SvelteKit | `unlockkit/svelte`   | [Svelte](https://vishalguptax.github.io/unlockkit/svelte/)   |
-| Angular 21 and 22                | `@unlockkit/angular` | [Angular](https://vishalguptax.github.io/unlockkit/angular/) |
+|                                  | Import from          | Guide                                            |
+| -------------------------------- | -------------------- | ------------------------------------------------ |
+| React 18 and newer, Next.js      | `unlockkit/react`    | [React](https://unlockkit.vishalg.in/react/)     |
+| Vue 3.4 and newer, Nuxt          | `unlockkit/vue`      | [Vue](https://unlockkit.vishalg.in/vue/)         |
+| Svelte 5.15 and newer, SvelteKit | `unlockkit/svelte`   | [Svelte](https://unlockkit.vishalg.in/svelte/)   |
+| Angular 21 and 22                | `@unlockkit/angular` | [Angular](https://unlockkit.vishalg.in/angular/) |
 
 ## More
 
-- [All options](https://vishalguptax.github.io/unlockkit/reference/)
-- [When someone cannot unlock](https://vishalguptax.github.io/unlockkit/recovery/)
-- [Your own lock screen](https://vishalguptax.github.io/unlockkit/custom-screen/)
-- [Testing](https://vishalguptax.github.io/unlockkit/testing/)
+- [All options](https://unlockkit.vishalg.in/reference/)
+- [When someone cannot unlock](https://unlockkit.vishalg.in/recovery/)
+- [Your own lock screen](https://unlockkit.vishalg.in/custom-screen/)
+- [Testing](https://unlockkit.vishalg.in/testing/)
 
 ## Browsers and devices
 

@@ -2,14 +2,11 @@ import starlight from "@astrojs/starlight";
 import { defineConfig, fontProviders } from "astro/config";
 import { GITHUB } from "./src/site.ts";
 
-// The free GitHub Pages address. With an own domain, `site` changes and `base` goes away.
-const site = "https://vishalguptax.github.io";
-const base = "/unlockkit";
-
 export default defineConfig({
-  site,
-  base,
+  site: "https://unlockkit.vishalg.in",
   trailingSlash: "always",
+  // The styles are small, and inside the page they do not delay it.
+  build: { inlineStylesheets: "always" },
   // WebAuthn accepts `localhost`, but no IP address.
   server: { host: "localhost", port: 4400 },
   // Downloaded while building and served from this site, so visitors never contact Google.
@@ -36,7 +33,6 @@ export default defineConfig({
     starlight({
       title: "UnlockKit",
       description: "A lock screen for React, Vue, Svelte and Angular apps.",
-      logo: { src: "./src/logo.svg", alt: "" },
       favicon: "/favicon.svg",
       social: [{ icon: "github", label: "GitHub", href: GITHUB }],
       editLink: { baseUrl: `${GITHUB}/edit/main/website/` },
@@ -44,6 +40,7 @@ export default defineConfig({
       components: {
         Head: "./src/components/Head.astro",
         Footer: "./src/components/Footer.astro",
+        SiteTitle: "./src/components/SiteTitle.astro",
       },
       sidebar: [
         { slug: "get-started" },

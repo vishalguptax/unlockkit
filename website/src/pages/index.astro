@@ -2,6 +2,7 @@
 import "../landing/style.css";
 import { Font } from "astro:assets";
 import Credit from "../components/Credit.astro";
+import Logo from "../components/Logo.astro";
 import { AUTHOR, GITHUB } from "../site.ts";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -9,6 +10,17 @@ const home = new URL(base, Astro.site).href;
 const title = "UnlockKit: a lock screen for React, Vue, Svelte and Angular apps";
 const description =
   "Lock a number, a page, the whole app or a single function. Opens with Face ID, Touch ID, Windows Hello or the device PIN. No server, no dependencies.";
+const GUIDES = [
+  ["get-started", "Get started"],
+  ["react", "React"],
+  ["vue", "Vue"],
+  ["svelte", "Svelte"],
+  ["angular", "Angular"],
+  ["examples", "Examples"],
+  ["custom-screen", "Custom screens"],
+  ["security", "Security"],
+  ["reference", "Reference"],
+];
 const facts = {
   "@context": "https://schema.org",
   "@graph": [
@@ -63,10 +75,7 @@ const facts = {
   <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <a class="logo" href="#main">
-    <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8a5 5 0 0 1 10 0v4"/><rect x="4" y="11" width="16" height="11" rx="2.5"/></svg>
-    UnlockKit
-  </a>
+  <a class="logo" href="#main"><Logo /></a>
   <nav aria-label="Main">
     <a href="#examples">Examples</a>
     <a href={`${base}get-started/`}>Docs</a>
@@ -159,6 +168,13 @@ const facts = {
 </main>
 <div class="wordmark" aria-hidden="true"><i></i></div>
 <footer>
+  <nav aria-label="Documentation">
+    {
+      GUIDES.map(([path, name]) => (
+        <a href={`${base}${path}/`}>{name}</a>
+      ))
+    }
+  </nav>
   <Credit />
   <span>MIT license</span>
   <span>Face ID and Touch ID are trademarks of Apple Inc. Windows Hello is a trademark of Microsoft.</span>

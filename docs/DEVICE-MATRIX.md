@@ -21,7 +21,7 @@ Automated tests use a virtual authenticator. They do not show that a real Face I
 
 ## How to test
 
-Open the [home page](https://vishalguptax.github.io/unlockkit/). Its demo uses the device's real unlock when there is one.
+Open the [home page](https://unlockkit.vishalg.in/). Its demo uses the device's real unlock when there is one.
 
 1. **Set up.** Press "Lock it now", then "Set up". The device asks for a face, fingerprint or PIN, and the balance appears.
 2. **Unlock.** Lock it again and unlock.

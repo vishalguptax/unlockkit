@@ -79,11 +79,13 @@ function Caption({ isSimulated }) {
       for (const name of ACTIVITY) removeEventListener(name, restart, { capture: true });
     };
   }, [isLocked]);
-  const wasLocked = useRef(isLocked);
+  const shown = useRef(null);
   useEffect(() => {
-    if (hasStarted.current && wasLocked.current !== isLocked) ripple();
-    wasLocked.current = isLocked;
-  }, [isLocked]);
+    // Nothing runs while the page loads: the first state is not a change.
+    if (status === "pending" || (status === "setup" && shown.current === null)) return;
+    if (shown.current !== null && shown.current !== isLocked) ripple();
+    shown.current = isLocked;
+  }, [status, isLocked]);
 
   const switchMode = () => {
     reset();
@@ -91,6 +93,7 @@ function Caption({ isSimulated }) {
     else sessionStorage.setItem(SIMULATED, "yes");
     location.reload();
   };
+  if (status === "pending" || (status === "setup" && !hasStarted.current)) return null;
   if (!isLocked) {
     return (
       <>

@@ -1,5 +1,4 @@
 import { samples } from "./content.js";
-import { scan } from "./scenery.js";
 
 const $ = (selector) => document.querySelector(selector);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -11,6 +10,7 @@ const mock = $("#window");
 const cover = $(".cover");
 const lines = document.querySelectorAll(".lines article");
 let step = -1;
+let scan = () => {};
 
 function place() {
   const part = mock.querySelector(`[data-part="${PARTS[step]}"]`);
@@ -38,9 +38,22 @@ function onScroll() {
   place();
 }
 addEventListener("scroll", onScroll, { passive: true });
-new ResizeObserver(place).observe(mock);
-onScroll();
-document.fonts.ready.then(place);
+// Also runs once at the start, right after the browser has laid out the page. Measuring earlier would
+// make it lay out everything twice.
+new ResizeObserver(() => {
+  onScroll();
+  place();
+}).observe(mock);
+// The drawings are further down, so they wait until the page is usable.
+addEventListener("load", () => {
+  setTimeout(async () => {
+    // The fonts have arrived and may have moved the parts. `document.fonts.ready` would tell too, but
+    // asking for it blocks the page until everything is laid out.
+    place();
+    ({ scan } = await import("./scenery.js"));
+    onScroll();
+  }, 300);
+});
 
 // The page and its source, locking and unlocking together while in view.
 const gone = $("#gone");

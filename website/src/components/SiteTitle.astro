@@ -1,0 +1,15 @@
+---
+import Logo from "./Logo.astro";
+---
+
+<a href={Astro.locals.starlightRoute.siteTitleHref} class="site-title"><Logo /></a>
+
+<style>
+  .site-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+</style>

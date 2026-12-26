@@ -2,7 +2,7 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const BASE = "/unlockkit/";
+const BASE = "/";
 const dist = join(import.meta.dirname, "../dist");
 const pages = new Map(
   globSync("**/*.html", { cwd: dist }).map((file) => [
