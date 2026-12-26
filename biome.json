@@ -104,7 +104,7 @@
       }
     },
     {
-      "includes": ["packages/unlockkit/src/vue/**"],
+      "includes": ["packages/unlockkit/src/vue/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -139,6 +139,17 @@
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.vue"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
           }
         }
       }

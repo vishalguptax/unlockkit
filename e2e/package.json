@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test:e2e": "node install-tarball.mjs vite-react next && playwright test",
+    "test:e2e:nuxt": "node install-tarball.mjs nuxt && playwright test --config playwright.nuxt.config.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

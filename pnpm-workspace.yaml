@@ -6,3 +6,6 @@ engineStrict: true
 permissions:
   tsdown:
     skills: false
+# esbuild's install script only makes its command start faster, so it may not run.
+allowBuilds:
+  esbuild: false

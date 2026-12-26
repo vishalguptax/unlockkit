@@ -1,0 +1,12 @@
+{
+  "name": "@unlockkit-internal/fixture-nuxt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build"
+  },
+  "devDependencies": {
+    "nuxt": "^4.7.0",
+    "vue": "^3.5.38"
+  }
+}

@@ -7,6 +7,7 @@ export default defineConfig({
     index: "src/index.ts",
     react: "src/react/index.tsx",
     testing: "src/testing/index.ts",
+    vue: "src/vue/index.ts",
   },
   format: "esm",
   // Not "browser": that would replace `process.env.NODE_ENV` here, before the app is built.

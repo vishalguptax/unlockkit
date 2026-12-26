@@ -14,7 +14,8 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "check:package": "publint packages/unlockkit --strict && attw --pack packages/unlockkit --profile esm-only --exclude-entrypoints styles.css && size-limit && knip",
-    "test:e2e": "pnpm --filter @unlockkit-internal/e2e test:e2e"
+    "test:e2e": "pnpm --filter @unlockkit-internal/e2e test:e2e",
+    "test:e2e:nuxt": "pnpm --filter @unlockkit-internal/e2e test:e2e:nuxt"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
@@ -41,6 +42,15 @@
       "ignore": [
         "react",
         "react-dom"
+      ]
+    },
+    {
+      "name": "vue",
+      "path": "packages/unlockkit/dist/vue.js",
+      "limit": "10 kB",
+      "gzip": true,
+      "ignore": [
+        "vue"
       ]
     }
   ],
