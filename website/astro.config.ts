@@ -68,6 +68,7 @@ export default defineConfig({
             "server-rendering",
             "libraries",
             "testing",
+            "ai-agents",
           ],
         },
         { label: "Learn", items: ["security", "lock-or-login", "webauthn-without-server"] },
