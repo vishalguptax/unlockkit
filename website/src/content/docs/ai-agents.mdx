@@ -1,0 +1,80 @@
+---
+title: Add a lock screen with an AI agent
+description: Let Claude Code, Cursor, Codex, GitHub Copilot or another coding agent add UnlockKit to your app. Install the skill, or give the agent one short prompt.
+sidebar:
+  label: AI agents
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+Coding agents often guess at a new package. Give yours the facts first, in one of two ways.
+
+## Install the skill
+
+The skill is one short file with the API, the rules and the common mistakes. Run this in your project's folder:
+
+<Tabs>
+  <TabItem label="Claude Code">
+    ```sh
+    npx skills add vishalguptax/unlockkit --skill unlockkit --agent claude-code
+    ```
+  </TabItem>
+  <TabItem label="Codex">
+    ```sh
+    npx skills add vishalguptax/unlockkit --skill unlockkit --agent codex
+    ```
+  </TabItem>
+  <TabItem label="Cursor">
+    ```sh
+    npx skills add vishalguptax/unlockkit --skill unlockkit --agent cursor
+    ```
+  </TabItem>
+  <TabItem label="GitHub Copilot">
+    ```sh
+    npx skills add vishalguptax/unlockkit --skill unlockkit --agent github-copilot
+    ```
+  </TabItem>
+  <TabItem label="Gemini CLI">
+    ```sh
+    npx skills add vishalguptax/unlockkit --skill unlockkit --agent gemini-cli
+    ```
+  </TabItem>
+</Tabs>
+
+For another agent, leave out `--agent` and choose from the list.
+
+Then ask for what you want, in your own words:
+
+- "Use UnlockKit to lock the billing page after two idle minutes."
+- "Hide the account balance until I unlock, and keep the rest of the page open."
+- "Ask for a fingerprint before a project is deleted."
+- "Lock the whole app when I switch tabs, and send people who cannot unlock to /login."
+
+## Or paste a prompt
+
+This works with any agent that can open a web page:
+
+```text
+Add UnlockKit to this app. First read https://unlockkit.vishalg.in/llms.txt and the page for my framework.
+Lock: <the page or component>.
+Lock it after: <time> without activity.
+If someone cannot unlock, send them to: <your login page>.
+Load private data inside the lock, not above it.
+```
+
+## Every page as Markdown
+
+Agents read plain text better than a web page. Each page of this documentation has a Markdown version: put `.md` in place of the last slash, as in [`/react.md`](https://unlockkit.vishalg.in/react.md). [`llms.txt`](https://unlockkit.vishalg.in/llms.txt) lists all of them.
+
+## Check the agent's work
+
+- **Private data loads inside the lock.** This is the most common mistake. Look for a request in the component above it.
+- **`onRecover` is set.** Without it, someone who loses their passkey has no way back in.
+- **The login is still there.** UnlockKit [hides the screen](../security/). It does not sign anyone in.
+- **You tried it on a real device.** An agent can only test with a [simulated one](../testing/).
+
+## Related
+
+- [Get started](../get-started/)
+- [Reference](../reference/)
+- [What UnlockKit protects, and what it does not](../security/)

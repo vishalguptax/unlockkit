@@ -103,6 +103,7 @@ The browser and the device choose how to unlock. An app cannot ask for a face on
 - [When someone cannot unlock](https://unlockkit.vishalg.in/recovery/)
 - [Your own lock screen](https://unlockkit.vishalg.in/custom-screen/)
 - [Testing](https://unlockkit.vishalg.in/testing/)
+- [With an AI agent](https://unlockkit.vishalg.in/ai-agents/): `npx skills add vishalguptax/unlockkit --skill unlockkit`
 
 ## Browsers and devices
 
