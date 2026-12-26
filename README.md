@@ -9,7 +9,7 @@ A lock screen for web apps. Hide private content until the user unlocks it with 
 
 ![An account balance is locked with one click, and opens again with Unlock](https://raw.githubusercontent.com/vishalguptax/unlockkit/main/.github/demo.webp)
 
-[Try it live](https://unlockkit.vishalg.in/) · [Documentation](https://unlockkit.vishalg.in/get-started/) · [Examples](https://unlockkit.vishalg.in/examples/)
+[Try it live](https://unlockkit.vishalg.in/) · [Documentation](https://unlockkit.vishalg.in/get-started/) · [Examples](https://unlockkit.vishalg.in/examples/) · [npm](https://www.npmjs.com/package/unlockkit)
 
 - **Small.** Under 10 kB with React, Vue or Svelte, and under 11 kB with Angular, compressed. No dependencies.
 - **No server.** It uses the browser's WebAuthn. Fingerprints and faces never leave the device, and no app can read them.
