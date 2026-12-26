@@ -63,6 +63,14 @@ test("verifying: announces it, ignores clicks and keeps keyboard focus", () => {
   expect(document.activeElement).toBe(button("Unlock"));
 });
 
+test("setup keeps its own wording while the prompt is open", () => {
+  screen.update(state({ status: "setup" }), { page: false });
+  screen.update(state({ status: "verifying" }), { page: false });
+
+  expect(container.querySelector("h2")?.textContent).toBe("Set up unlock");
+  expect(button("Set up")).toBeDefined();
+});
+
 describe("recovery", () => {
   test("is offered with the failure", () => {
     const failed = state({ attempts: 2, canRecover: true });

@@ -248,7 +248,7 @@ Returns `Promise<boolean>`.
 
 6. Confirming with an existing credential does not start or extend the session, so it never unlocks a `<Lock>`. Setup always starts a session, also from this dialog.
 
-Options: `actionLabel?: string`, `signal?: AbortSignal`, and `within?: Duration` (skip the prompt if verified this recently; default is always prompt). `within` counts from the last unlock or the last successful `confirm()` in this tab, whichever is later. The time of the last `confirm()` is kept in memory only.
+Options: `actionLabel?: string`, `signal?: AbortSignal`, and `within?: Duration` (skip the prompt if verified this recently; default is always prompt). `within` counts from the last unlock or the last successful `confirm()` in this tab, whichever is later. The time of the last `confirm()` is kept in memory only, and is forgotten when content locks. Changing the account cancels open and waiting confirmations.
 
 ### 4.9 Framework-free core and testing
 
@@ -325,7 +325,8 @@ export const onActivity = (a: Activity, now: number): Activity => ({
 ```
 
 - Verify: write `{ lastActivityAt: now, maxIdleGap: 0 }`, then `{ verifiedAt: now }`.
-- Lock: write `{ verifiedAt: null }`.
+- Lock: remove the session record. Removal works even when storage is full, and a missing record means not verified.
+- A session from the future means the clock moved back. End it, or content would reopen when the clock catches up.
 - These functions MUST be pure, with time passed in.
 
 ### 5.3 Activity, time and tabs
@@ -334,7 +335,7 @@ export const onActivity = (a: Activity, now: number): Activity => ({
 - Record activity at most once per second. Before recording, re-read storage.
 - Use one timer, set for the nearest expiry of any mounted policy. No polling.
 - Re-evaluate on `visibilitychange`, `focus` and `pageshow`, _before_ recording activity. This covers sleep, throttled timers and the back/forward cache.
-- `lockOnHide` MUST ignore visibility changes while a system prompt is open.
+- `lockOnHide` MUST ignore visibility changes while a system prompt is open. If the tab is still hidden one second after the last prompt ends, lock. It also works while no `Lock` is mounted.
 - Cross-tab sync uses `localStorage` and its `storage` event. No BroadcastChannel.
 
 ### 5.4 WebAuthn
@@ -393,7 +394,8 @@ Known platform constraints to document:
 - If storage cannot be read at all, content with `setup="optional"` stays visible, because no lock could have been turned on. Content with `setup="required"` stays hidden.
 - Clearing all site data also clears the lock. The page cannot detect this; document it.
 - Never store biometric data, challenges, names or email addresses.
-- If storage is blocked, keep state in memory, report `storage` once, and stay fail-closed.
+- If storage is blocked, keep state in memory, report `storage` once, and stay fail-closed. A tab that already read a credential keeps its lock. Locking and resetting still try to remove the stored records, and a change from another tab ends a session held in memory.
+- Errors thrown by the app's callbacks go to the page's error handler. They never stop other locks from closing.
 - With `persist: "memory"`, only the credential record uses `localStorage`.
 
 ### 5.6 Recovery

@@ -24,8 +24,8 @@ export interface Store {
   readActivity(): Activity | null;
   writeActivity(activity: Activity): void;
   clear(): void;
-  /** Whether a `storage` event key concerns this store. `null` means everything was cleared. */
-  isRecordKey(key: string | null): boolean;
+  /** Handles a `storage` event. Returns whether its key concerns this store; `null` means a full clear. */
+  receiveChange(key: string | null): boolean;
 }
 
 type RecordName = "credential" | "session" | "activity";
@@ -46,9 +46,12 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 
 export function createStore({ storage, accountId, persist, onFailure }: StoreOptions): Store {
   const memory = new Map<RecordName, string>();
+  /** Survives storage that becomes unreadable, so a lock that was on stays on. */
+  let lastCredential: string | null = null;
   let failed = false;
   const keyOf = (name: RecordName) => `unlockkit:v1:${accountId}:${name}`;
-  const inMemory = (name: RecordName) => failed || (persist === "memory" && name !== "credential");
+  const isMemoryOnly = (name: RecordName) => persist === "memory" && name !== "credential";
+  const inMemory = (name: RecordName) => failed || isMemoryOnly(name);
 
   function fail(cause: unknown): void {
     if (failed) return;
@@ -58,7 +61,7 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
         const raw = storage().getItem(keyOf(name));
         if (raw !== null) memory.set(name, raw);
       } catch {
-        // Unreadable records are absent; `onFailure` below reports the problem.
+        if (name === "credential" && lastCredential) memory.set(name, lastCredential);
       }
     }
     failed = true;
@@ -68,7 +71,9 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
   function read(name: RecordName): string | null {
     if (!inMemory(name)) {
       try {
-        return storage().getItem(keyOf(name));
+        const raw = storage().getItem(keyOf(name));
+        if (name === "credential") lastCredential = raw;
+        return raw;
       } catch (cause) {
         fail(cause);
       }
@@ -77,10 +82,10 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
   }
 
   function remove(name: RecordName): void {
-    if (!inMemory(name)) {
+    if (!isMemoryOnly(name)) {
       try {
+        // Also after a failure: other tabs, and this one after a reload, still read storage.
         storage().removeItem(keyOf(name));
-        return;
       } catch (cause) {
         fail(cause);
       }
@@ -95,9 +100,9 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
         storage().setItem(keyOf(name), raw);
         return;
       } catch (cause) {
+        fail(cause);
         // Full storage still allows removal. Without it, other tabs would keep an outdated session.
         remove(name);
-        fail(cause);
       }
     }
     memory.set(name, raw);
@@ -117,13 +122,22 @@ export function createStore({ storage, accountId, persist, onFailure }: StoreOpt
       const { verifiedAt } = parseObject(read("session"));
       return { verifiedAt: isTime(verifiedAt) ? verifiedAt : null };
     },
-    writeSession: (session) => write("session", session),
+    writeSession(session) {
+      // Removing works even when storage is full.
+      if (session.verifiedAt === null) remove("session");
+      else write("session", session);
+    },
     readActivity() {
       const { lastActivityAt, maxIdleGap } = parseObject(read("activity"));
       return isTime(lastActivityAt) && isTime(maxIdleGap) ? { lastActivityAt, maxIdleGap } : null;
     },
     writeActivity: (activity) => write("activity", activity),
     clear: () => RECORD_NAMES.forEach(remove),
-    isRecordKey: (key) => key === null || RECORD_NAMES.some((name) => keyOf(name) === key),
+    receiveChange(key) {
+      const concerned = key === null || RECORD_NAMES.some((name) => keyOf(name) === key);
+      // In memory this tab cannot see what changed, so it locks.
+      if (failed && concerned && key !== keyOf("activity")) memory.delete("session");
+      return concerned;
+    },
   };
 }

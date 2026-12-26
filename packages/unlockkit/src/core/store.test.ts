@@ -161,7 +161,37 @@ describe("storage failures", () => {
     expect(store.readSession()).toEqual({ verifiedAt: null });
     expect(create().readSession()).toEqual({ verifiedAt: null });
     expect(store.readCredential()).toEqual(credential);
-    expect(onFailure).toHaveBeenCalledOnce();
+    expect(onFailure).not.toHaveBeenCalled();
+  });
+
+  test("a full storage reports the write error and drops the outdated record", () => {
+    const { store, storage, create, onFailure } = setup();
+    store.writeSession({ verifiedAt: 5 });
+    const cause = new DOMException("full", "QuotaExceededError");
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
+      throw cause;
+    });
+    store.writeSession({ verifiedAt: 9 });
+
+    expect(store.readSession()).toEqual({ verifiedAt: 9 });
+    expect(create().readSession()).toEqual({ verifiedAt: null });
+    expect(onFailure).toHaveBeenCalledExactlyOnceWith(cause);
+  });
+
+  test("after a failure, locking and clearing still reach storage", () => {
+    const { store, storage, create } = setup();
+    store.writeCredential(credential);
+    vi.spyOn(storage, "setItem").mockImplementationOnce(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    store.writeActivity({ lastActivityAt: 1, maxIdleGap: 0 });
+    const other = create();
+    other.writeSession({ verifiedAt: 5 });
+
+    store.writeSession({ verifiedAt: null });
+    expect(other.readSession()).toEqual({ verifiedAt: null });
+    store.clear();
+    expect(other.readCredential()).toBeNull();
   });
 
   test("clear still empties memory when storage refuses", () => {
@@ -177,11 +207,11 @@ describe("storage failures", () => {
   });
 });
 
-test("isRecordKey recognises this account's keys and a full clear", () => {
+test("receiveChange recognises this account's keys and a full clear", () => {
   const { store } = setup();
 
-  expect(store.isRecordKey(`${PREFIX}:session`)).toBe(true);
-  expect(store.isRecordKey(null)).toBe(true);
-  expect(store.isRecordKey("unlockkit:v1:other:session")).toBe(false);
-  expect(store.isRecordKey("theme")).toBe(false);
+  expect(store.receiveChange(`${PREFIX}:session`)).toBe(true);
+  expect(store.receiveChange(null)).toBe(true);
+  expect(store.receiveChange("unlockkit:v1:other:session")).toBe(false);
+  expect(store.receiveChange("theme")).toBe(false);
 });

@@ -252,6 +252,83 @@ describe("lockOnHide", () => {
   });
 });
 
+describe("lockOnHide around prompts and routes", () => {
+  test("locks when a prompt ends and the tab stays hidden", async () => {
+    const { engine } = await startUnlocked({ lockOnHide: true });
+    fake.behavior = "cancel";
+    const pending = engine.verifyAction();
+    hide("hidden");
+    await pending;
+    expect(engine.getStatus()).toBe("unlocked");
+
+    vi.advanceTimersByTime(1_000);
+    expect(engine.getStatus()).toBe("locked");
+  });
+
+  test("also when the browser froze timers until the tab came back", async () => {
+    const { engine } = await startUnlocked({ lockOnHide: true });
+    const pending = engine.verifyAction();
+    hide("hidden");
+    await pending;
+    vi.setSystemTime(START + MINUTE);
+    hide("visible");
+
+    expect(engine.getStatus()).toBe("locked");
+  });
+
+  test("works while nothing is mounted", async () => {
+    const { engine, unsubscribe } = await startUnlocked({ lockOnHide: true });
+    unsubscribe();
+    hide("hidden");
+
+    expect(engine.getStatus()).toBe("locked");
+  });
+});
+
+describe("a tab that lost its storage", () => {
+  test("still follows a lock from another tab", async () => {
+    const { engine } = await startUnlocked();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    vi.advanceTimersByTime(2_000);
+    act();
+    expect(engine.getStatus()).toBe("unlocked");
+
+    fromOtherTab(`${KEY}:session`);
+    expect(engine.getStatus()).toBe("locked");
+  });
+
+  test("keeps optional content locked", async () => {
+    const { engine } = await startUnlocked();
+    engine.lock();
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+
+    expect(engine.getStatus({ setup: "optional" })).toBe("locked");
+  });
+});
+
+test("an expired session on optional content does not keep a timer running", async () => {
+  const engine = start({ setup: "optional" });
+  engine.subscribe(() => undefined);
+  engine.markVerified();
+  vi.advanceTimersByTime(5 * MINUTE);
+
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test("lock stops an open unlock prompt", async () => {
+  const { engine } = await startUnlocked();
+  engine.lock();
+  const pending = engine.unlock();
+  engine.lock();
+
+  expect(await pending).toBe(false);
+  expect(engine.getStatus()).toBe("locked");
+});
+
 describe("tabs and accounts", () => {
   test("locking one tab locks another", async () => {
     const { engine, listener } = await startUnlocked();
@@ -335,6 +412,7 @@ describe("recovery", () => {
     await vi.waitFor(() =>
       expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unknown", cause })),
     );
+    expect(engine.getDetails().error).toMatchObject({ code: "unknown", cause });
   });
 
   test("reset removes setup and stops an open prompt", async () => {
@@ -441,7 +519,7 @@ describe("verifying one action", () => {
     const engine = start();
 
     expect(await engine.verifyAction()).toBe(true);
-    expect(engine.hasCredential()).toBe(true);
+    expect(engine.getSetupState()).toBe("ready");
     expect(engine.getStatus()).toBe("unlocked");
   });
 
@@ -482,6 +560,19 @@ describe("verifying one action", () => {
     expect(engine.wasVerifiedWithin(2 * MINUTE)).toBe(false);
   });
 
+  test("is forgotten when content locks from inactivity or another tab", async () => {
+    const { engine } = await startUnlocked();
+    await engine.verifyAction();
+    vi.advanceTimersByTime(5 * MINUTE);
+    expect(engine.wasVerifiedWithin(60 * MINUTE)).toBe(false);
+
+    await engine.verifyAction();
+    expect(engine.wasVerifiedWithin(60 * MINUTE)).toBe(true);
+    start().lock();
+    fromOtherTab(`${KEY}:session`);
+    expect(engine.wasVerifiedWithin(60 * MINUTE)).toBe(false);
+  });
+
   test("a recent unlock also counts, but not after it expired or was reset", async () => {
     const { engine } = await startUnlocked({ after: "1m" });
     expect(engine.wasVerifiedWithin(10 * MINUTE)).toBe(true);
@@ -513,6 +604,97 @@ describe("notifications", () => {
 
     expect(onUnlock).not.toHaveBeenCalled();
   });
+});
+
+describe("app callbacks that throw", () => {
+  const failure = new Error("from the app");
+  const explode = () => {
+    throw failure;
+  };
+  let reported: unknown[];
+  const onWindowError = (event: ErrorEvent) => {
+    event.preventDefault();
+    reported.push(event.error);
+  };
+
+  beforeEach(() => {
+    reported = [];
+    window.addEventListener("error", onWindowError);
+  });
+  afterEach(() => window.removeEventListener("error", onWindowError));
+
+  test("a listener does not stop the others from hearing about a lock", async () => {
+    const engine = start();
+    engine.subscribe(explode);
+    await engine.setup();
+    const listener = vi.fn();
+    engine.subscribe(listener);
+
+    engine.lock();
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect(reported).toContain(failure);
+  });
+
+  test("onUnlock does not turn a success into a failure or disable lockOnHide", async () => {
+    const onError = vi.fn();
+    const { engine } = await startUnlocked({ lockOnHide: true, onUnlock: explode, onError });
+    engine.lock();
+
+    expect(await engine.unlock()).toBe(true);
+    expect(engine.getDetails().attempts).toBe(0);
+    expect(onError).not.toHaveBeenCalled();
+    hide("hidden");
+    expect(engine.getStatus()).toBe("locked");
+  });
+
+  test("onError and listeners do not leave a prompt marked as open", async () => {
+    const engine = start({ onError: explode });
+    engine.subscribe(explode);
+    await engine.setup();
+    engine.lock();
+    fake.behavior = "cancel";
+
+    expect(await engine.unlock()).toBe(false);
+    expect(engine.getStatus()).toBe("locked");
+  });
+});
+
+describe("invalid configuration", () => {
+  test("is refused as a whole, so locking and accounts keep working", async () => {
+    const { engine, listener } = await startUnlocked();
+
+    expect(() => engine.configure({ accountId: "b", after: 1 })).toThrow(/`after`/);
+    engine.lock();
+    expect(listener).toHaveBeenCalledOnce();
+    await engine.unlock();
+
+    engine.configure({ accountId: "b" });
+    expect(engine.getStatus()).toBe("setup");
+  });
+});
+
+test("callbacks work without any subscriber", async () => {
+  const onLock = vi.fn();
+  const onUnlock = vi.fn();
+  const engine = start({ onLock, onUnlock });
+  await engine.setup();
+  engine.lock();
+
+  expect(onUnlock).toHaveBeenCalledOnce();
+  expect(onLock).toHaveBeenCalledOnce();
+});
+
+test("a support check that broke once is tried again", async () => {
+  const check = vi
+    .spyOn(PublicKeyCredential, "isUserVerifyingPlatformAuthenticatorAvailable")
+    .mockRejectedValueOnce(new Error("busy"));
+  const engine = start();
+
+  expect(await engine.checkSupport()).toMatchObject({ code: "unsupported" });
+  expect(await engine.checkSupport()).toBeNull();
+  await engine.checkSupport();
+  expect(check).toHaveBeenCalledTimes(2);
 });
 
 describe("cleanup", () => {

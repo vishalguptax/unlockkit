@@ -87,7 +87,7 @@ describe("one confirmation", () => {
     request.approve();
 
     expect(await result).toBe(true);
-    expect(engine.hasCredential()).toBe(true);
+    expect(engine.getSetupState() === "ready").toBe(true);
   });
 
   test("resolves false without a dialog when the device cannot do it, and says why", async () => {
@@ -97,6 +97,34 @@ describe("one confirmation", () => {
     expect(open).toEqual([]);
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "unsupported" }));
   });
+});
+
+test("a damaged credential fails with a reason instead of offering setup", async () => {
+  localStorage.setItem("unlockkit:v1:default:credential", "{");
+
+  expect(await confirm.ask("Pay?")).toBe(false);
+  expect(open).toEqual([]);
+  expect(onError).toHaveBeenCalledOnce();
+});
+
+test("a dialog that fails to close still answers and frees the queue", async () => {
+  await engine.setup();
+  const onWindowError = vi.fn((event: ErrorEvent) => event.preventDefault());
+  window.addEventListener("error", onWindowError);
+  close.mockImplementationOnce(() => {
+    throw new Error("cleanup failed");
+  });
+  const controller = new AbortController();
+  const first = confirm.ask("First", { signal: controller.signal });
+  await dialog(1);
+  controller.abort();
+
+  expect(await first).toBe(false);
+  expect(onWindowError).toHaveBeenCalledOnce();
+  window.removeEventListener("error", onWindowError);
+  const second = confirm.ask("Second");
+  (await dialog(2)).cancel();
+  expect(await second).toBe(false);
 });
 
 describe("within", () => {
@@ -155,6 +183,17 @@ test("a dialog that cancels itself while opening is still closed", async () => {
 
   expect(await instant.ask("Pay?")).toBe(false);
   expect(close).toHaveBeenCalledOnce();
+});
+
+test("an account change cancels the open dialog and the waiting ones", async () => {
+  await engine.setup();
+  const first = confirm.ask("Pay as A");
+  const second = confirm.ask("Pay as A again");
+  await dialog(1);
+  engine.configure({ onError, accountId: "b" });
+
+  expect(await Promise.all([first, second])).toEqual([false, false]);
+  expect(open.length).toBe(1);
 });
 
 describe("stopping", () => {

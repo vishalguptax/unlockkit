@@ -42,7 +42,9 @@ export interface Engine {
   /** Verifies the user for one action, without unlocking content. */
   verifyAction(signal?: AbortSignal): Promise<boolean>;
   wasVerifiedWithin(ms: number): boolean;
-  hasCredential(): boolean;
+  getSetupState(): SetupState;
+  /** Aborts when open and waiting confirmations no longer apply, such as after an account change. */
+  getPromptSignal(): AbortSignal;
   checkSupport(): Promise<UnlockError | null>;
   /** Starts a session without the device, after the app's server confirmed a fresh login. */
   markVerified(): void;
@@ -51,6 +53,8 @@ export interface Engine {
   recover(): Promise<void>;
   destroy(): void;
 }
+
+type SetupState = "none" | "ready" | "damaged";
 
 interface Subscriber {
   readonly listener: () => void;
@@ -62,6 +66,8 @@ interface Subscriber {
 const DEFAULT_AFTER = "5m";
 const ACTIVITY_INTERVAL_MS = 1_000;
 const ATTEMPTS_BEFORE_RECOVERY = 2;
+/** Some platforms end a prompt just before they show the page again. */
+const HIDDEN_GRACE_MS = 1_000;
 /** Browsers run a timer with a longer delay immediately. */
 const LONGEST_TIMER_MS = 2 ** 31 - 1;
 const ACTIVITY_EVENTS = [
@@ -88,9 +94,14 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   let openPrompts = 0;
   let confirmedAt: number | null = null;
   let timer: number | undefined;
-  let defaultStatus: LockStatus = "pending";
+  let hiddenTimer: number | undefined;
+  /** When a prompt ended while the tab was hidden. */
+  let hiddenSince: number | null = null;
+  let listening = false;
+  let destroyed = false;
 
-  toPolicy({});
+  let defaultStatus = getStatus();
+  updateListening();
 
   function openStore(): Store {
     return createStore({
@@ -100,14 +111,27 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
       onFailure: (cause) => {
         const error = new UnlockError("storage", "Storage is blocked or full.", { cause });
         // Storage is first read while a component renders, which is no place to call the app.
-        queueMicrotask(() => config.onError?.(error));
+        queueMicrotask(() => reportToApp(error));
       },
     });
   }
 
-  function toPolicy(policy: LockPolicy): Policy {
-    const after = policy.after ?? config.after ?? DEFAULT_AFTER;
-    const maxAge = policy.maxAge ?? config.maxAge ?? false;
+  /** An error in the app's code must not stop other locks, so it goes to the page's error handler. */
+  function callApp(callback: (() => void) | undefined): void {
+    try {
+      callback?.();
+    } catch (cause) {
+      window.reportError(cause);
+    }
+  }
+
+  function reportToApp(error: UnlockError): void {
+    callApp(() => config.onError?.(error));
+  }
+
+  function toPolicy(policy: LockPolicy, defaults: LockPolicy = config): Policy {
+    const after = policy.after ?? defaults.after ?? DEFAULT_AFTER;
+    const maxAge = policy.maxAge ?? defaults.maxAge ?? false;
     return {
       after: after === false ? false : parseDuration(after, "after"),
       maxAge: maxAge === false ? false : parseDuration(maxAge, "maxAge"),
@@ -132,9 +156,10 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     return supportError ? "unsupported" : "setup";
   }
 
-  function hasCredential(): boolean {
+  function getSetupState(): SetupState {
     const credential = store.readCredential();
-    return credential !== null && credential !== "malformed";
+    if (credential === null) return "none";
+    return credential === "malformed" ? "damaged" : "ready";
   }
 
   function setDetails(error: UnlockError | null, attempts: number): void {
@@ -162,18 +187,19 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     if (activity === null) return;
     const now = window.Date.now();
     let delay = Infinity;
-    for (const { policy, status } of subscribers) {
-      if (status !== "unlocked") continue;
-      const expiry = nextExpiry(store.readSession(), activity, toPolicy(policy));
+    for (const { policy } of subscribers) {
+      const limits = toPolicy(policy);
+      if (!isSessionValid(limits)) continue;
+      const expiry = nextExpiry(store.readSession(), activity, limits);
       if (expiry !== null) delay = Math.min(delay, expiry - now);
     }
     if (delay !== Infinity) {
-      timer = window.setTimeout(refresh, Math.min(Math.max(delay, 0), LONGEST_TIMER_MS));
+      timer = window.setTimeout(refresh, Math.min(delay, LONGEST_TIMER_MS));
     }
   }
 
   function refresh(): void {
-    if (subscribers.size === 0) return;
+    if (destroyed) return;
     endImpossibleSession();
     setDetails(details.error, details.attempts);
 
@@ -189,10 +215,12 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
 
     const previous = defaultStatus;
     defaultStatus = getStatus();
-    for (const { listener } of changed) listener();
-    if (previous === "unlocked" && defaultStatus !== "unlocked") config.onLock?.();
+    const wasLocked = previous === "unlocked" && defaultStatus !== "unlocked";
+    if (wasLocked) confirmedAt = null;
+    for (const { listener } of changed) callApp(listener);
+    if (wasLocked) callApp(config.onLock);
     if (previous !== "unlocked" && previous !== "pending" && defaultStatus === "unlocked") {
-      config.onUnlock?.();
+      callApp(config.onUnlock);
     }
   }
 
@@ -208,12 +236,36 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   }
 
   function handleVisibility(): void {
-    if (document.visibilityState === "hidden" && config.lockOnHide && openPrompts === 0) lock();
-    else refresh();
+    const hidden = document.visibilityState === "hidden";
+    if (hidden && config.lockOnHide && openPrompts === 0) {
+      lock();
+      return;
+    }
+    if (!hidden) {
+      lockIfLeftHidden();
+      hiddenSince = null;
+    }
+    refresh();
+  }
+
+  function lockIfLeftHidden(): void {
+    if (hiddenSince === null || window.Date.now() - hiddenSince < HIDDEN_GRACE_MS) return;
+    hiddenSince = null;
+    if (config.lockOnHide && openPrompts === 0) lock();
+  }
+
+  /** Hiding the tab is ignored during a prompt, so look again once the last prompt has ended. */
+  function handlePromptsEnded(): void {
+    if (!config.lockOnHide || openPrompts > 0 || document.visibilityState !== "hidden") return;
+    hiddenSince = window.Date.now();
+    window.clearTimeout(hiddenTimer);
+    hiddenTimer = window.setTimeout(lockIfLeftHidden, HIDDEN_GRACE_MS);
   }
 
   function handleStorage(event: StorageEvent): void {
-    if (store.isRecordKey(event.key)) refresh();
+    if (!store.receiveChange(event.key)) return;
+    if (store.readSession().verifiedAt === null) confirmedAt = null;
+    refresh();
   }
 
   function setListening(method: "addEventListener" | "removeEventListener"): void {
@@ -224,14 +276,19 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     document[method]("visibilitychange", handleVisibility);
   }
 
-  function stopListening(): void {
-    setListening("removeEventListener");
-    window.clearTimeout(timer);
-    timer = undefined;
+  /** `lockOnHide` needs events even on pages that show no lock. */
+  function updateListening(): void {
+    const needed = !destroyed && (subscribers.size > 0 || Boolean(config.lockOnHide));
+    if (needed !== listening) {
+      listening = needed;
+      setListening(needed ? "addEventListener" : "removeEventListener");
+    }
+    schedule();
   }
 
   async function checkSupport(): Promise<UnlockError | null> {
-    if (supportError === undefined) {
+    // An error with a cause means the check itself broke, so it is worth another try.
+    if (supportError === undefined || supportError?.cause) {
       supportError = await authenticator.checkSupport();
       if (supportError) setDetails(supportError, details.attempts);
       refresh();
@@ -239,10 +296,10 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     return supportError;
   }
 
-  function startSession(): void {
+  function startSession(target = store): void {
     const now = window.Date.now();
-    store.writeActivity({ lastActivityAt: now, maxIdleGap: 0 });
-    store.writeSession({ verifiedAt: now });
+    target.writeActivity({ lastActivityAt: now, maxIdleGap: 0 });
+    target.writeSession({ verifiedAt: now });
   }
 
   function stopPrompts(): void {
@@ -254,38 +311,42 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   /** Calls `open` synchronously, because browsers can drop a click's permission after a delay. */
   async function runPrompt(open: () => Promise<void>, countAttempt: boolean): Promise<boolean> {
     const { signal } = prompts;
-    const result = open();
-    openPrompts += 1;
-    refresh();
-    try {
-      await result;
-      openPrompts -= 1;
-      setDetails(null, 0);
-      refresh();
-      return true;
-    } catch (cause) {
-      openPrompts -= 1;
-      const error =
+    const result = open().then(
+      () => null,
+      (cause: unknown) =>
         cause instanceof UnlockError
           ? cause
-          : new UnlockError("unknown", "Unlocking failed.", { cause });
-      if (!signal.aborted) {
-        const counts = countAttempt && error.code !== "aborted";
-        if (countAttempt) setDetails(error, details.attempts + (counts ? 1 : 0));
-        config.onError?.(error);
-      }
+          : new UnlockError("unknown", "Unlocking failed.", { cause }),
+    );
+    openPrompts += 1;
+    refresh();
+    const failure = await result;
+    openPrompts -= 1;
+    handlePromptsEnded();
+
+    // A prompt stopped by a lock, a reset or an account change says nothing about the user.
+    if (failure && signal.aborted) {
       refresh();
       return false;
     }
+    if (!failure) setDetails(null, 0);
+    else if (countAttempt) {
+      setDetails(failure, details.attempts + (failure.code === "aborted" ? 0 : 1));
+    }
+    refresh();
+    if (failure) reportToApp(failure);
+    return !failure;
   }
 
   async function createCredential(signal: AbortSignal): Promise<void> {
     if (supportError) throw supportError;
+    const target = store;
     const rpId = config.rpId ?? window.location.hostname;
     const appName = config.appName || document.title || window.location.hostname;
     const id = await authenticator.create({ rpId, appName, signal });
-    store.writeCredential({ id, rpId, createdAt: window.Date.now() });
-    startSession();
+    signal.throwIfAborted();
+    target.writeCredential({ id, rpId, createdAt: window.Date.now() });
+    startSession(target);
   }
 
   async function verifyCredential(signal: AbortSignal, onVerified: () => void): Promise<void> {
@@ -294,10 +355,14 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
       throw new UnlockError("unknown", "There is no usable setup to verify against.");
     }
     await authenticator.verify({ rpId: credential.rpId, credentialId: credential.id, signal });
+    signal.throwIfAborted();
     onVerified();
   }
 
-  const unlock = () => runPrompt(() => verifyCredential(prompts.signal, startSession), true);
+  function unlock(): Promise<boolean> {
+    const target = store;
+    return runPrompt(() => verifyCredential(prompts.signal, () => startSession(target)), true);
+  }
 
   function setup(): Promise<boolean> {
     // Replacing a credential would let setup stand in for unlock.
@@ -334,7 +399,7 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   }
 
   function lock(): void {
-    confirmedAt = null;
+    stopPrompts();
     store.writeSession({ verifiedAt: null });
     refresh();
   }
@@ -362,25 +427,20 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     getDetails: () => details,
     subscribe(listener, policy = {}) {
       const subscriber: Subscriber = { listener, policy, status: getStatus(policy), details };
-      if (subscribers.size === 0) {
-        setListening("addEventListener");
-        defaultStatus = getStatus();
-      }
       subscribers.add(subscriber);
       setDetails(details.error, details.attempts);
       subscriber.details = details;
-      schedule();
+      updateListening();
       void checkSupport();
       return () => {
-        if (!subscribers.delete(subscriber)) return;
-        if (subscribers.size === 0) stopListening();
-        else schedule();
+        if (subscribers.delete(subscriber)) updateListening();
       };
     },
     configure(next) {
+      // Throws before anything changes, so a mistake cannot leave half of the new settings active.
+      toPolicy({}, next);
       const previous = config;
       config = next;
-      toPolicy({});
       const sameRecords =
         previous.accountId === next.accountId && previous.persist === next.persist;
       if (!sameRecords) {
@@ -388,13 +448,15 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
         store = openStore();
         setDetails(supportError ?? null, 0);
       }
+      updateListening();
       refresh();
     },
     setup,
     unlock,
     verifyAction,
     wasVerifiedWithin,
-    hasCredential,
+    getSetupState,
+    getPromptSignal: () => prompts.signal,
     checkSupport,
     markVerified,
     lock,
@@ -403,13 +465,18 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
       try {
         await config.onRecover?.();
       } catch (cause) {
-        config.onError?.(new UnlockError("unknown", "Recovery failed.", { cause }));
+        const error = new UnlockError("unknown", "Recovery failed.", { cause });
+        setDetails(error, details.attempts);
+        refresh();
+        reportToApp(error);
       }
     },
     destroy() {
+      destroyed = true;
       stopPrompts();
       subscribers.clear();
-      stopListening();
+      window.clearTimeout(hiddenTimer);
+      updateListening();
     },
   };
 }

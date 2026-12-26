@@ -50,6 +50,7 @@ export function mountScreen(container: HTMLElement): Screen {
 
   let current: ScreenState | undefined;
   let focused = false;
+  let settingUp = false;
 
   action.addEventListener("click", () => {
     if (current?.status === "setup") current.setup();
@@ -63,7 +64,8 @@ export function mountScreen(container: HTMLElement): Screen {
       const text = { ...defaultText, ...overrides };
       const busy = state.status === "verifying" || state.status === "pending";
       const unsupported = state.status === "unsupported";
-      const settingUp = state.status === "setup";
+      // While the prompt is open, keep the wording of what started it.
+      if (!busy) settingUp = state.status === "setup";
 
       setText(
         title,
