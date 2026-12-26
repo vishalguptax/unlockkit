@@ -44,6 +44,7 @@ export default defineConfig({
       },
       sidebar: [
         { slug: "get-started" },
+        { slug: "ai-agents" },
         { label: "Frameworks", items: ["react", "vue", "svelte", "angular"] },
         {
           label: "Examples",
@@ -68,7 +69,6 @@ export default defineConfig({
             "server-rendering",
             "libraries",
             "testing",
-            "ai-agents",
           ],
         },
         { label: "Learn", items: ["security", "lock-or-login", "webauthn-without-server"] },
