@@ -71,7 +71,10 @@ export default defineConfig({
             "testing",
           ],
         },
-        { label: "Learn", items: ["security", "lock-or-login", "webauthn-without-server"] },
+        {
+          label: "Learn",
+          items: ["fingerprint", "security", "lock-or-login", "webauthn-without-server"],
+        },
         { label: "Reference", items: ["reference", "browser-support", "troubleshooting"] },
       ],
     }),
