@@ -154,14 +154,14 @@ nav a:hover {
   padding: 56px 0 120px;
 }
 
-.hero p {
+.hero > :first-child p {
   max-width: 30em;
   margin-top: 22px;
   color: var(--soft);
   font-size: 19px;
 }
 
-.hero p code {
+.hero > :first-child p code {
   color: var(--ink);
   font-size: 0.88em;
 }
@@ -189,7 +189,7 @@ nav a:hover {
   opacity: 1;
 }
 
-.hero .frameworks {
+.hero > :first-child .frameworks {
   margin-top: 16px;
   font-size: 15px;
 }
