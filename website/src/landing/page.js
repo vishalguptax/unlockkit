@@ -67,6 +67,7 @@ $("#theme").addEventListener("click", () => {
 
 for (const button of document.querySelectorAll("[data-copy]")) {
   const label = button.querySelector("span");
+  let timer = 0;
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(button.querySelector("code").textContent);
@@ -74,7 +75,8 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     } catch {
       label.textContent = "Failed";
     }
-    setTimeout(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
       label.textContent = "Copy";
     }, 1600);
   });
