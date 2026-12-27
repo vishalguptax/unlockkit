@@ -12,12 +12,25 @@ export interface LockController {
   /** Call only after your server confirmed a fresh login. */
   markVerified(): void;
   readonly confirm: Runtime["confirm"];
+  /** Asks the device without a dialog. Call it directly from a click. */
+  readonly verify: Runtime["verify"];
   destroy(): void;
 }
 
 /** The lock without a framework. Browser only. */
 export function createLock(config: RuntimeConfig = {}): LockController {
-  const { engine, confirm, destroy } = createRuntime(window, config);
+  const { engine, confirm, verify, destroy } = createRuntime(window, config);
   const { getStatus, subscribe, setup, unlock, lock, reset, markVerified } = engine;
-  return { getStatus, subscribe, setup, unlock, lock, reset, markVerified, confirm, destroy };
+  return {
+    getStatus,
+    subscribe,
+    setup,
+    unlock,
+    lock,
+    reset,
+    markVerified,
+    confirm,
+    verify,
+    destroy,
+  };
 }

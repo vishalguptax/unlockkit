@@ -39,7 +39,8 @@ export interface Engine {
   setup(): Promise<boolean>;
   unlock(): Promise<boolean>;
   /** Verifies the user for one action, without unlocking content. */
-  verifyAction(signal?: AbortSignal): Promise<boolean>;
+  verifyAction(signal?: AbortSignal, onError?: (error: UnlockError) => void): Promise<boolean>;
+  isPromptOpen(): boolean;
   wasVerifiedWithin(ms: number): boolean;
   getSetupState(): SetupState;
   /** Aborts when open and waiting confirmations no longer apply, such as after an account change. */

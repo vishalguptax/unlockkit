@@ -72,6 +72,22 @@ async function remove() {
 
 In Svelte, import `confirm` from `unlockkit/svelte`. Without the import, the browser's own `confirm()` runs and verifies nobody.
 
+`confirm` opens a finished dialog. To ask from any other UI, such as a button, a menu item or the app's own dialog, call `verify()` there. It only opens the device's prompt:
+
+```tsx
+const { verify } = useLock(); // Svelte: lock.verify(). Angular: injectLock().verify().
+
+<button
+  onClick={async () => {
+    if (await verify()) await deleteProject();
+  }}
+>
+  Delete
+</button>;
+```
+
+Call it before any other `await` in the click handler, and do nothing on `false`. `verify({ onError })` gives the reason.
+
 ## Rules
 
 1. **Load private data inside the lock.** The content is created only after the unlock. Data that is fetched above the lock, in a parent, a loader or a Server Component, is already in the browser.
@@ -102,6 +118,7 @@ Every page is available as Markdown. Read only the one that you need:
 - Everything with types and defaults: https://unlockkit.vishalg.in/reference.md
 - One framework: https://unlockkit.vishalg.in/react.md, `vue.md`, `svelte.md` or `angular.md`
 - Next.js, Nuxt, SvelteKit, Angular SSR: https://unlockkit.vishalg.in/server-rendering.md
+- Own UI before an action: https://unlockkit.vishalg.in/examples/own-ui.md
 - Own design, colours, translation: https://unlockkit.vishalg.in/custom-screen.md
 - Lost passkeys: https://unlockkit.vishalg.in/recovery.md
 - Errors and warnings: https://unlockkit.vishalg.in/troubleshooting.md

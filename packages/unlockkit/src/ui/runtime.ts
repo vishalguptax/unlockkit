@@ -1,6 +1,7 @@
 import { type ConfirmOptions, type ConfirmRequest, createConfirm } from "../core/confirm.ts";
 import { createEngine } from "../core/engine.ts";
 import type { Engine, EngineConfig, LockDetails, LockStatus } from "../core/types.ts";
+import { type VerifyOptions, verify } from "../core/verify.ts";
 import { showDialog } from "./dialog.ts";
 import type { ScreenState } from "./screen.ts";
 import type { LockText } from "./text.ts";
@@ -15,6 +16,7 @@ type FillDialog = (container: HTMLElement, request: ConfirmRequest) => () => voi
 export interface Runtime {
   readonly engine: Engine;
   readonly confirm: (message: string, options?: ConfirmOptions) => Promise<boolean>;
+  readonly verify: (options?: VerifyOptions) => Promise<boolean>;
   configure(config: RuntimeConfig): void;
   setDialogContent(fill: FillDialog | undefined): void;
   getScreenState(status: LockStatus, details: LockDetails): ScreenState;
@@ -73,6 +75,7 @@ export function createRuntime(
   return {
     engine: { ...engine, subscribe },
     confirm: confirm.ask,
+    verify: (options) => verify(engine, options),
     configure(next) {
       engine.configure(next);
       config = next;
@@ -150,6 +153,7 @@ export interface LockActions {
   readonly unlock: () => Promise<boolean>;
   readonly markVerified: () => void;
   readonly confirm: (message: string, options?: ConfirmOptions) => Promise<boolean>;
+  readonly verify: (options?: VerifyOptions) => Promise<boolean>;
 }
 
 /** What components can do with the lock. Without a `claimant`, they are outside any config. */
@@ -170,6 +174,7 @@ export function createActions(claimant?: object): LockActions {
       if (isActive()) getRuntime().engine.markVerified();
     },
     confirm: async (message, options) => isActive() && getRuntime().confirm(message, options),
+    verify: async (options) => isActive() && getRuntime().verify(options),
   };
 }
 

@@ -277,7 +277,11 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
   }
 
   /** Calls `open` synchronously, because browsers can drop a click's permission after a delay. */
-  async function runPrompt(open: () => Promise<void>, countAttempt: boolean): Promise<boolean> {
+  async function runPrompt(
+    open: () => Promise<void>,
+    countAttempt: boolean,
+    onError?: (error: UnlockError) => void,
+  ): Promise<boolean> {
     const { signal } = prompts;
     const result = open().then(
       () => null,
@@ -302,7 +306,10 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
       setDetails(failure, details.attempts + (failure.code === "aborted" ? 0 : 1));
     }
     refresh();
-    if (failure) reportToApp(failure);
+    if (failure) {
+      callApp(() => onError?.(failure));
+      reportToApp(failure);
+    }
     return !failure;
   }
 
@@ -311,7 +318,10 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     const target = store;
     const rpId = config.rpId ?? window.location.hostname;
     const appName = config.appName || document.title || window.location.hostname;
-    const id = await authenticator.create({ rpId, appName, signal });
+    const id = await authenticator.create({ rpId, appName, signal }).catch(async (cause) => {
+      // Without a mounted lock nothing has checked support yet, and the browser only says "cancelled".
+      throw (await checkSupport()) ?? cause;
+    });
     signal.throwIfAborted();
     target.writeCredential({ id, rpId, createdAt: window.Date.now() });
     startSession(target);
@@ -338,7 +348,10 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     return runPrompt(() => createCredential(prompts.signal), true);
   }
 
-  async function verifyAction(signal?: AbortSignal): Promise<boolean> {
+  async function verifyAction(
+    signal?: AbortSignal,
+    onError?: (error: UnlockError) => void,
+  ): Promise<boolean> {
     const controller = new AbortController();
     const abort = () => controller.abort();
     const sources = signal ? [signal, prompts.signal] : [prompts.signal];
@@ -353,6 +366,7 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
                 confirmedAt = window.Date.now();
               }),
         false,
+        onError,
       );
     } finally {
       for (const source of sources) source.removeEventListener("abort", abort);
@@ -439,6 +453,7 @@ export function createEngine(window: Window & typeof globalThis, initial: Engine
     setup,
     unlock,
     verifyAction,
+    isPromptOpen: () => openPrompts > 0,
     wasVerifiedWithin,
     getSetupState,
     getPromptSignal: () => prompts.signal,

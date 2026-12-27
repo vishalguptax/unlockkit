@@ -69,7 +69,7 @@ export function watchLock(getPolicy: () => LockPolicy): {
  * Call it while a component is being created.
  */
 export function useLock(): UseLockResult {
-  const { lock, setup, unlock, reset, markVerified } = getDefaults().actions;
+  const { lock, setup, unlock, reset, markVerified, verify } = getDefaults().actions;
   const current = watchLock(() => ({}));
   return {
     get status() {
@@ -83,6 +83,7 @@ export function useLock(): UseLockResult {
     unlock,
     reset,
     markVerified,
+    verify,
   };
 }
 

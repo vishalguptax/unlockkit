@@ -54,6 +54,7 @@ export default defineConfig({
             "examples/route",
             "examples/whole-app",
             "examples/action",
+            "examples/own-ui",
             "examples/idle-timeout",
             "examples/tab-hidden",
             "examples/shared-device",

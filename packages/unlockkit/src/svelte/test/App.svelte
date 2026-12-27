@@ -1,15 +1,21 @@
 <script lang="ts">
 import type { AppSpec } from "../../../test/adapter-behaviour.ts";
-import { type ConfirmRequest, Lock, LockConfig, type ScreenState } from "../lib/index.ts";
+import {
+  type ConfirmRequest,
+  Lock,
+  LockConfig,
+  type ScreenState,
+  type UseLockResult,
+} from "../lib/index.ts";
 import Content from "./Content.svelte";
 import Probe from "./Probe.svelte";
 
 interface Props {
   readonly spec: AppSpec;
-  readonly onStatus: (getStatus: () => ScreenState["status"]) => void;
+  readonly onLock: (lock: UseLockResult) => void;
 }
 
-const { spec, onStatus }: Props = $props();
+const { spec, onLock }: Props = $props();
 const { customScreen, customConfirm, ...options } = $derived(spec.config ?? {});
 </script>
 
@@ -22,7 +28,7 @@ const { customScreen, customConfirm, ...options } = $derived(spec.config ?? {});
 {/snippet}
 
 {#snippet content()}
-  <Probe {onStatus} />
+  <Probe {onLock} />
   {#each spec.locks as { customScreen: hasScreen, ...lock }, index}
     {#snippet screen({ status, setup, unlock }: ScreenState)}
       <button type="button" data-custom={index} onclick={status === "setup" ? setup : unlock}>

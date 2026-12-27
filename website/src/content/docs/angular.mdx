@@ -38,7 +38,7 @@ Write `undefined` first when you want the default time and only need another opt
 
 - `provideLock()` goes into the application's providers and sets the defaults for every lock.
 - `injectLock()` returns `status` and `isLocked` as signals, and actions such as `lock()`.
-- `injectConfirm()` returns a function that asks the user to verify, and resolves to `true` or `false`.
+- `injectConfirm()` returns a function that asks the user to verify, and resolves to `true` or `false`. For [your own UI](../examples/own-ui/), use `injectLock().verify()`.
 
 <Example name="app" only="angular" />
 

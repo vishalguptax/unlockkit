@@ -8,6 +8,7 @@ export {
   type ScreenState,
   UnlockError,
   type UnlockErrorCode,
+  type VerifyOptions,
 } from "../shared.ts";
 export { default as Lock } from "./Lock.svelte";
 export { default as LockConfig } from "./LockConfig.svelte";

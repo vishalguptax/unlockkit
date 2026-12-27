@@ -85,6 +85,8 @@ export function App() {
 }
 ```
 
+`confirm()` opens a finished dialog. To ask from your own UI instead, such as a button, a menu or your own dialog, call `verify()` from `useLock()`. It only asks the device, and also answers `true` or `false`. See [Your own UI](https://unlockkit.vishalg.in/examples/own-ui/).
+
 ## What it protects, and what it does not
 
 UnlockKit is a privacy lock. It is not authentication, and it does not replace your login.

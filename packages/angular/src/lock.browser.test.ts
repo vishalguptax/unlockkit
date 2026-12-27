@@ -115,7 +115,9 @@ const mountAngular: MountApp = async (container, initial) => {
   })
   class App {
     readonly spec = spec;
-    readonly status = injectLock().status;
+    private readonly lock = injectLock();
+    readonly status = this.lock.status;
+    readonly verify = this.lock.verify;
     readonly confirm = injectConfirm();
   }
 
@@ -149,6 +151,7 @@ const mountAngular: MountApp = async (container, initial) => {
     },
     unmount: () => current.app.destroy(),
     confirm: (message) => current.instance.confirm(message),
+    verify: (options) => current.instance.verify(options),
     status: () => current.instance.status(),
   };
 };

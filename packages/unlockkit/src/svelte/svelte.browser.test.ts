@@ -1,10 +1,11 @@
 import { flushSync, mount, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { type AppSpec, describeAdapter, type MountApp } from "../../test/adapter-behaviour.ts";
+import type { VerifyOptions } from "../core/verify.ts";
 import { createLock } from "../create-lock.ts";
 import { createFakeAuthenticator, type FakeAuthenticator } from "../testing/index.ts";
 import { getRuntime } from "../ui/runtime.ts";
-import { confirm, type LockStatus } from "./lib/index.ts";
+import { confirm, type LockStatus, type UseLockResult } from "./lib/index.ts";
 import Account from "./test/Account.svelte";
 import App from "./test/App.svelte";
 import Broken from "./test/Broken.svelte";
@@ -12,20 +13,25 @@ import { createProps } from "./test/props.svelte.ts";
 import SignOut from "./test/SignOut.svelte";
 
 function mountApp(target: HTMLElement, initial: AppSpec) {
-  let getStatus: () => LockStatus = () => "pending";
-  const props = createProps<{ spec: AppSpec; onStatus(get: () => LockStatus): void }>({
+  let lock: UseLockResult | undefined;
+  const props = createProps<{ spec: AppSpec; onLock(current: UseLockResult): void }>({
     spec: initial,
-    onStatus: (get) => {
-      getStatus = get;
+    onLock: (current) => {
+      lock = current;
     },
   });
   const app = mount(App, { target, props });
   flushSync();
-  return { app, props, status: () => getStatus() };
+  return {
+    app,
+    props,
+    status: () => lock?.status ?? "pending",
+    verify: async (options?: VerifyOptions) => lock?.verify(options) ?? false,
+  };
 }
 
 const mountSvelte: MountApp = (container, initial) => {
-  const { app, props, status } = mountApp(container, initial);
+  const { app, props, status, verify } = mountApp(container, initial);
   return {
     async update(spec) {
       props.spec = spec;
@@ -33,6 +39,7 @@ const mountSvelte: MountApp = (container, initial) => {
     },
     unmount: () => unmount(app),
     confirm,
+    verify,
     status,
   };
 };

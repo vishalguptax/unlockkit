@@ -35,7 +35,7 @@ Options are normal props. Bind the ones that are not text, and write the flags a
 
 <Demo name="app" hint="This runs the React version, which behaves the same. Set it up, then press Hide payroll." />
 
-`useLock()` gives you refs. You can destructure them, and `status` and `isLocked` stay up to date. `useConfirm()` gives you a function that opens a dialog, asks the device and resolves to `true` or `false`.
+`useLock()` gives you refs. You can destructure them, and `status` and `isLocked` stay up to date. `useConfirm()` gives you a function that opens a dialog, asks the device and resolves to `true` or `false`. For [your own UI](../examples/own-ui/), use `verify()` from `useLock()`.
 
 Call both at the top of `<script setup>`, not inside a click handler, because they use `inject`.
 
