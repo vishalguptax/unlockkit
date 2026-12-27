@@ -1,5 +1,7 @@
 name: Release
 
+# A push to main whose version is not on npm yet is tested, published, tagged and released on GitHub.
+# Every other push does nothing. To release, run `pnpm changeset version` in a pull request.
 # The npm trusted publisher settings name this file, so do not rename it.
 on:
   push:
@@ -12,8 +14,8 @@ concurrency:
 
 jobs:
   select-mode:
-    name: Version or publish
-    # The owner's switch: nothing is versioned or published until this repository variable is set.
+    name: Is there a new version
+    # The owner's switch: nothing is published until this repository variable is set.
     if: vars.RELEASES_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -36,27 +38,13 @@ jobs:
       - id: select-mode
         uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
 
-  version:
-    name: Open the version pull request
+  test:
+    name: Test
     needs: select-mode
-    if: needs.select-mode.outputs.mode == 'version'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    if: needs.select-mode.outputs.mode == 'publish'
     permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      # No cache here: a poisoned cache could reach the published package.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: pnpm install --frozen-lockfile
-      - uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      contents: read
+    uses: ./.github/workflows/ci.yml
 
   pack:
     name: Build and pack
@@ -89,7 +77,7 @@ jobs:
   # Only this job can publish. It uploads what `pack` built and runs no build of its own.
   publish:
     name: Publish to npm
-    needs: pack
+    needs: [test, pack]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -107,6 +95,18 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      - id: publish
+        uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+          # Both packages always have the same version, so they share one tag and one release.
+          create-github-releases: false
+          push-git-tags: false
+      - name: Tag and create the GitHub release
+        if: steps.publish.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/unlockkit/package.json').version")
+          awk -v heading="## $version" '$0 == heading {found = 1; next} found && /^## / {exit} found' packages/unlockkit/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "UnlockKit $version" --notes-file "$RUNNER_TEMP/notes.md"
