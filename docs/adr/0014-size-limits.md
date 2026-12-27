@@ -18,3 +18,7 @@ The package stays small without removing safety checks. Raising the limits again
 ## Update, 2026-12-26
 
 The owner raised the limit for `@unlockkit/angular` to 11 kB. A security audit led to fixes in the shared code, and Angular measured 10.65 kB with them. Its package also carries Angular's own component descriptions, which the other adapters do not need. The other limits stay.
+
+## Update, 2026-12-27
+
+The owner replaced all limits with one of 20 kB, because 10 to 20 kB is light for what the package does. Svelte had reached 9.98 of 10 kB, and features should not wait for a few bytes. The limit now only catches accidents, such as a bundled dependency. Public texts name the measured size, and change when a bundle grows past it.
