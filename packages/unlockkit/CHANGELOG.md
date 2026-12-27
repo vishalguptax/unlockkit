@@ -1,5 +1,11 @@
 # unlockkit
 
+## 0.2.0
+
+### Minor Changes
+
+- b207bd6: Add `verify()` to `useLock()`, `injectLock()` and `createLock()`. It asks for the face, fingerprint or device PIN from any UI of your own, without the built-in dialog, and answers `true` or `false`.
+
 ## 0.1.0
 
 ### Minor Changes
