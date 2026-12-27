@@ -1,6 +1,6 @@
 {
   "name": "unlockkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lock screen and app lock for web apps. Unlock with Face ID, Touch ID, Windows Hello or the device PIN. For React, Vue, Svelte and Angular.",
   "keywords": [
     "app-lock",
