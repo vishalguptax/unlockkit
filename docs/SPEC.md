@@ -98,7 +98,7 @@ UnlockKit is a **privacy lock**. It is not authentication, and it does not repla
 ### In v1
 
 - Lock a whole app, page, section or component with the same `<Lock>`
-- `confirm()` to verify the user before an action
+- `confirm()` to verify the user before an action, and `verify()` for apps with their own confirmation
 - Lock on inactivity, on manual request, and optionally when the tab is hidden
 - State shared by all locks in the page and across tabs
 - Built-in setup screen, lock screen and confirm dialog; each replaceable
@@ -233,6 +233,7 @@ providers: [provideLock({ appName: "Acme", after: "5m" })];
 | `unlock()`       | Start verification. Call from a click                                                                                             |
 | `reset()`        | Remove this account's setup and session. Call after the user logs in again                                                        |
 | `markVerified()` | Start a session without the device. Call only after the server confirmed a fresh login, never because an old token is still valid |
+| `verify()`       | Verify the user for one action, without a dialog. See section 4.11. Call from a click                                             |
 
 `useLock()` uses the global defaults, not the settings of a surrounding `<Lock>`.
 
@@ -257,7 +258,7 @@ import { createLock } from "unlockkit";
 import { createFakeAuthenticator } from "unlockkit/testing";
 ```
 
-- `createLock(config)` returns `getStatus(policy)`, `subscribe(listener)`, `setup`, `unlock`, `lock`, `reset`, `confirm` and `destroy`.
+- `createLock(config)` returns `getStatus(policy)`, `subscribe(listener)`, `setup`, `unlock`, `lock`, `reset`, `confirm`, `verify` and `destroy`.
 - The fake authenticator can approve, cancel, fail or report no support.
 - Production entry points MUST NOT import `unlockkit/testing`.
 
@@ -275,6 +276,20 @@ import { createFakeAuthenticator } from "unlockkit/testing";
 | `aborted`             | Stopped by the app or replaced                                                                  |
 | `storage`             | Storage is blocked or full                                                                      |
 | `unknown`             | Anything else, with the original in `cause`                                                     |
+
+### 4.11 `verify(options?)`
+
+Returns `Promise<boolean>`. For apps that show their own confirmation: it opens the system prompt without any interface of UnlockKit.
+
+1. Opens the prompt synchronously, so the user's click still counts. The app says what is being approved.
+2. Resolves `true` only after successful verification. Cancel, failure, abort and lack of support resolve `false`. It never rejects for these.
+3. If setup is missing, it opens the setup prompt; successful setup counts as verification and starts a session, as in 4.8.
+4. Verifying with an existing credential does not start or extend the session.
+5. While another prompt is open, it resolves `false` and leaves that prompt alone. It does not wait.
+
+Options: `signal` and `within` as in 4.8, and `onError?: (error: UnlockError) => void`, called with the reason when this prompt fails, before the `onError` of `LockConfig`. It is not called when the answer is `false` without a failed prompt: another prompt was open, the signal was already aborted, or a lock, a reset or an account change stopped it.
+
+The result is a boolean, because an object would be truthy after a failure too.
 
 ---
 
@@ -565,7 +580,7 @@ Coverage for `core`: at least 95% of branches. Coverage never justifies a test w
 4. Two locks share one verification but follow their own `after`.
 5. Option changes take effect without remounting.
 6. Custom screen receives working actions.
-7. `confirm` resolves correctly for approve, cancel and unsupported.
+7. `confirm` and `verify` resolve correctly for approve, cancel and unsupported.
 8. Unmounting leaves no listeners, timers or open dialogs.
 9. Server output has no locked content, and hydration is clean.
 
@@ -777,6 +792,7 @@ These need the owner's accounts, devices or judgement:
 | 12  | `confirm()` does not unlock content                    | Approving one action should not reveal everything on the page                                                                       |
 | 13  | `markVerified()` instead of a built-in PIN or password | Any login method works, and no second secret is stored. Without it, devices with no authenticator could never open required content |
 | 14  | Size limits of 6 kB and 10 kB, 11 kB for Angular       | The engine alone measured 4.1 kB. Cutting checks to save about 1 kB is not worth it                                                 |
+| 15  | `verify()` returns a boolean and shows no dialog       | Apps with their own confirmation need no second one. A result object would be truthy after a failure                                |
 
 ## 16. References
 

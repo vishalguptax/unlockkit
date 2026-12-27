@@ -5,6 +5,7 @@ import type {
   LockStatus,
   RuntimeConfig,
   ScreenState,
+  VerifyOptions,
 } from "../shared.ts";
 
 export interface LockProps extends LockPolicy {
@@ -30,4 +31,6 @@ export interface UseLockResult {
   reset(): void;
   /** Call only after your server confirmed a fresh login. */
   markVerified(): void;
+  /** Asks the device without a dialog. Call it directly from a click. */
+  verify(options?: VerifyOptions): Promise<boolean>;
 }

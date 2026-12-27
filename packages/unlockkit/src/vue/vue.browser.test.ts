@@ -25,6 +25,7 @@ import {
   Lock,
   LockConfig,
   type ScreenState,
+  type UseLockResult,
   useConfirm,
   useLock,
 } from "./index.ts";
@@ -42,11 +43,13 @@ const mountVue: MountApp = (container, initial) => {
   const spec = shallowRef(initial);
   let status: () => LockStatus = () => "pending";
   let confirm: ReturnType<typeof useConfirm> = async () => false;
+  let verify: UseLockResult["verify"] = async () => false;
 
   const Probe = defineComponent(() => {
     const lock = useLock();
     status = () => lock.status.value;
     confirm = useConfirm();
+    verify = lock.verify;
     return () => null;
   });
 
@@ -97,6 +100,7 @@ const mountVue: MountApp = (container, initial) => {
     },
     unmount: () => app.unmount(),
     confirm: (message) => confirm(message),
+    verify: (options) => verify(options),
     status: () => status(),
   };
 };

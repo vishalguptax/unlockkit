@@ -2,6 +2,7 @@
 // `mount`, which renders the described app with its own components.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LockPolicy, LockStatus } from "../src/core/types.ts";
+import type { VerifyOptions } from "../src/core/verify.ts";
 import { createLock } from "../src/create-lock.ts";
 import { createFakeAuthenticator, type FakeAuthenticator } from "../src/testing/index.ts";
 import { getRuntime, type RuntimeConfig } from "../src/ui/runtime.ts";
@@ -31,6 +32,7 @@ interface MountedApp {
   update(spec: AppSpec): void | Promise<void>;
   unmount(): void | Promise<void>;
   confirm(message: string): Promise<boolean>;
+  verify(options?: VerifyOptions): Promise<boolean>;
   status(): LockStatus;
 }
 
@@ -335,6 +337,29 @@ export function describeAdapter(name: string, mount: MountApp): void {
       expect(await result).toBe(expected);
       expect(document.querySelector("dialog")).toBeNull();
     });
+
+    test.each([
+      ["approve", true, []],
+      ["cancel", false, ["cancelled"]],
+    ] as const)(
+      "verify asks at once, without a dialog, and answers after %s",
+      async (behavior, expected, codes) => {
+        const mounted = await startUnlocked([{}], {});
+        lock();
+        await vi.waitFor(() => expect(content()).toBeNull());
+        fake.behavior = behavior;
+        const get = vi.spyOn(navigator.credentials, "get");
+        const failures: string[] = [];
+        const result = mounted.verify({ onError: ({ code }) => failures.push(code) });
+
+        // A prompt that opens later can lose the browser's permission from the click.
+        expect(get).toHaveBeenCalledOnce();
+        expect(document.querySelector("dialog")).toBeNull();
+        expect(await result).toBe(expected);
+        expect(failures).toEqual(codes);
+        expect(content()).toBeNull();
+      },
+    );
 
     test("confirm resolves false on a device that cannot do it", async () => {
       const mounted = await start([{}]);

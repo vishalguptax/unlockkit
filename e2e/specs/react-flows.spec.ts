@@ -106,6 +106,16 @@ test("confirm asks in a dialog", async ({ page }) => {
   await expect(dialog).toHaveCount(0);
 });
 
+test("verify asks the device without a dialog and opens nothing", async ({ page }) => {
+  await setUp(page);
+  await button(page, "Lock now").click();
+  await button(page, "Send at once").click();
+
+  await expect(page.getByLabel("Answer")).toHaveText("true");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(balance(page)).toHaveCount(0);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the lock screens are accessible in ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });

@@ -1,0 +1,84 @@
+---
+title: Ask for Face ID or fingerprint from your own UI
+description: Ask for Face ID, a fingerprint or the device PIN from any button, menu or dialog in React, Vue, Svelte or Angular, then run your code when it worked.
+sidebar:
+  label: Your own UI
+---
+
+import Demo from "../../../components/Demo.astro";
+import Example from "../../../components/Example.astro";
+
+The user clicks, the device asks for a face, a fingerprint or the PIN, and your code runs. `verify()` shows nothing of its own, so it fits any interface: a button, a menu item, a popover, a bottom sheet or a dialog.
+
+<Demo name="own-button" hint="Press the button. The first time, it sets up unlock." />
+
+## The pattern
+
+It is the same everywhere. Call `verify()` in the handler of a click, tap or key press, and run your code only on `true`:
+
+```ts
+async function onClick() {
+  if (await verify()) await doIt();
+}
+```
+
+`verify` comes from `useLock()`, or from `injectLock()` in Angular. Browsers can refuse the prompt when nobody has just touched the page, so do not call it from a timer or while the page loads.
+
+## Example: a button
+
+This is the code of the demo, with a message for each result.
+
+<Example name="own-button" />
+
+## Example: your own dialog
+
+Does your app ask "Are you sure?" first? Keep that dialog, and call `verify()` from its last button. This example uses the browser's `<dialog>`. A popover, a sheet or a component from a library works the same way, because only the click handler matters.
+
+<Example name="own-dialog" />
+
+## Four things to get right
+
+- **Say what is being approved.** The device's prompt cannot show your text.
+- **Call `verify()` first in the click handler.** Browsers can block the prompt when you wait for a request before it.
+- **Do nothing on `false`.** The user cancelled, the check failed, or the device cannot do it.
+- **Prepare for the first time.** If nothing is set up, `verify()` starts the setup, and a successful setup counts. When `status` from `useLock()` is `setup`, say so on your button. Setup also opens the locks on the page. Later checks never open a lock.
+
+## Show why it failed
+
+`onError` receives the reason for this one call:
+
+```ts
+const isVerified = await verify({
+  onError: ({ code }) => {
+    setError(code === "unsupported" ? "This device can't do that." : "Not verified. Try again.");
+  },
+});
+```
+
+The [error codes](../../reference/#error-codes) are in the reference. A second click while the device is asking answers `false` without an error, and the first prompt stays open.
+
+`verify()` also takes `within` and `signal`. `verify({ within: "2m" })` answers `true` without asking when the user was verified in the last two minutes.
+
+## Keep confirm() and change its content
+
+With `confirmScreen` you write the content once, and call `confirm()` anywhere. UnlockKit still opens the dialog around it, and takes care of the focus and the Escape key.
+
+<Example name="confirm-screen" />
+
+## Which one do I need?
+
+| You want | Use |
+| --- | --- |
+| Your own interface, or none | `verify()` |
+| A finished confirmation, with no work | [`confirm()`](../action/) |
+| One look for every `confirm()` in the app | [`confirmScreen`](#keep-confirm-and-change-its-content) |
+
+## Your server still decides
+
+`true` is an answer in the browser. Your server gets no proof of it, so it must still check that this user may do this. [What it protects](../../security/) explains the limits.
+
+## Related
+
+- [Ask before an action](../action/)
+- [Customize the lock screen](../../custom-screen/)
+- [Reference](../../reference/#verify)

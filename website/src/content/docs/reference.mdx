@@ -107,6 +107,7 @@ Use one config on a page. Locks inside a second one stay hidden.
 | **`unlock()`**<br />`Promise<boolean>` | Ask the device. Call it from a click |
 | **`reset()`**<br />`void` | Remove this account's setup. Call it after the user logged in again |
 | **`markVerified()`**<br />`void` | Open without the device. Call it only after your server confirmed a fresh login |
+| **`verify(options?)`**<br />`Promise<boolean>` | Ask the device before an action, without a dialog. Call it from a click. See [verify](#verify) |
 
 The status follows `LockConfig`, not the options of a `Lock` around the component.
 
@@ -122,6 +123,18 @@ The status follows `LockConfig`, not the options of a `Lock` around the componen
 
 Several calls wait for each other. Confirming does not unlock content. If the lock is not set up yet, the dialog offers setup, and that does unlock it.
 
+### verify
+
+`verify(options?)` comes from `useLock()` or `injectLock()`. It opens the device's prompt at once, without a dialog, and returns `Promise<boolean>`. The answer is `true` only after the device verified the user.
+
+| Option and type | Meaning and default |
+| --- | --- |
+| **`onError`**<br />`(error: UnlockError) => void` | Why this prompt failed. `onError` on `LockConfig` is called as well<br />Default: none |
+| **`signal`**<br />`AbortSignal` | Stops the prompt and answers `false`<br />Default: none |
+| **`within`**<br />[`Duration`](#durations) | Answer `true` without asking if the user was verified this recently<br />Default: always ask |
+
+While another prompt is open, it answers `false` and does not wait. Verifying does not unlock content. If the lock is not set up yet, it starts setup, and that does unlock it. `onError` is not called when a lock, a reset or an account change stopped the prompt. [Your own UI](../examples/own-ui/) has complete examples.
+
 ### createLock, without a framework
 
 `createLock(options?)` from `unlockkit` runs in the browser only. It takes the options of `LockConfig`, without `screen` and `confirmScreen`. It has the confirm dialog but no lock screen: you show and hide content yourself.
@@ -133,6 +146,7 @@ Several calls wait for each other. Confirming does not unlock content. If the lo
 | `setup()`, `unlock()` | `Promise<boolean>` |
 | `lock()`, `reset()`, `markVerified()` | `void` |
 | `confirm(message, options?)` | `Promise<boolean>` |
+| `verify(options?)` | `Promise<boolean>` |
 | `destroy()` | `void` |
 
 `policy` is an object with `after`, `maxAge` and `setup`.

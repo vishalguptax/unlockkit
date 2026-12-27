@@ -36,6 +36,10 @@ Someone who does this ten times in a row does not want to be asked ten times. `w
 await confirm("Delete this row?", { actionLabel: "Delete", within: "2m" });
 ```
 
+## Use your own UI
+
+This dialog is optional. Call `verify()` from any button, menu or dialog of your own. It only asks the device, and answers `true` or `false`. See [Your own UI](../own-ui/).
+
 ## When nothing is set up yet
 
 - The dialog offers **Set up** in place of your button. A successful setup counts as the answer, so the action runs. It also opens the locks on the page.
@@ -48,6 +52,6 @@ This is a check in the browser, against accidents and against someone else at an
 
 ## Related
 
-- [Lock a section of a page](../section/)
+- [Your own UI](../own-ui/)
 - [What it protects](../../security/)
 - [Lock or login?](../../lock-or-login/)

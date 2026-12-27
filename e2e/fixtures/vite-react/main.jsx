@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Lock, LockConfig, useConfirm, useLock } from "unlockkit/react";
 
 function Toolbar() {
-  const { status, lock } = useLock();
+  const { status, lock, verify } = useLock();
   const confirm = useConfirm();
   const [answer, setAnswer] = useState("none");
   return (
@@ -17,6 +17,9 @@ function Toolbar() {
         onClick={async () => setAnswer(String(await confirm("Send 50 euros?")))}
       >
         Pay
+      </button>
+      <button type="button" onClick={async () => setAnswer(String(await verify()))}>
+        Send at once
       </button>
       <output aria-label="Answer">{answer}</output>
     </header>

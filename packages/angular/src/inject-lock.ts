@@ -1,5 +1,5 @@
 import { computed, effect, inject, NgZone, type Signal, signal, untracked } from "@angular/core";
-import type { ConfirmOptions, LockPolicy, LockStatus } from "unlockkit";
+import type { ConfirmOptions, LockPolicy, LockStatus, VerifyOptions } from "unlockkit";
 import { getRuntime, type LockDetails } from "unlockkit/internal";
 import { DEFAULTS, injectIsBrowser } from "./config.ts";
 
@@ -12,6 +12,8 @@ export interface InjectLockResult {
   reset(): void;
   /** Call only after your server confirmed a fresh login. */
   markVerified(): void;
+  /** Asks the device without a dialog. Call it directly from a click. */
+  verify(options?: VerifyOptions): Promise<boolean>;
 }
 
 const NO_DETAILS: LockDetails = { error: null, attempts: 0, canRecover: false };
@@ -80,6 +82,7 @@ export function injectLock(): InjectLockResult {
     unlock: () => current().unlock(),
     reset: () => current().reset(),
     markVerified: () => current().markVerified(),
+    verify: (options) => current().verify(options),
   };
 }
 

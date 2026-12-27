@@ -6,7 +6,7 @@ import { type AppSpec, describeAdapter, type MountApp } from "../../test/adapter
 import type { LockStatus } from "../core/types.ts";
 import { createFakeAuthenticator, type FakeAuthenticator } from "../testing/index.ts";
 import { getRuntime } from "../ui/runtime.ts";
-import { Lock, LockConfig, useConfirm, useLock } from "./index.ts";
+import { Lock, LockConfig, type UseLockResult, useConfirm, useLock } from "./index.ts";
 
 function Content({ index, onContent }: { index: number; onContent: AppSpec["onContent"] }) {
   useEffect(() => {
@@ -21,9 +21,10 @@ const mountReact =
   (container, initial) => {
     let status: LockStatus = "pending";
     let confirm: ReturnType<typeof useConfirm> = async () => false;
+    let verify: UseLockResult["verify"] = async () => false;
 
     function Probe() {
-      status = useLock().status;
+      ({ status, verify } = useLock());
       confirm = useConfirm();
       return null;
     }
@@ -96,6 +97,7 @@ const mountReact =
       update: render,
       unmount: () => root.unmount(),
       confirm: (message) => confirm(message),
+      verify: (options) => verify(options),
       status: () => status,
     };
   };

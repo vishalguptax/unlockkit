@@ -5,6 +5,7 @@ export type { ConfirmOptions, ConfirmRequest } from "../core/confirm.ts";
 export type { Duration } from "../core/duration.ts";
 export { UnlockError, type UnlockErrorCode } from "../core/errors.ts";
 export type { LockDetails, LockPolicy, LockStatus } from "../core/types.ts";
+export type { VerifyOptions } from "../core/verify.ts";
 export { guardContent } from "../ui/guard.ts";
 export {
   applyConfig,
