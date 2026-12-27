@@ -623,7 +623,7 @@ Workflow security: minimal `permissions`, third-party actions pinned to a commit
 
 Release:
 
-- Changesets opens a version pull request. A human merges it.
+- A pull request that runs `pnpm changeset version` sets the new version. When a human merges it into `main`, GitHub tests, publishes, tags and releases it.
 - Publish from GitHub Actions through npm trusted publishing (OIDC) with provenance. No long-lived npm token.
 - Checked on 2026-12-26: npm asks for an existing package before a trusted publisher can be set up, so the owner publishes the first version by hand. New trusted publishers allow only staged publishing by default, which Changesets does not support yet, so allow direct `npm publish` in the npm settings. A new trusted publisher must be used within 2 days.
 - npm adds provenance only when the GitHub repository is public.

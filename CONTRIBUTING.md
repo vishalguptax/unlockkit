@@ -29,3 +29,12 @@ pnpm test
 - For a change that users notice, run `pnpm changeset` and describe it in one sentence.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
 - Documentation: see [website/WRITING.md](website/WRITING.md).
+
+## Release
+
+For the maintainer:
+
+1. In a pull request, run `pnpm changeset version`. It sets the new version and writes the changelogs.
+2. Merge it into `main`. GitHub runs all checks, publishes both packages to npm, and creates the tag and the GitHub release. Merges without a new version publish nothing.
+
+Nobody needs an npm token: each package names `release.yml` and the environment `npm` as its [trusted publisher](https://docs.npmjs.com/trusted-publishers).
